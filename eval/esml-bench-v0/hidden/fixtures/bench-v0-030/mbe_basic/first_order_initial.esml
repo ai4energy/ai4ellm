@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- mbe: BasicEquations/SimpleExample FirstOrderInitial (x(0)=2)。
+     ESML 翻译：x 的 initial 属性即“初始方程 x=2”。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="FirstOrderInitial">
+  <modelTypes><modelType name="FirstOrderInitial">
+    <variables>
+      <variable name="x" type="real" role="state" initial="2.0"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = 1 - x</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="FirstOrderInitial"/></instances>
+    <schedule><sequence><continueFor time="8"/></sequence></schedule>
+  </system></systems>
+</esml>

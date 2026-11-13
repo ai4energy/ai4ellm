@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!-- batch2 G23: an `<instance>`-child `<parameter>` override must be consumed
+     (previously only `<sets><scope instance=…>` was). K default 2, override 7
+     -> y = 7. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="InstParam">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="P" discipline="generic">
+      <parameters><parameter name="K" type="real" default="2.0"/></parameters>
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = K</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys">
+    <instances>
+      <instance name="m" type="P"><set path="K" value="7.0"/></instance>
+    </instances>
+  </system></systems>
+</esml>

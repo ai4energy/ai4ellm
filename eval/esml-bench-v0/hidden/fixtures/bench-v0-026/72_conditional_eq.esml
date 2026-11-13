@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- lb-19 EGLB-06 / lb-20 G4：Modelica 条件方程（单/多语句）
+     `cond: lhs = rhs; lhs2 = rhs2` → 每条 `lhs = ifelse(cond, rhs, lhs)`。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="CondEq">
+  <modelTypes><modelType name="M">
+    <parameters>
+      <parameter name="mode"      type="real" default="2.0"/>
+      <parameter name="P_set"     type="real" default="5.0"/>
+      <parameter name="theta_set" type="real" default="0.3"/>
+    </parameters>
+    <variables><variable name="P" type="real" initial="1.0"/><variable name="theta" type="real" initial="0.0"/></variables>
+    <equations>
+      <equation>mode == 2: P = P_set; theta = theta_set</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="m" type="M"/></instances></system></systems>
+</esml>

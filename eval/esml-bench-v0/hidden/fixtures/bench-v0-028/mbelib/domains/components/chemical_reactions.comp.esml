@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<!-- mbe Components/ChemicalReactions/ABX → ESML 库：
+     Species = (A,B,X) 展开为 3 个标量；Mixture 连接器 = 3 势 (C_A/B/X) + 3 流 (R_A/B/X)。
+     Solution: Der(C_i)=R_i；Reaction: mixture.R=consumed（connect 求流和→净速率）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsChemicalReactions" version="0.1">
+  <variableTypes name="cr-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="cr-ports">
+    <portType name="Mixture" connectorFamily="chemical">
+      <variables>
+        <portVariable name="C_A" portRole="potential" type="real"/>
+        <portVariable name="C_B" portRole="potential" type="real"/>
+        <portVariable name="C_X" portRole="potential" type="real"/>
+        <portVariable name="R_A" portRole="flow" type="real"/>
+        <portVariable name="R_B" portRole="flow" type="real"/>
+        <portVariable name="R_X" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="chemical-reactions">
+    <modelType name="Solution">
+      <ports><port name="mixture" portType="Mixture"/></ports>
+      <variables>
+        <variable name="mixture.C_A" type="real" role="state"/>
+        <variable name="mixture.C_B" type="real" role="state"/>
+        <variable name="mixture.C_X" type="real" role="state"/>
+      </variables>
+      <equations>
+        <equation>Der(mixture.C_A) = mixture.R_A</equation>
+        <equation>Der(mixture.C_B) = mixture.R_B</equation>
+        <equation>Der(mixture.C_X) = mixture.R_X</equation>
+      </equations>
+    </modelType>
+    <modelType name="Reaction" abstract="true">
+      <ports><port name="mixture" portType="Mixture"/></ports>
+      <parameters><parameter name="k" type="real" default="0.1"/></parameters>
+      <variables>
+        <variable name="C_A" type="real"/><variable name="C_B" type="real"/><variable name="C_X" type="real"/>
+      </variables>
+      <equations>
+        <equation>C_A = mixture.C_A</equation>
+        <equation>C_B = mixture.C_B</equation>
+        <equation>C_X = mixture.C_X</equation>
+      </equations>
+    </modelType>
+    <modelType name="AB2X">
+      <extendsFrom>Reaction</extendsFrom>
+      <variables><variable name="R" type="real"/></variables>
+      <equations>
+        <equation>R = k * C_A * C_B</equation>
+        <equation>mixture.R_A = R</equation>
+        <equation>mixture.R_B = R</equation>
+        <equation>mixture.R_X = -R</equation>
+      </equations>
+    </modelType>
+    <modelType name="X2AB">
+      <extendsFrom>Reaction</extendsFrom>
+      <variables><variable name="R" type="real"/></variables>
+      <equations>
+        <equation>R = k * C_X</equation>
+        <equation>mixture.R_A = -R</equation>
+        <equation>mixture.R_B = -R</equation>
+        <equation>mixture.R_X = R</equation>
+      </equations>
+    </modelType>
+    <modelType name="XB2TS">
+      <extendsFrom>Reaction</extendsFrom>
+      <variables><variable name="R" type="real"/></variables>
+      <equations>
+        <equation>R = k * C_B * C_X</equation>
+        <equation>mixture.R_A = 0.0</equation>
+        <equation>mixture.R_B = R</equation>
+        <equation>mixture.R_X = R</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+</esml>

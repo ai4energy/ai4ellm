@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §11: clock algebra / multi-clock lattice.
+     Declared clocks c (0.1) and d (0.2); `sample(y, subSample(c,2))` derives a
+     0.2 clock from c and must agree with `sample(y, d)` pointwise, while
+     `sample(y, c)` updates every 0.1. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ClockLattice">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="ClockLattice" discipline="generic">
+      <clock name="c" interval="0.1"/>
+      <clock name="d" interval="0.2"/>
+      <variables>
+        <variable name="y" type="real" initial="1.0" role="state"/>
+        <variable name="ys" type="real" initial="1.0" role="algebraic"/>
+        <variable name="yslow" type="real" initial="1.0" role="algebraic"/>
+        <variable name="yd" type="real" initial="1.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(y) = -y</equation>
+        <equation>ys = sample(y, c)</equation>
+        <equation>yslow = sample(y, subSample(c, 2))</equation>
+        <equation>yd = sample(y, d)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="ClockLattice"/></instances></system></systems>
+</esml>

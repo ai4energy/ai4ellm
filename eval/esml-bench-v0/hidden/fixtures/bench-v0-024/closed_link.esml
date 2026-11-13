@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!-- ADR-88: a closed link is expressed (closed=1) and excluded from the
+     hydraulic equations (flow=0, no headloss). r1(100) -P1- j -P2(closed)- r2(50)
+     with base_demand=0: P1 carries no flow so j.H = 100; P2 flows are 0 and
+     j.H is decoupled from r2.H. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ClosedLink">
+  <variableTypes><typesGeneric>
+    <type name="real" unit="1" default="0.0"/>
+  </typesGeneric></variableTypes>
+  <portTypes><portType name="Hydraulic" connectorFamily="hydraulic">
+    <variables>
+      <portVariable name="H" portRole="potential" type="real"/>
+      <portVariable name="Q" portRole="flow" type="real"/>
+    </variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="Reservoir" discipline="generic">
+      <ports><port name="p" portType="Hydraulic"/></ports>
+      <parameters><parameter name="total_head" type="real" default="100.0"/></parameters>
+      <equations><equation>p.H = total_head</equation></equations>
+    </modelType>
+    <modelType name="Junction" discipline="generic">
+      <ports><port name="p" portType="Hydraulic"/></ports>
+      <parameters><parameter name="base_demand" type="real" default="0.0"/></parameters>
+      <equations><equation>p.Q = base_demand</equation></equations>
+    </modelType>
+    <modelType name="Pipe" discipline="generic">
+      <ports><port name="a" portType="Hydraulic"/><port name="b" portType="Hydraulic"/></ports>
+      <parameters>
+        <parameter name="length" type="real" default="100.0"/>
+        <parameter name="diameter" type="real" default="0.3"/>
+        <parameter name="C_hw" type="real" default="100.0"/>
+      </parameters>
+      <equations>
+        <equation>a.H - b.H = 10.67 * length * abs(a.Q)^1.852 / (C_hw^1.852 * diameter^4.87) * sign(a.Q)</equation>
+        <equation>a.Q + b.Q = 0.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="NET">
+    <instances>
+      <instance name="r1" type="Reservoir"/>
+      <instance name="r2" type="Reservoir"/>
+      <instance name="j" type="Junction"/>
+      <instance name="p1" type="Pipe"/>
+      <instance name="p2" type="Pipe"/>
+    </instances>
+    <connections>
+      <connection from="r1.p" to="p1.a"/>
+      <connection from="p1.b" to="j.p"/>
+      <connection from="j.p" to="p2.a"/>
+      <connection from="p2.b" to="r2.p"/>
+    </connections>
+    <sets>
+      <scope instance="r1"><set path="total_head" value="100.0"/></scope>
+      <scope instance="r2"><set path="total_head" value="50.0"/></scope>
+      <scope instance="j"><set path="base_demand" value="0.0"/></scope>
+      <scope instance="p2"><set path="closed" value="1"/></scope>
+    </sets>
+  </system></systems>
+</esml>

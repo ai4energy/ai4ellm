@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<!-- mbe Components/LotkaVolterra → ESML OO 库（Interaction/SinkOrSource 抽象 + extends，ADR-76）。
+     Species 连接器（population potential, rate flow）；ADR-75 点号。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsLotkaVolterra" version="0.1">
+  <variableTypes name="lv-types">
+    <type name="real" unit="1" default="0.0"/>
+  </variableTypes>
+  <portTypes name="lv-ports">
+    <portType name="Species" connectorFamily="population">
+      <variables>
+        <portVariable name="population" portRole="potential" type="real"/>
+        <portVariable name="rate" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="lotka-volterra">
+    <modelType name="RegionalPopulation">
+      <ports><port name="species" portType="Species"/></ports>
+      <parameters><parameter name="initial_population" type="real" default="10.0"/></parameters>
+      <variables><variable name="population" type="real" role="state"/></variables>
+      <equations>
+        <equation>population = species.population</equation>
+        <equation>Der(population) = species.rate</equation>
+      </equations>
+    </modelType>
+
+    <modelType name="SinkOrSource" abstract="true">
+      <ports><port name="species" portType="Species"/></ports>
+      <variables>
+        <variable name="growth" type="real"/>
+        <variable name="decline" type="real"/>
+      </variables>
+      <equations>
+        <equation>decline = -growth</equation>
+        <equation>species.rate = decline</equation>
+      </equations>
+    </modelType>
+    <modelType name="Reproduction">
+      <extendsFrom>SinkOrSource</extendsFrom>
+      <parameters><parameter name="alpha" type="real" default="0.1"/></parameters>
+      <equations><equation>growth = alpha * species.population</equation></equations>
+    </modelType>
+    <modelType name="Starvation">
+      <extendsFrom>SinkOrSource</extendsFrom>
+      <parameters><parameter name="gamma" type="real" default="0.4"/></parameters>
+      <equations><equation>decline = gamma * species.population</equation></equations>
+    </modelType>
+
+    <modelType name="Interaction" abstract="true">
+      <ports><port name="a" portType="Species"/><port name="b" portType="Species"/></ports>
+      <variables>
+        <variable name="a_growth" type="real"/><variable name="a_decline" type="real"/>
+        <variable name="b_growth" type="real"/><variable name="b_decline" type="real"/>
+      </variables>
+      <equations>
+        <equation>a_decline = -a_growth</equation>
+        <equation>a.rate = a_decline</equation>
+        <equation>b_decline = -b_growth</equation>
+        <equation>b.rate = b_decline</equation>
+      </equations>
+    </modelType>
+    <modelType name="Predation">
+      <extendsFrom>Interaction</extendsFrom>
+      <parameters>
+        <parameter name="beta"  type="real" default="0.02"/>
+        <parameter name="delta" type="real" default="0.02"/>
+      </parameters>
+      <equations>
+        <equation>b_growth = delta * a.population * b.population</equation>
+        <equation>a_decline = beta * a.population * b.population</equation>
+      </equations>
+    </modelType>
+
+    <modelType name="Migration">
+      <ports>
+        <port name="rabbit_a" portType="Species"/>
+        <port name="rabbit_b" portType="Species"/>
+        <port name="fox_a"    portType="Species"/>
+        <port name="fox_b"    portType="Species"/>
+      </ports>
+      <parameters>
+        <parameter name="rabbit_migration" type="real" default="0.001"/>
+        <parameter name="fox_migration"    type="real" default="0.005"/>
+      </parameters>
+      <equations>
+        <equation>rabbit_a.rate = (rabbit_a.population - rabbit_b.population) * rabbit_migration</equation>
+        <equation>rabbit_a.rate + rabbit_b.rate = 0.0</equation>
+        <equation>fox_a.rate = (fox_a.population - fox_b.population) * fox_migration</equation>
+        <equation>fox_a.rate + fox_b.rate = 0.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+</esml>

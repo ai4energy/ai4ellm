@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/Decay Decay4 —— bang-bang 滑模：Der(x) = if x>=1 then -1 else 1。
+     x(0)=2 → x 降到 1 后滑模保持在 x≈1（事件驱动切换）。ESML 用 ifelse（无 noEvent 原语）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="DecayBangBang">
+  <modelTypes><modelType name="DecayBangBang">
+    <variables>
+      <variable name="x" type="real" role="state" initial="2.0"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = ifelse(x &gt;= 1.0, -1.0, 1.0)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="DecayBangBang"/></instances>
+    <schedule><sequence><continueFor time="3"/></sequence></schedule>
+  </system></systems>
+</esml>

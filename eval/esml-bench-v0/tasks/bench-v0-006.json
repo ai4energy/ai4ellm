@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-006",
+  "category": "model-ref",
+  "difficulty": "medium",
+  "hidden": true,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<foreignObjects><foreignObject name class><method name><set name value/></method></foreignObject></foreignObjects>`：\n     外部对象方法，在方程里以 `fo.Method()` 调用，方法体是「赋值后返回」。\n     规范条文：附录 I（用户函数与黑盒）。\n     本例 y = fo.Level()，Level 返回常量 3.0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L8_ForeignObject\">\n  <modelTypes>\n    <modelType name=\"MX\">\n      <variables>\n        <variable name=\"y\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/>\n      </variables>\n      <equations>\n        <equation>y = fo.Level()</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <foreignObjects>\n    <foreignObject name=\"fo\" class=\"sensor\">\n      <method name=\"Level\">\n        <set path=\"y\" value=\"3.0\"/>\n      </method>\n    </foreignObject>\n  </foreignObjects>\n  <systems>\n    <system name=\"S\">\n      <instances>\n        <instance name=\"m\" type=\"M\"/>\n      </instances>\n    </system>\n  </systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<foreignObjects><foreignObject name class><method name><set name value/></method></foreignObject></foreignObjects>`：\n     外部对象方法，在方程里以 `fo.Method()` 调用，方法体是「赋值后返回」。\n     规范条文：附录 I（用户函数与黑盒）。\n     本例 y = fo.Level()，Level 返回常量 3.0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L8_ForeignObject\">\n  <modelTypes>\n    <modelType name=\"MX\">\n      <variables>\n        <variable name=\"y\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/>\n      </variables>\n      <equations>\n        <equation>y = fo.Level()</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <foreignObjects>\n    <foreignObject name=\"fo\" class=\"sensor\">\n      <method name=\"Level\">\n        <set path=\"y\" value=\"3.0\"/>\n      </method>\n    </foreignObject>\n  </foreignObjects>\n  <systems>\n    <system name=\"S\">\n      <instances>\n        <instance name=\"m\" type=\"M\"/>\n      </instances>\n    </system>\n  </systems>\n</esml>\n",
+  "model_filename": "foreign-object.esml",
+  "fixture": "hidden/fixtures/bench-v0-006",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- ADR-43 P2 hetero-DAE: monolithic `dH/dt = (qin − c·(H−Hdn))/A`
+     is split into TankSys (ODE, H state) + PipeSys (algebraic,
+     q = c·(hb−Hdn)). The link variable q/hb is what hetero_ode_steady_cosim
+     coordinates per macro step (Gauss–Seidel explicit coupling).
+     Closed form H(t) = 8.5 − 6.5·e^{−0.2t}; H(5) ≈ 6.108784. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="HeteroTankPipe">
+  <modelTypes>
+    <modelType name="Tank" discipline="generic">
+      <parameters>
+        <parameter name="qin" type="real" default="3.0"/>
+        <parameter name="qp"  type="real" default="0.0"/>
+        <parameter name="A"   type="real" default="2.0"/>
+      </parameters>
+      <variables><variable name="H" type="real" initial="2.0" role="state"/></variables>
+      <equations><equation>Der(H) = (qin - qp)/A</equation></equations>
+    </modelType>
+    <modelType name="Pipe" discipline="generic">
+      <parameters>
+        <parameter name="c"   type="real" default="0.4"/>
+        <parameter name="Hdn" type="real" default="1.0"/>
+        <parameter name="hb"  type="real" default="0.0"/>
+      </parameters>
+      <variables><variable name="q" type="real" default="0.0" role="algebraic"/></variables>
+      <equations><equation>q = c*(hb - Hdn)</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems>
+    <system name="TankSys"><instances><instance name="tank" type="Tank"/></instances></system>
+    <system name="PipeSys"><instances><instance name="pipe" type="Pipe"/></instances></system>
+  </systems>
+</esml>

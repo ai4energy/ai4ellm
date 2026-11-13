@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Disc67">
+  <modelTypes>
+    <modelType name="M" discipline="generic">
+      <variables><variable name="x" type="real" initial="0.0" role="state"/></variables>
+      <discrete><variable name="d" default="0.0"/></discrete>
+      <equations><equation>Der(x) = d</equation></equations>
+      <events>
+        <when condition="sample(0.0, 0.25)"><assign path="d" value="1.0"/></when>
+      </events>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys">
+    <instances><instance name="m" type="M"/></instances>
+    <schedule><sequence><continueFor time="0.5"/><continueFor time="0.5"/></sequence></schedule>
+  </system></systems>
+</esml>

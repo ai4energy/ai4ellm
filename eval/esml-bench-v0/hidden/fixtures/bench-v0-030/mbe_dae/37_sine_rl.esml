@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- 最小复现：正弦源 + 电感 + 电阻（串联环）。RLR+Step 可解，RLR+Sine 失败。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SinRL">
+  <use library="cn.ai4energy.esml.components:electrical:0.1"/>
+  <systems>
+    <system name="SinRL">
+      <instances>
+        <instance name="src" type="SineVoltage"/>
+        <instance name="L" type="Inductor"/>
+        <instance name="R" type="Resistor"/>
+        <instance name="gnd" type="Ground"/>
+      </instances>
+      <connections>
+        <connection from="src.p" to="L.p"/>
+        <connection from="L.n" to="R.p"/>
+        <connection from="R.n" to="src.n"/>
+        <connection from="src.n" to="gnd.ground"/>
+      </connections>
+      <sets>
+        <scope instance="src"><set path="V" value="12.0"/><set path="freqHz" value="60.0"/></scope>
+        <scope instance="L"><set path="L" value="0.01"/></scope>
+        <scope instance="R"><set path="R" value="10.0"/></scope>
+      </sets>
+      <schedule><sequence><continueFor time="0.2"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

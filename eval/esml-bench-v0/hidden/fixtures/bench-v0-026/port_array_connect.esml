@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- ADR-107: port-array connection endpoints. A `Bus` with a size-2 port array
+     `p` connects element-wise to two `Src` units; the indexed endpoint
+     `bus.p[1]` must resolve to the flat `bus__p__1__v` symbol (port-bundle
+     arity must match, not drop pvars). -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="PortArrayConnect">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <portTypes><portType name="Pin">
+    <variables><portVariable name="v" portRole="potential"/></variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="Bus">
+      <ports><port name="p" portType="Pin" size="2"/></ports>
+      <variables><variable name="y" type="real" role="algebraic"/></variables>
+      <equations><equation>y = p[1].v + p[2].v</equation></equations>
+    </modelType>
+    <modelType name="Src">
+      <ports><port name="p" portType="Pin"/></ports>
+      <parameters><parameter name="v0" type="real" default="1.0"/></parameters>
+      <equations><equation>p.v = v0</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S">
+    <instances><instance name="bus" type="Bus"/><instance name="s1" type="Src"/><instance name="s2" type="Src"/></instances>
+    <connections>
+      <connection from="bus.p[1]" to="s1.p"/>
+      <connection from="bus.p[2]" to="s2.p"/>
+    </connections>
+  </system></systems>
+</esml>

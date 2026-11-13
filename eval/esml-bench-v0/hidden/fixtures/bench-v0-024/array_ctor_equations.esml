@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- batch2 G45: array constructors in equations. x = zeros(3) -> 0; z =
+     ones(3) -> 1; y = sum(x)+sum(z) = 3. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ArrayCtorEq">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="ACE" discipline="generic">
+      <variables>
+        <variable name="x" type="real" array="3" role="algebraic"/>
+        <variable name="z" type="real" array="3" role="algebraic"/>
+        <variable name="y" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>x = zeros(3)</equation>
+        <equation>z = ones(3)</equation>
+        <equation>y = sum(x) + sum(z)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="ACE"/></instances></system></systems>
+</esml>

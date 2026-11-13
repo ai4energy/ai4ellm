@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-016",
+  "category": "root-name",
+  "difficulty": "easy",
+  "hidden": true,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<schedule><sequence>…<stop time=…/>…</sequence></schedule>`：`<stop>` 记录 STOP 边界，\n     其后再跟 `<continueFor>` 会被校验拒绝——它是结构校验标记，不是运行时截断。\n     simulate 的时长由 tspan 参数给定（给 tspan 0–20 仍跑满 20 s，不截断）。\n     `check` errors=0；`solve`（system S）exit=0（g.N = 0 是 Der(N) = 0 的平衡点）；\n     规范条文：附录 K（METHOD × Schedule 编排）。\n     `simulate`：N(10) = 60.74（衰减照常）。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"Decay\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"Decay\"/></instances>\n    <schedule><sequence>\n      <continueFor time=\"10\"/>\n      <stop time=\"10\"/>\n    </sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<schedule><sequence>…<stop time=…/>…</sequence></schedule>`：`<stop>` 记录 STOP 边界，\n     其后再跟 `<continueFor>` 会被校验拒绝——它是结构校验标记，不是运行时截断。\n     simulate 的时长由 tspan 参数给定（给 tspan 0–20 仍跑满 20 s，不截断）。\n     `check` errors=0；`solve`（system S）exit=0（g.N = 0 是 Der(N) = 0 的平衡点）；\n     规范条文：附录 K（METHOD × Schedule 编排）。\n     `simulate`：N(10) = 60.74（衰减照常）。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"Decay\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"Decay\"/></instances>\n    <schedule><sequence>\n      <continueFor time=\"10\"/>\n      <stop time=\"10\"/>\n    </sequence></schedule>\n  </system></systems>\n</esml>\n",
+  "model_filename": "stop.esml",
+  "fixture": "hidden/fixtures/bench-v0-016",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

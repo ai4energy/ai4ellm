@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/PulseGenerator —— 每 sample(0.1,0.1) 翻转 pulse（0↔1）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="PulseGenerator">
+  <modelTypes><modelType name="PulseGenerator">
+    <variables><variable name="tick" type="real" role="state" initial="0.0"/></variables>
+    <equations><equation>Der(tick) = 1.0</equation></equations>
+    <discrete><variable name="pulse" default="0" values="0,1"/></discrete>
+    <events>
+      <when condition="sample(0.1, 0.1)"><assign path="pulse" value="1 - pulse"/></when>
+    </events>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="PulseGenerator"/></instances>
+    <schedule><sequence><continueFor time="0.55"/></sequence></schedule>
+  </system></systems>
+</esml>

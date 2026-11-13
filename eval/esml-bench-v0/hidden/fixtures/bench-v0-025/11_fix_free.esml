@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Dof">
+  <use library="conformance:var-types:1.0"/>
+  <modelTypes>
+    <modelType name="Calc">
+      <parameters><parameter name="K" type="real" default="2.0"/><parameter name="c" type="real" default="1.0"/></parameters>
+      <variables><variable name="y" type="real" role="algebraic"/><variable name="a" type="real" role="algebraic"/></variables>
+      <equations><equation>y = K * a + c</equation></equations>
+    </modelType>
+    <modelType name="Pipe">
+      <parameters><parameter name="k" type="real" default="5.0"/></parameters>
+      <variables><variable name="Q" type="real" role="algebraic"/><variable name="dP" type="real" role="algebraic"/></variables>
+      <equations><equation>Q = k * dP</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems>
+    <system name="FixSys"><instances><instance name="u" type="Calc"/></instances>
+      <fixed><scope instance="u"><set path="y" value="5.0"/></scope></fixed>
+    </system>
+    <system name="FreeSys"><instances><instance name="u" type="Pipe"/></instances>
+      <fixed><scope instance="u"><set path="dP" value="3.0"/><set path="Q" value="9.0"/></scope></fixed>
+      <free><scope instance="u"><set path="k"/></scope></free>
+    </system>
+  </systems>
+</esml>

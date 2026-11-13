@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="HeatSysBoilerNested" version="0.1">
+  <use library="cn.ai4energy.esml.thermal:heat-elements:0.1"/>
+  <systems name="heat-systems">
+    <system name="Parent" domain="thermal">
+      <instances>
+        <instance name="d2" type="BoilerA2"/>
+      </instances>
+      <sets>
+        <scope instance="d2">
+          <set path="Q" value="560.0"/>
+        </scope>
+      </sets>
+    </system>
+  </systems>
+</esml>

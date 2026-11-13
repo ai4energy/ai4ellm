@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!-- mbe Components/LotkaVolterra/Examples/ThirdSpecies：
+     ClassicLotkaVolterra(rabbits(25), foxes(2)) + 第三物种 wolves(4)：
+     wolf_starvation / wolf_predation(wolves 吃 foxes) / wolf_rabbit_predation(wolves 吃 rabbits)。
+     FixedPopulation 初值（population = initial_population）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="CompLotkaThirdSpecies">
+  <use library="cn.ai4energy.esml.components:lotka-volterra:0.1"/>
+  <systems>
+    <system name="ThirdSpecies">
+      <instances>
+        <instance name="rabbits"              type="RegionalPopulation"/>
+        <instance name="reproduction"         type="Reproduction"/>
+        <instance name="foxes"                type="RegionalPopulation"/>
+        <instance name="fox_starvation"       type="Starvation"/>
+        <instance name="fox_predation"        type="Predation"/>
+        <instance name="wolves"               type="RegionalPopulation"/>
+        <instance name="wolf_starvation"      type="Starvation"/>
+        <instance name="wolf_predation"       type="Predation"/>
+        <instance name="wolf_rabbit_predation" type="Predation"/>
+      </instances>
+      <connections>
+        <connection from="reproduction.species"        to="rabbits.species"/>
+        <connection from="fox_predation.a"             to="rabbits.species"/>
+        <connection from="fox_predation.b"             to="foxes.species"/>
+        <connection from="fox_starvation.species"      to="foxes.species"/>
+        <connection from="wolf_predation.a"            to="foxes.species"/>
+        <connection from="wolf_predation.b"            to="wolves.species"/>
+        <connection from="wolf_starvation.species"     to="wolves.species"/>
+        <connection from="wolf_rabbit_predation.a"     to="rabbits.species"/>
+        <connection from="wolf_rabbit_predation.b"     to="wolves.species"/>
+      </connections>
+      <sets>
+        <scope instance="rabbits"><set path="initial_population" value="25.0"/></scope>
+        <scope instance="foxes"><set path="initial_population" value="2.0"/></scope>
+        <scope instance="wolves"><set path="initial_population" value="4.0"/></scope>
+        <scope instance="reproduction"><set path="alpha" value="0.1"/></scope>
+        <scope instance="fox_starvation"><set path="gamma" value="0.4"/></scope>
+        <scope instance="wolf_starvation"><set path="gamma" value="0.4"/></scope>
+        <scope instance="fox_predation"><set path="beta" value="0.02"/><set path="delta" value="0.02"/></scope>
+        <scope instance="wolf_predation"><set path="beta" value="0.04"/><set path="delta" value="0.08"/></scope>
+        <scope instance="wolf_rabbit_predation"><set path="beta" value="0.02"/><set path="delta" value="0.01"/></scope>
+      </sets>
+      <initial>
+        <scope instance="rabbits"><equation>population = initial_population</equation></scope>
+        <scope instance="foxes"><equation>population = initial_population</equation></scope>
+        <scope instance="wolves"><equation>population = initial_population</equation></scope>
+      </initial>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

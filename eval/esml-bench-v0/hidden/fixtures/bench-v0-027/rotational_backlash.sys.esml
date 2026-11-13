@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!-- mbe Components/Rotational/Examples/SMD_WithBacklash：
+     extends SMD(inertia2(phi fixed=0), inertia1(phi fixed=0, w start=5))
+     + 在 inertia1/inertia2 之间并联 Backlash(c=1000,b=0.5)。
+     按 mbe「无深度继承」原则拍平：SMD 组件 + 覆盖初值 + Backlash。
+     Backlash 三段分段：|phi_rel|<=b/2 → tau=0；否则 tau=c*(phi_rel∓b/2)。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SMDWithBacklash">
+  <use library="cn.ai4energy.esml.components:rotational:0.1"/>
+  <systems>
+    <system name="SMD_WithBacklash">
+      <instances>
+        <instance name="ground"   type="Ground"/>
+        <instance name="damper2"  type="Damper"/>
+        <instance name="spring2"  type="Spring"/>
+        <instance name="inertia2" type="Inertia"/>
+        <instance name="damper1"  type="Damper"/>
+        <instance name="spring1"  type="Spring"/>
+        <instance name="inertia1" type="Inertia"/>
+        <instance name="backlash" type="Backlash"/>
+      </instances>
+      <connections>
+        <connection from="ground.flange_a"   to="damper2.flange_b"/>
+        <connection from="ground.flange_a"   to="spring2.flange_b"/>
+        <connection from="damper2.flange_a"  to="inertia2.flange_b"/>
+        <connection from="spring2.flange_a"  to="inertia2.flange_b"/>
+        <connection from="inertia2.flange_a" to="damper1.flange_b"/>
+        <connection from="inertia2.flange_a" to="spring1.flange_b"/>
+        <connection from="damper1.flange_a"  to="inertia1.flange_b"/>
+        <connection from="spring1.flange_a"  to="inertia1.flange_b"/>
+        <connection from="inertia1.flange_b" to="backlash.flange_a"/>
+        <connection from="backlash.flange_b" to="inertia2.flange_a"/>
+      </connections>
+      <sets>
+        <scope instance="damper2"><set path="d" value="1.0"/></scope>
+        <scope instance="spring2"><set path="c" value="5.0"/></scope>
+        <scope instance="inertia2"><set path="J" value="1.0"/><set path="flange_a.phi" value="0.0"/><set path="w" value="0.0"/></scope>
+        <scope instance="damper1"><set path="d" value="0.2"/></scope>
+        <scope instance="spring1"><set path="c" value="11.0"/></scope>
+        <scope instance="inertia1"><set path="J" value="0.4"/><set path="flange_a.phi" value="0.0"/><set path="w" value="5.0"/></scope>
+        <scope instance="backlash"><set path="c" value="1000.0"/><set path="b" value="0.5"/></scope>
+      </sets>
+      <schedule><sequence><continueFor time="5"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

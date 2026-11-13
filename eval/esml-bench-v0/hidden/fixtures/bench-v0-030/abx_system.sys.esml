@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- mbe Components/ChemicalReactions/Examples/ABX_System：
+     Solution(C_A=1,C_B=1,C_X=0) + 三个反应：
+       AB2X   A+B->X    (k=0.1)
+       X2AB   A+B<-X    (k=0.1)
+       XB2TS  X+B->T+S  (k=10) -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ABXSystem">
+  <use library="cn.ai4energy.esml.components:chemical-reactions:0.1"/>
+  <systems>
+    <system name="ABX_System">
+      <instances>
+        <instance name="solution" type="Solution"/>
+        <instance name="AB2X"  type="AB2X"/>
+        <instance name="X2AB"  type="X2AB"/>
+        <instance name="XB2TS" type="XB2TS"/>
+      </instances>
+      <connections>
+        <connection from="AB2X.mixture"  to="solution.mixture"/>
+        <connection from="X2AB.mixture"  to="solution.mixture"/>
+        <connection from="XB2TS.mixture" to="solution.mixture"/>
+      </connections>
+      <sets>
+        <scope instance="AB2X"><set path="k" value="0.1"/></scope>
+        <scope instance="X2AB"><set path="k" value="0.1"/></scope>
+        <scope instance="XB2TS"><set path="k" value="10.0"/></scope>
+      </sets>
+      <initial>
+        <scope instance="solution">
+          <equation>mixture.C_A = 1.0</equation>
+          <equation>mixture.C_B = 1.0</equation>
+          <equation>mixture.C_X = 0.0</equation>
+        </scope>
+      </initial>
+      <schedule><sequence><continueFor time="10"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

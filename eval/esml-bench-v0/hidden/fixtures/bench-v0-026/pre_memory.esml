@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- pre 记忆 + and/or 步进布尔事件（F1）：
+     H 从 0 单调涨。H>0.5 时 when1 置 flag=1；when2 用 `H>0.5 and pre(flag)==0`：
+     pre 语义(上一次事件前 flag=0) → 还会触发一次并置 flag=0 → 终值 0；
+     若无 pre 记忆(pre 恒等→flag 当前=1) → when2 不触发 → 终值 1。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="PreMem">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="PreTank" discipline="generic">
+      <parameters><parameter name="Fin" type="real" default="1.0"/></parameters>
+      <variables><variable name="H" type="real" initial="0.0" role="state"/></variables>
+      <discrete><variable name="flag" default="0"/></discrete>
+      <equations><equation>Der(H) = Fin</equation></equations>
+      <events>
+        <when condition="H &gt; 0.3"><assign path="flag" value="1"/></when>
+        <when condition="H &gt; 0.7 and pre(flag) == 0"><assign path="flag" value="0"/></when>
+      </events>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="p" type="PreTank"/></instances></system></systems>
+</esml>

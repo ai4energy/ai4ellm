@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<!-- mbe Subsystems/HeatTransfer → ESML 复合组件库（ADR-42 <members> + 成员数组 + for 连线）。
+     Rod：n 段 HeatCapacitor + n 个 wall 导热 + (n-1) 个段间导热；成员参数引用壳参数
+     （C=C/n, G=G_wall/n, G=G_rod*(n-1)），展开期按 count="n" 生成 X_1..X_n。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsHeatRod" version="0.1">
+  <variableTypes name="rod-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="rod-ports">
+    <portType name="HeatPort" connectorFamily="thermal">
+      <variables>
+        <portVariable name="T" portRole="potential" type="real"/>
+        <portVariable name="Q_flow" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="heat-rod">
+    <modelType name="HeatCapacitor">
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters>
+        <parameter name="C"  type="real" default="1.0"/>
+        <parameter name="T0" type="real" default="293.15"/>
+      </parameters>
+      <variables>
+        <variable name="port.T" type="real" role="state" initial="T0"/>
+      </variables>
+      <equations>
+        <equation>C * Der(port.T) = port.Q_flow</equation>
+      </equations>
+    </modelType>
+    <modelType name="ThermalConductor">
+      <ports><port name="port_a" portType="HeatPort"/><port name="port_b" portType="HeatPort"/></ports>
+      <parameters><parameter name="G" type="real" default="1.0"/></parameters>
+      <equations>
+        <equation>port_a.Q_flow + port_b.Q_flow = 0.0</equation>
+        <equation>port_a.Q_flow = G * (port_a.T - port_b.T)</equation>
+      </equations>
+    </modelType>
+    <modelType name="FixedTemperature">
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters><parameter name="T_amb" type="real" default="293.15"/></parameters>
+      <equations><equation>port.T = T_amb</equation></equations>
+    </modelType>
+    <modelType name="StepHeatFlow">
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters>
+        <parameter name="height" type="real" default="10.0"/>
+        <parameter name="t0"     type="real" default="0.5"/>
+      </parameters>
+      <equations><equation>port.Q_flow = -ifelse(t &gt;= t0, height, 0.0)</equation></equations>
+    </modelType>
+    <modelType name="Rod">
+      <ports>
+        <port name="port_a"  portType="HeatPort"/>
+        <port name="port_b"  portType="HeatPort"/>
+        <port name="ambient" portType="HeatPort"/>
+      </ports>
+      <parameters>
+        <parameter name="n"      type="real" default="2"/>
+        <parameter name="T0"     type="real" default="293.15"/>
+        <parameter name="C"      type="real" default="1.0"/>
+        <parameter name="G_wall" type="real" default="1.0"/>
+        <parameter name="G_rod"  type="real" default="1.0"/>
+      </parameters>
+      <members>
+        <instance name="capacitance" type="HeatCapacitor" count="n">
+          <set path="C"      value="C/n"/>
+          <set path="T0"     value="T0"/>
+          <set path="port.T" value="T0"/>
+        </instance>
+        <instance name="wall" type="ThermalConductor" count="n">
+          <set path="G" value="G_wall/n"/>
+        </instance>
+        <instance name="rod_conduction" type="ThermalConductor" count="n-1">
+          <set path="G" value="G_rod*(n-1)"/>
+        </instance>
+      </members>
+      <connections>
+        <for var="i" in="1..n">
+          <connection from="capacitance[i].port" to="wall[i].port_b"/>
+          <connection from="wall[i].port_a" to="ambient"/>
+        </for>
+        <for var="i" in="1..n-1">
+          <connection from="capacitance[i].port" to="rod_conduction[i].port_a"/>
+          <connection from="capacitance[i+1].port" to="rod_conduction[i].port_b"/>
+        </for>
+        <connection from="capacitance[1].port" to="port_a"/>
+        <connection from="capacitance[n].port" to="port_b"/>
+      </connections>
+    </modelType>
+  </modelTypes>
+</esml>

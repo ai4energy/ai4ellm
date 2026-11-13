@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §10.4-3: single-clock `interval`/`firstTick`.
+     `iv = interval(y)` folds to the clock period (0.1); `ft = firstTick(y)`
+     is true only on the first tick window [0, 0.1) and false afterwards. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ClockIV">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="ClockIV" discipline="generic">
+      <clock name="c" interval="0.1"/>
+      <variables>
+        <variable name="y" type="real" initial="1.0" role="state"/>
+        <variable name="iv" type="real" initial="0.0" role="algebraic"/>
+        <variable name="ft" type="real" initial="1.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(y) = -y</equation>
+        <equation>iv = interval(y)</equation>
+        <equation>ft = firstTick(y)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="ClockIV"/></instances></system></systems>
+</esml>

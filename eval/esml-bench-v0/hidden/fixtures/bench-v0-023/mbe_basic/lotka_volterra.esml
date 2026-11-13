@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- mbe: BasicEquations/LotkaVolterra ClassicModel —— 捕食者-猎物。
+     Der(x)=x(α-βy)；Der(y)=y(δx-γ)。参数 default = mbe 数值；x,y 初始 = x0,y0。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="LotkaVolterra">
+  <modelTypes><modelType name="ClassicModel">
+    <parameters>
+      <parameter name="alpha" type="real" default="0.1"/>
+      <parameter name="beta"  type="real" default="0.02"/>
+      <parameter name="gamma" type="real" default="0.4"/>
+      <parameter name="delta" type="real" default="0.02"/>
+      <parameter name="x0"    type="real" default="10.0"/>
+      <parameter name="y0"    type="real" default="10.0"/>
+    </parameters>
+    <variables>
+      <variable name="x" type="real" role="state" initial="10.0"/>
+      <variable name="y" type="real" role="state" initial="10.0"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = x * (alpha - beta * y)</equation>
+      <equation>Der(y) = y * (delta * x - gamma)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="ClassicModel"/></instances>
+    <schedule><sequence><continueFor time="200"/></sequence></schedule>
+  </system></systems>
+</esml>

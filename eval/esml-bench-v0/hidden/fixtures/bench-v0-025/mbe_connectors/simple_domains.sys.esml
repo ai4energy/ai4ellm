@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!-- mbe Connectors/SimpleDomains：4 域连接器各一静态例（电气/热/平移/旋转）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ConnSimpleDomains">
+  <use library="cn.ai4energy.esml.connectors:simple-domains:0.1"/>
+  <systems>
+    <system name="E">
+      <instances>
+        <instance name="src" type="Src"/>
+        <instance name="r"   type="Resistor"/>
+        <instance name="gnd" type="Gnd"/>
+      </instances>
+      <connections>
+        <connection from="src.p" to="r.a"/>
+        <connection from="r.b" to="gnd.p"/>
+      </connections>
+      <sets>
+        <scope instance="src"><set path="Vs" value="10.0"/></scope>
+        <scope instance="r"><set path="R" value="100.0"/></scope>
+      </sets>
+    </system>
+    <system name="TH">
+      <instances>
+        <instance name="hot"  type="FixedT"/>
+        <instance name="cd"   type="Conductor"/>
+        <instance name="cold" type="FixedT"/>
+      </instances>
+      <connections>
+        <connection from="hot.p" to="cd.a"/>
+        <connection from="cd.b" to="cold.p"/>
+      </connections>
+      <sets>
+        <scope instance="hot"><set path="Tset" value="400.0"/></scope>
+        <scope instance="cold"><set path="Tset" value="300.0"/></scope>
+        <scope instance="cd"><set path="R" value="0.5"/></scope>
+      </sets>
+    </system>
+    <system name="TR">
+      <instances>
+        <instance name="f"  type="Force"/>
+        <instance name="sp" type="Spring"/>
+        <instance name="fx" type="FixedX"/>
+      </instances>
+      <connections>
+        <connection from="f.p" to="sp.a"/>
+        <connection from="sp.b" to="fx.p"/>
+      </connections>
+      <sets>
+        <scope instance="f"><set path="F" value="10.0"/></scope>
+        <scope instance="sp"><set path="k" value="2.0"/></scope>
+      </sets>
+    </system>
+    <system name="RO">
+      <instances>
+        <instance name="tq" type="Torque"/>
+        <instance name="ts" type="TorsionalSpring"/>
+        <instance name="fx" type="FixedPhi"/>
+      </instances>
+      <connections>
+        <connection from="tq.p" to="ts.a"/>
+        <connection from="ts.b" to="fx.p"/>
+      </connections>
+      <sets>
+        <scope instance="tq"><set path="T" value="10.0"/></scope>
+        <scope instance="ts"><set path="k" value="2.0"/></scope>
+      </sets>
+    </system>
+  </systems>
+</esml>

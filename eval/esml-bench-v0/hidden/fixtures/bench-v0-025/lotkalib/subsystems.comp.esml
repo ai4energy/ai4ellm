@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- mbe Subsystems/LotkaVolterra → ESML **复合 model-type（<members>，ADR-42）**：
+     TwoSpecies 子模块 = 内部成员装配 + 内部连线 + 暴露 Species 端口（rabbits/foxes）。
+     对标：mbe subsystem（带外部端口的复合模型），非 ESML <system>/<crosslink>。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SubsystemsLotkaVolterra" version="0.1">
+  <use library="cn.ai4energy.esml.components:lotka-volterra:0.1"/>
+  <modelTypes name="subsystems">
+    <modelType name="TwoSpecies">
+      <ports><port name="rabbits" portType="Species"/><port name="foxes" portType="Species"/></ports>
+      <parameters>
+        <parameter name="initial_rabbit_population" type="real" default="10.0"/>
+        <parameter name="initial_fox_population"    type="real" default="10.0"/>
+      </parameters>
+      <members>
+        <instance name="rabbit_population" type="RegionalPopulation">
+          <set path="initial_population" value="initial_rabbit_population"/>
+          <set path="population"         value="initial_rabbit_population"/>
+        </instance>
+        <instance name="reproduction"      type="Reproduction"/>
+        <instance name="fox_population"    type="RegionalPopulation">
+          <set path="initial_population" value="initial_fox_population"/>
+          <set path="population"         value="initial_fox_population"/>
+        </instance>
+        <instance name="fox_starvation"    type="Starvation"/>
+        <instance name="fox_predation"     type="Predation"/>
+      </members>
+      <connections>
+        <connection from="reproduction.species"   to="rabbit_population.species"/>
+        <connection from="fox_predation.a"        to="rabbit_population.species"/>
+        <connection from="fox_starvation.species" to="fox_population.species"/>
+        <connection from="fox_population.species" to="fox_predation.b"/>
+        <connection from="rabbit_population.species" to="rabbits"/>
+        <connection from="fox_population.species"    to="foxes"/>
+      </connections>
+    </modelType>
+  </modelTypes>
+</esml>

@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- mbe Components/Electrical/Examples/SwitchedRLC：StepVoltage(0→24@0.5s) + L + C + R + Ground。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="CompElectrical">
+  <use library="cn.ai4energy.esml.components:electrical:0.1"/>
+  <systems>
+    <system name="SwitchedRLC">
+      <instances>
+        <instance name="Vs"        type="StepVoltage"/>
+        <instance name="inductor"  type="Inductor"/>
+        <instance name="capacitor" type="Capacitor"/>
+        <instance name="resistor"  type="Resistor"/>
+        <instance name="ground"    type="Ground"/>
+      </instances>
+      <connections>
+        <connection from="inductor.n"  to="resistor.n"/>
+        <connection from="capacitor.n" to="inductor.n"/>
+        <connection from="inductor.p"  to="Vs.p"/>
+        <connection from="capacitor.p" to="ground.ground"/>
+        <connection from="resistor.p"  to="ground.ground"/>
+        <connection from="Vs.n"        to="ground.ground"/>
+      </connections>
+      <sets>
+        <scope instance="Vs"><set path="V0" value="0.0"/><set path="Vf" value="24.0"/><set path="stepTime" value="0.5"/></scope>
+        <scope instance="inductor"><set path="L" value="1.0"/></scope>
+        <scope instance="capacitor"><set path="C" value="1e-3"/></scope>
+        <scope instance="resistor"><set path="R" value="100.0"/></scope>
+      </sets>
+      <initial>
+        <scope instance="inductor"><equation>i = 0.0</equation></scope>
+        <scope instance="capacitor"><equation>v = 0.0</equation></scope>
+      </initial>
+      <schedule><sequence><continueFor time="1"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

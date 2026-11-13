@@ -1,0 +1,7 @@
+<!-- batch2 G39: a fragment (no root wrapper) pulled in by the include. -->
+<modelTypes>
+  <modelType name="Inc" discipline="generic">
+    <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+    <equations><equation>y = 3.0</equation></equations>
+  </modelType>
+</modelTypes>

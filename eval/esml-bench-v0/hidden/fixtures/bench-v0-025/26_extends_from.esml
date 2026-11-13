@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ExtendsTest">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <portTypes><portType name="Pin" connectorFamily="electrical">
+    <variables>
+      <portVariable name="v" portRole="potential" type="real"/>
+      <portVariable name="i" portRole="flow" type="real"/>
+    </variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="OnePort" abstract="true">
+      <ports><port name="p" portType="Pin"/><port name="n" portType="Pin"/></ports>
+      <variables><variable name="v" type="real"/><variable name="i" type="real"/></variables>
+      <equations>
+        <equation>v = p.v - n.v</equation>
+        <equation>i = p.i</equation>
+        <equation>p.i + n.i = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="Resistor">
+      <extendsFrom>OnePort</extendsFrom>
+      <parameters><parameter name="R" type="real" default="100.0"/></parameters>
+      <equations><equation>v = i * R</equation></equations>
+    </modelType>
+    <modelType name="Src">
+      <ports><port name="p" portType="Pin"/></ports>
+      <parameters><parameter name="V" type="real" default="0.0"/></parameters>
+      <equations><equation>p.v = V</equation></equations>
+    </modelType>
+    <modelType name="Gnd">
+      <ports><port name="g" portType="Pin"/></ports>
+      <equations><equation>g.v = 0.0</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S">
+    <instances>
+      <instance name="src" type="Src"/>
+      <instance name="r"   type="Resistor"/>
+      <instance name="gnd" type="Gnd"/>
+    </instances>
+    <connections>
+      <connection from="src.p" to="r.p"/>
+      <connection from="r.n" to="gnd.g"/>
+    </connections>
+    <sets><scope instance="src"><set path="V" value="12.0"/></scope><scope instance="r"><set path="R" value="100.0"/></scope></sets>
+  </system></systems>
+</esml>

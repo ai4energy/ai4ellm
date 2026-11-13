@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<!-- mbe Components/Rotational/Examples/SMD_GearComparison：
+     三组 SMD 对照 —— (1) GroundedGear(ratio=2)；(2) UngroundedGear(ratio=2) housing 接地；
+     (3) UngroundedGear housing 经 mount 弹簧/阻尼到地。
+     各组 inertia2/4/6(J=1,phi=2) - gear - inertia1/3/5(J=1.4)，gear 约束定 phi1=2*phi2=4。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SMDGearComparison">
+  <use library="cn.ai4energy.esml.components:rotational:0.1"/>
+  <systems>
+    <system name="SMD_GearComparison">
+      <instances>
+        <instance name="ground"     type="Ground"/>
+        <instance name="damper2"    type="Damper"/>
+        <instance name="spring2"    type="Spring"/>
+        <instance name="inertia2"   type="Inertia"/>
+        <instance name="inertia1"   type="Inertia"/>
+        <instance name="grounded"   type="GroundedGear"/>
+        <instance name="ground1"    type="Ground"/>
+        <instance name="damper4"    type="Damper"/>
+        <instance name="spring4"    type="Spring"/>
+        <instance name="inertia4"   type="Inertia"/>
+        <instance name="inertia3"   type="Inertia"/>
+        <instance name="ungrounded" type="UngroundedGear"/>
+        <instance name="ground2"    type="Ground"/>
+        <instance name="ground3"    type="Ground"/>
+        <instance name="damper6"    type="Damper"/>
+        <instance name="spring6"    type="Spring"/>
+        <instance name="inertia6"   type="Inertia"/>
+        <instance name="inertia5"   type="Inertia"/>
+        <instance name="ungrounded1" type="UngroundedGear"/>
+        <instance name="ground4"    type="Ground"/>
+        <instance name="mount_c"    type="Spring"/>
+        <instance name="mount_d"    type="Damper"/>
+      </instances>
+      <connections>
+        <connection from="ground.flange_a"    to="damper2.flange_b"/>
+        <connection from="ground.flange_a"    to="spring2.flange_b"/>
+        <connection from="damper2.flange_a"   to="inertia2.flange_b"/>
+        <connection from="spring2.flange_a"   to="inertia2.flange_b"/>
+        <connection from="grounded.flange_b"  to="inertia2.flange_a"/>
+        <connection from="grounded.flange_a"  to="inertia1.flange_b"/>
+
+        <connection from="ground1.flange_a"   to="damper4.flange_b"/>
+        <connection from="ground1.flange_a"   to="spring4.flange_b"/>
+        <connection from="damper4.flange_a"   to="inertia4.flange_b"/>
+        <connection from="spring4.flange_a"   to="inertia4.flange_b"/>
+        <connection from="ungrounded.flange_b" to="inertia4.flange_a"/>
+        <connection from="ungrounded.flange_a" to="inertia3.flange_b"/>
+        <connection from="ground2.flange_a"   to="ungrounded.housing"/>
+
+        <connection from="ground3.flange_a"   to="damper6.flange_b"/>
+        <connection from="ground3.flange_a"   to="spring6.flange_b"/>
+        <connection from="damper6.flange_a"   to="inertia6.flange_b"/>
+        <connection from="spring6.flange_a"   to="inertia6.flange_b"/>
+        <connection from="ungrounded1.flange_b" to="inertia6.flange_a"/>
+        <connection from="ungrounded1.flange_a" to="inertia5.flange_b"/>
+        <connection from="mount_c.flange_b"   to="ungrounded1.housing"/>
+        <connection from="mount_d.flange_b"   to="ungrounded1.housing"/>
+        <connection from="ground4.flange_a"   to="mount_c.flange_a"/>
+        <connection from="ground4.flange_a"   to="mount_d.flange_a"/>
+      </connections>
+      <sets>
+        <scope instance="damper2"><set path="d" value="1.0"/></scope>
+        <scope instance="spring2"><set path="c" value="5.0"/></scope>
+        <scope instance="inertia2"><set path="J" value="1.0"/><set path="flange_a.phi" value="2.0"/><set path="w" value="0.0"/></scope>
+        <scope instance="inertia1"><set path="J" value="1.4"/><set path="flange_a.phi" value="4.0"/><set path="w" value="0.0"/></scope>
+        <scope instance="grounded"><set path="ratio" value="2.0"/></scope>
+
+        <scope instance="damper4"><set path="d" value="1.0"/></scope>
+        <scope instance="spring4"><set path="c" value="5.0"/></scope>
+        <scope instance="inertia4"><set path="J" value="1.0"/><set path="flange_a.phi" value="2.0"/><set path="w" value="0.0"/></scope>
+        <scope instance="inertia3"><set path="J" value="1.4"/><set path="flange_a.phi" value="4.0"/><set path="w" value="0.0"/></scope>
+        <scope instance="ungrounded"><set path="ratio" value="2.0"/></scope>
+
+        <scope instance="damper6"><set path="d" value="1.0"/></scope>
+        <scope instance="spring6"><set path="c" value="5.0"/></scope>
+        <scope instance="inertia6"><set path="J" value="1.0"/><set path="flange_a.phi" value="2.0"/><set path="w" value="0.0"/></scope>
+        <scope instance="inertia5"><set path="J" value="1.4"/><set path="flange_a.phi" value="4.0"/><set path="w" value="0.0"/></scope>
+        <scope instance="ungrounded1"><set path="ratio" value="2.0"/></scope>
+        <scope instance="mount_c"><set path="c" value="80.0"/></scope>
+        <scope instance="mount_d"><set path="d" value="0.2"/></scope>
+      </sets>
+      <schedule><sequence><continueFor time="20"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

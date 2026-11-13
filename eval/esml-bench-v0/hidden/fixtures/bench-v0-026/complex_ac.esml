@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- ADR-106: complex first-class type. An AC impedance `Z = R + jwL`, `V = Z*I`
+     with `V = 1∠0`. Complex variables split to `__re`/`__im`; complex
+     multiplication/division lower via `esml_codegen::to_complex`. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComplexAC">
+  <modelTypes><modelType name="Impedance">
+    <parameters>
+      <parameter name="R" type="real" default="3.0"/>
+      <parameter name="L" type="real" default="0.1"/>
+      <parameter name="w" type="real" default="10.0"/>
+    </parameters>
+    <variables>
+      <variable name="V" type="complex" role="algebraic"/>
+      <variable name="I" type="complex" role="algebraic"/>
+      <variable name="Z" type="complex" role="algebraic"/>
+    </variables>
+    <equations>
+      <equation>Z = complex(R, w * L)</equation>
+      <equation>V = complex(1.0, 0.0)</equation>
+      <equation>V = Z * I</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="m" type="Impedance"/></instances></system></systems>
+</esml>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- ADR-93: `redeclare` = a derived component overrides a base declaration by
+     name (canonical ESML: same-name declaration wins). Base K=2, x=K; Derived
+     redeclares K=5 -> x=5. An explicit `redeclare="true"` marker asserts the
+     base has the name (loud error otherwise). -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Redeclare">
+  <variableTypes name="t">
+    <type name="real" unit="1" default="0.0"/>
+  </variableTypes>
+  <modelTypes name="m">
+    <modelType name="Base">
+      <parameters><parameter name="K" type="real" default="2.0"/></parameters>
+      <variables><variable name="x" type="real" role="algebraic"/></variables>
+      <equations><equation>x = K</equation></equations>
+    </modelType>
+    <modelType name="Derived">
+      <!-- canonical spec §4.0 spelling: the Modelica `<extends name="Base"/>`
+           child is a separately-tracked open gap (conformance_124 / G12);
+           until it lands the parser silently drops it (silent degradation). -->
+      <extendsFrom>Base</extendsFrom>
+      <parameters><parameter name="K" type="real" default="5.0" redeclare="true"/></parameters>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S"><instances><instance name="d" type="Derived"/></instances></system></systems>
+</esml>

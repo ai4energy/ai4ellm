@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/Backlash —— 用「刚度弹簧」实现间隙的 2-DOF 系统。
+     kb·sign(dphi)·max(|dphi|-b/2,0) + c1·dphi + d1·Der(dphi) 等；Der(dphi) 为 Der(代数)，
+     由 #4 tear 归约消到状态导数。4 状态（phi1,phi2,omega1,omega2）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="BacklashStiffSpring">
+  <modelTypes><modelType name="BacklashStiffSpring">
+    <parameters>
+      <parameter name="b"   type="real" default="0.5"/>
+      <parameter name="J1"  type="real" default="0.4"/>
+      <parameter name="J2"  type="real" default="1.0"/>
+      <parameter name="c1"  type="real" default="11.0"/>
+      <parameter name="c2"  type="real" default="5.0"/>
+      <parameter name="kb"  type="real" default="1000.0"/>
+      <parameter name="d1"  type="real" default="0.2"/>
+      <parameter name="d2"  type="real" default="1.0"/>
+    </parameters>
+    <variables>
+      <variable name="phi1"   type="real" role="state" initial="0.0"/>
+      <variable name="phi2"   type="real" role="state" initial="0.0"/>
+      <variable name="omega1" type="real" role="state" initial="5.0"/>
+      <variable name="omega2" type="real" role="state" initial="0.0"/>
+      <variable name="dphi"   type="real"/>
+    </variables>
+    <equations>
+      <equation>dphi = phi2 - phi1</equation>
+      <equation>omega1 = Der(phi1)</equation>
+      <equation>omega2 = Der(phi2)</equation>
+      <equation>J1 * Der(omega1) = kb * sign(dphi) * max(abs(dphi) - b/2.0, 0.0) + c1 * dphi + d1 * Der(dphi)</equation>
+      <equation>J2 * Der(omega2) = kb * sign(-dphi) * max(abs(dphi) - b/2.0, 0.0) - c1 * dphi - d1 * Der(dphi) - c2 * phi2 - d2 * Der(phi2)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="BacklashStiffSpring"/></instances>
+    <schedule><sequence><continueFor time="5"/></sequence></schedule>
+  </system></systems>
+</esml>

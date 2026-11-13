@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/CoolingRevisited NewtonCoolingIfExpression / MaxFunction ——
+     环境温度随时间斜坡下降的冷却：T_inf = 298.15 - max(0, 20·(t-0.5))。
+     ESML 用 ifelse(t<0.5, 0, 20(t-0.5))（无事件、值连续）；稳态初值以显式 T0=298.15 落地。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="AmbientRampCooling">
+  <modelTypes><modelType name="AmbientRampCooling">
+    <parameters>
+      <parameter name="h"      type="real" default="0.7"/>
+      <parameter name="A"      type="real" default="1.0"/>
+      <parameter name="m"      type="real" default="0.1"/>
+      <parameter name="cp"     type="real" default="1.2"/>
+      <parameter name="Tinf0"  type="real" default="298.15"/>
+    </parameters>
+    <variables>
+      <variable name="T" type="real" role="state" initial="298.15"/>
+    </variables>
+    <equations>
+      <equation>Der(T) = h * A * ((Tinf0 - ifelse(t &lt; 0.5, 0.0, 20.0 * (t - 0.5))) - T) / (m * cp)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="AmbientRampCooling"/></instances>
+    <schedule><sequence><continueFor time="2"/></sequence></schedule>
+  </system></systems>
+</esml>

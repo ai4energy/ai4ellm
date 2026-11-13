@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- 语法点 `<check>`：validation 任务内的单条命名验收断言（自由文本，`name=` 可选）。
+     实现作为元数据接受并跳过，不解释断言内容。`check` errors=0，`tasks` exit=0。
+     规范条文：§6.9（计算任务表）。
+     容器形见 `checks.esml`。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="T_Check">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <modelTypes><modelType name="DecayModel" discipline="generic">
+    <parameters><parameter name="lambda" type="real" default="0.05"/></parameters>
+    <variables><variable name="N" type="real" role="state" initial="100.0"/></variables>
+    <equations><equation>Der(N) = -lambda * N</equation></equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="DecayModel"/></instances>
+    <schedule><sequence><continueFor time="60"/></sequence></schedule>
+  </system></systems>
+  <computeTasks name="t-chk" target="S">
+    <task name="val" kind="validation">
+      <tspan from="0" to="60"/>
+      <metrics><metric name="R2"/></metrics>
+      <samples>
+        <sample x="0" y="100"/>
+        <sample x="60" y="4.98"/>
+      </samples>
+      <checks>
+        <check name="final-N">N(60) = 4.9787 (tol 0.05)</check>
+      </checks>
+    </task>
+  </computeTasks>
+</esml>

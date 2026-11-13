@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §10.2 step 4: `pre(x)` in an assignment RHS must be snapshotted
+     just before the event, not left at the memory default. `x` is set to 1
+     at t=0.5; `y := pre(x)` at t=0.9 must therefore read 1 (0 if the
+     assignment side were never captured). -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="PreAssign">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="PreAssign" discipline="generic">
+      <variables><variable name="tt" type="real" initial="0.0" role="state"/></variables>
+      <discrete>
+        <variable name="x" default="0"/>
+        <variable name="y" default="0"/>
+      </discrete>
+      <equations><equation>Der(tt) = 1</equation></equations>
+      <events>
+        <when condition="tt &gt; 0.5"><assign path="x" value="1"/></when>
+        <when condition="tt &gt; 0.9"><assign path="y" value="pre(x)"/></when>
+      </events>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="PreAssign"/></instances></system></systems>
+</esml>

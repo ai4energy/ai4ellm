@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<computeTasks xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1"
+               name="decay-tasks" target="S" description="七类计算在 decay 系统(S/g__N,g__lambda)上的声明">
+
+  <task name="sim" kind="simulate">
+    <tspan from="0" to="60"/>
+    <solver name="Tsit5"/>
+  </task>
+
+  <task name="sens" kind="sensitivity">
+    <tspan from="0" to="60"/>
+    <perturb name="g.lambda" fraction="0.1"/>
+  </task>
+
+  <task name="est" kind="estimation">
+    <tspan from="0" to="60"/>
+    <estimate name="g.lambda"/>
+    <data source="obs.csv" cols="t,N"/>
+  </task>
+
+  <task name="val" kind="validation">
+    <data source="holdout.csv" cols="t,y"/>
+    <metrics><metric name="R2"/><metric name="RMSE"/></metrics>
+  </task>
+
+  <task name="opt" kind="optimize">
+    <decision name="x" lower="0" upper="10"/>
+    <objective direction="min">(x-3)^2</objective>
+  </task>
+
+  <task name="mpc" kind="control">
+    <mpc N="10" dt="1" a="-0.1" b="1" c="0" x0="0" xref="1" umin="0" umax="2" q="1" r="0.1" steps="30"/>
+  </task>
+
+  <task name="dd" kind="surrogate">
+    <data source="samples.csv" cols="x,y"/>
+    <surrogate method="lsq" degree="2">
+      <samples>
+        <sample x="-1.0" y="2.0"/>
+        <sample x="-0.5" y="0.75"/>
+        <sample x="0.0" y="1.0"/>
+        <sample x="0.5" y="2.75"/>
+        <sample x="1.0" y="6.0"/>
+      </samples>
+    </surrogate>
+  </task>
+</computeTasks>

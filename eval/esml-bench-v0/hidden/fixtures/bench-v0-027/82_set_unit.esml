@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!-- ADR-64 `<set unit=>`: the parameter `L` is declared in metres; the system
+     sets it as `500 cm`, which must convert to `5 m`. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="L82_set_unit">
+  <variableTypes>
+    <type name="real" unit="1" default="0.0"/>
+    <type name="length" unit="m" default="1.0"/>
+    <type name="length_var" unit="m" default="0.0"/>
+  </variableTypes>
+  <modelTypes>
+    <modelType name="M">
+      <parameters><parameter name="L" type="length" default="1.0"/></parameters>
+      <variables><variable name="y" type="length_var"/></variables>
+      <equations><equation>y = L</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S">
+    <instances><instance name="m" type="M"/></instances>
+    <sets><scope instance="m"><set path="L" unit="cm" value="500"/></scope></sets>
+  </system></systems>
+</esml>

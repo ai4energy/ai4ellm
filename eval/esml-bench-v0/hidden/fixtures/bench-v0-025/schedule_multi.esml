@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- ADR-67: multi-segment schedule. Two 5 s segments = a single 10 s run. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Sched">
+  <variableTypes>
+    <type name="real" unit="1" default="0.0"/>
+  </variableTypes>
+  <modelTypes><modelType name="Decay" discipline="generic">
+    <parameters><parameter name="lambda" type="real" default="0.05"/></parameters>
+    <variables><variable name="N" type="real" role="state" initial="100.0"/></variables>
+    <equations><equation>Der(N) = -lambda * N</equation></equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="Decay"/></instances>
+    <schedule><sequence>
+      <continueFor time="5"/>
+      <call method="ramp"/>
+      <continueFor time="5"/>
+    </sequence></schedule>
+  </system></systems>
+</esml>

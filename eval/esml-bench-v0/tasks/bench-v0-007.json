@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-007",
+  "category": "model-ref",
+  "difficulty": "medium",
+  "hidden": false,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<functions><function name><inputs><input name/></inputs><body>…</body></function></functions>`：\n     纯表达式函数，可嵌套调用另一函数。方程中直接调用，例如\n     规范条文：附录 I（用户函数与黑盒）。\n     Der(H) = Fin − weir_flow(H, W)。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L8_FunctionExpr\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <functions>\n    <function name=\"weir_flow\">\n      <inputs><input name=\"H\"/><input name=\"W\"/></inputs>\n      <body>1.84 * max(H - W, 0.0)^1.5</body>\n    </function>\n    <function name=\"weir_half\">\n      <inputs><input name=\"H\"/><input name=\"W\"/></inputs>\n      <body>0.5 * weir_flow(H, W)</body>\n    </function>\n  </functions>\n  <modelTypes><modelType name=\"TankFX\" discipline=\"generic\">\n    <parameters>\n      <parameter name=\"Fin\" type=\"real\" default=\"0.1\"/>\n      <parameter name=\"W\" type=\"real\" default=\"0.5\"/>\n    </parameters>\n    <variables><variable name=\"H\" type=\"real\" initial=\"0.2\" role=\"state\"/></variables>\n    <equations><equation>Der(H) = Fin - weir_flow(H, W)</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"Sys\"><instances><instance name=\"t\" type=\"TankF\"/></instances></system></systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<functions><function name><inputs><input name/></inputs><body>…</body></function></functions>`：\n     纯表达式函数，可嵌套调用另一函数。方程中直接调用，例如\n     规范条文：附录 I（用户函数与黑盒）。\n     Der(H) = Fin − weir_flow(H, W)。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L8_FunctionExpr\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <functions>\n    <function name=\"weir_flow\">\n      <inputs><input name=\"H\"/><input name=\"W\"/></inputs>\n      <body>1.84 * max(H - W, 0.0)^1.5</body>\n    </function>\n    <function name=\"weir_half\">\n      <inputs><input name=\"H\"/><input name=\"W\"/></inputs>\n      <body>0.5 * weir_flow(H, W)</body>\n    </function>\n  </functions>\n  <modelTypes><modelType name=\"TankFX\" discipline=\"generic\">\n    <parameters>\n      <parameter name=\"Fin\" type=\"real\" default=\"0.1\"/>\n      <parameter name=\"W\" type=\"real\" default=\"0.5\"/>\n    </parameters>\n    <variables><variable name=\"H\" type=\"real\" initial=\"0.2\" role=\"state\"/></variables>\n    <equations><equation>Der(H) = Fin - weir_flow(H, W)</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"Sys\"><instances><instance name=\"t\" type=\"TankF\"/></instances></system></systems>\n</esml>\n",
+  "model_filename": "function-expr.esml",
+  "fixture": "hidden/fixtures/bench-v0-007",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

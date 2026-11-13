@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="C">
+  <use library="conformance:var-types:1.0"/>
+  <modelTypes>
+  <modelType name="Leaf">
+    <parameters><parameter name="V" type="real" default="1.0"/></parameters>
+    <variables><variable name="y" type="real" role="algebraic"/></variables>
+    <equations><equation>y = V</equation></equations></modelType>
+  <modelType name="Pair">
+    <members><instance name="a" type="Leaf"/><instance name="b" type="Leaf"/></members>
+  </modelType>
+  </modelTypes>
+  <systems><system name="C"><instances><instance name="L" type="Pair"/></instances>
+  <sets><scope instance="L"><set path="a.V" value="2.0"/><set path="b.V" value="4.0"/></scope></sets>
+  </system></systems>
+</esml>

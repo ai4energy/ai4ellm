@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-019",
+  "category": "nested-name",
+  "difficulty": "easy",
+  "hidden": false,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<check>`：validation 任务内的单条命名验收断言（自由文本，`name=` 可选）。\n     实现作为元数据接受并跳过，不解释断言内容。`check` errors=0，`tasks` exit=0。\n     规范条文：§6.9（计算任务表）。\n     容器形见 `checks.esml`。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"T_Check\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-chk\" target=\"S\">\n    <task name=\"val\" kind=\"validation\">\n      <tspan from=\"0\" to=\"60\"/>\n      <metrics><metric name=\"R2\"/></metrics>\n      <samples>\n        <sample x=\"0\" y=\"100\"/>\n        <sample x=\"60\" y=\"4.98\"/>\n      </samples>\n      <checks>\n        <check name=\"final-N\">N(60) = 4.9787 (tol 0.05)</check>\n      </checks>\n    </task>\n  </computeTasks>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<check>`：validation 任务内的单条命名验收断言（自由文本，`name=` 可选）。\n     实现作为元数据接受并跳过，不解释断言内容。`check` errors=0，`tasks` exit=0。\n     规范条文：§6.9（计算任务表）。\n     容器形见 `checks.esml`。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"T_Check\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-chk\" target=\"S\">\n    <task name=\"val\" kind=\"validation\">\n      <tspan from=\"0\" to=\"60\"/>\n      <metrics><metric name=\"R2\"/></metrics>\n      <samples>\n        <sample x=\"0\" y=\"100\"/>\n        <sample x=\"60\" y=\"4.98\"/>\n      </samples>\n      <checks>\n        <check name=\"final-N\">N(60) = 4.9787 (tol 0.05)</check>\n      </checks>\n    </task>\n  </computeTasks>\n</esml>\n",
+  "model_filename": "check.esml",
+  "fixture": "hidden/fixtures/bench-v0-019",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

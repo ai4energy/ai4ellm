@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §2 (P3): parallel state machines. Two independent `<stateMachine>`
+     groups run concurrently: m1 A1->A2 at t>1, m2 B1->B2 at t>2. Each group
+     keeps its own exactly-one-active invariant. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="SmParallel">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="SmParallel" discipline="generic">
+      <variables>
+        <variable name="a" type="real" initial="0.0" role="algebraic"/>
+        <variable name="b" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>a = activeState(A2)</equation>
+        <equation>b = activeState(B2)</equation>
+      </equations>
+      <stateMachine name="m1">
+        <state name="A1" initialState="true"/>
+        <state name="A2"/>
+        <transition from="A1" to="A2" condition="time &gt; 1"/>
+      </stateMachine>
+      <stateMachine name="m2">
+        <state name="B1" initialState="true"/>
+        <state name="B2"/>
+        <transition from="B1" to="B2" condition="time &gt; 2"/>
+      </stateMachine>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="SmParallel"/></instances></system></systems>
+</esml>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- ADR-105: declarative observation list (`<observe>`), shared by ASCEND
+     `OBSERVE` and daetools `DataReporter`. Decay Der(x) = -k*x with an algebraic
+     companion y = 2*x; observe t, x, y. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Observe">
+  <modelTypes><modelType name="Decay">
+    <parameters><parameter name="k" type="real" default="1.0"/></parameters>
+    <variables>
+      <variable name="x" type="real" initial="1.0" role="state"/>
+      <variable name="y" type="real" initial="2.0" role="algebraic"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = -k * x</equation>
+      <equation>y = 2.0 * x</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="m" type="Decay"/></instances>
+    <observe name="default">
+      <var path="t"    name="time"/>
+      <var path="m.x" name="x"/>
+      <var path="m.y"/>
+    </observe>
+  </system></systems>
+</esml>

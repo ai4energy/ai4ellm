@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<!-- mbe Subsystems/GearSubsystemModel/Examples/FlatSystemWithBacklash：
+     含间隙齿轮子系统（拍平版）：Trapezoid → Torque 源 → inertia_a → ElastoBacklash
+     → IdealGear(ratio=4) → inertia_b → inertia(负载) → Damper → Fixed。
+     support 接地（Fixed）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="GearBacklashFlat">
+  <use library="cn.ai4energy.esml.components:rotational:0.1"/>
+  <use library="cn.ai4energy.esml.components:block-diagrams:0.1"/>
+  <systems>
+    <system name="FlatSystemWithBacklash">
+      <instances>
+        <instance name="trapezoid" type="Trapezoid"/>
+        <instance name="torque"    type="Torque"/>
+        <instance name="inertia"   type="Inertia"/>
+        <instance name="load"      type="Damper"/>
+        <instance name="fixed"     type="Fixed"/>
+        <instance name="inertia_a" type="Inertia"/>
+        <instance name="inertia_b" type="Inertia"/>
+        <instance name="backlash"  type="ElastoBacklash"/>
+        <instance name="idealGear" type="IdealGear"/>
+      </instances>
+      <connections>
+        <connection from="fixed.flange"      to="torque.support"/>
+        <connection from="load.flange_a"     to="fixed.flange"/>
+        <connection from="inertia.flange_b"  to="load.flange_b"/>
+        <connection from="trapezoid.out"     to="torque.in"/>
+        <connection from="inertia_b.flange_b" to="inertia.flange_a"/>
+        <connection from="idealGear.flange_b" to="inertia_b.flange_a"/>
+        <connection from="inertia_a.flange_a" to="torque.flange"/>
+        <connection from="inertia_a.flange_b" to="backlash.flange_a"/>
+        <connection from="backlash.flange_b"  to="idealGear.flange_a"/>
+        <connection from="idealGear.support"  to="fixed.flange"/>
+      </connections>
+      <sets>
+        <scope instance="trapezoid"><set path="amplitude" value="2.0"/><set path="offset" value="-1.0"/><set path="period" value="0.8"/><set path="width" value="0.4"/></scope>
+        <scope instance="inertia"><set path="J" value="0.1"/></scope>
+        <scope instance="load"><set path="d" value="2.0"/></scope>
+        <scope instance="inertia_a"><set path="J" value="0.01"/></scope>
+        <scope instance="inertia_b"><set path="J" value="0.02"/></scope>
+        <scope instance="backlash"><set path="c" value="1000.0"/><set path="d" value="2.0"/><set path="b" value="0.17453292519943"/></scope>
+        <scope instance="idealGear"><set path="ratio" value="4.0"/></scope>
+      </sets>
+      <schedule><sequence><continueFor time="4"/></sequence></schedule>
+    </system>
+    <system name="FlatSystemWithNoLash">
+      <instances>
+        <instance name="trapezoid" type="Trapezoid"/>
+        <instance name="torque"    type="Torque"/>
+        <instance name="inertia"   type="Inertia"/>
+        <instance name="load"      type="Damper"/>
+        <instance name="fixed"     type="Fixed"/>
+        <instance name="inertia_a" type="Inertia"/>
+        <instance name="inertia_b" type="Inertia"/>
+        <instance name="backlash"  type="ElastoBacklash"/>
+        <instance name="idealGear" type="IdealGear"/>
+      </instances>
+      <connections>
+        <connection from="fixed.flange"      to="torque.support"/>
+        <connection from="load.flange_a"     to="fixed.flange"/>
+        <connection from="inertia.flange_b"  to="load.flange_b"/>
+        <connection from="trapezoid.out"     to="torque.in"/>
+        <connection from="inertia_b.flange_b" to="inertia.flange_a"/>
+        <connection from="idealGear.flange_b" to="inertia_b.flange_a"/>
+        <connection from="inertia_a.flange_a" to="torque.flange"/>
+        <connection from="inertia_a.flange_b" to="backlash.flange_a"/>
+        <connection from="backlash.flange_b"  to="idealGear.flange_a"/>
+        <connection from="idealGear.support"  to="fixed.flange"/>
+      </connections>
+      <sets>
+        <scope instance="trapezoid"><set path="amplitude" value="2.0"/><set path="offset" value="-1.0"/><set path="period" value="0.8"/><set path="width" value="0.4"/></scope>
+        <scope instance="inertia"><set path="J" value="0.1"/></scope>
+        <scope instance="load"><set path="d" value="2.0"/></scope>
+        <scope instance="inertia_a"><set path="J" value="0.01"/></scope>
+        <scope instance="inertia_b"><set path="J" value="0.02"/></scope>
+        <scope instance="backlash"><set path="c" value="1000.0"/><set path="d" value="2.0"/><set path="b" value="0.0"/></scope>
+        <scope instance="idealGear"><set path="ratio" value="4.0"/></scope>
+      </sets>
+      <schedule><sequence><continueFor time="4"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

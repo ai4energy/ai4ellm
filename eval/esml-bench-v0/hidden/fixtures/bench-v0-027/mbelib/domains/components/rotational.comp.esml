@@ -1,0 +1,157 @@
+<?xml version="1.0"?>
+<!-- mbe Components/Rotational → ESML OO 库（ADR-76 extends 链：TwoFlange ← Compliant ← Spring/Damper）。
+     Flange 端口（phi potential, tau flow）；Damper 用 `tau=d*Der(phi_rel)`（der 代数 → #4 手写链式归约）。
+     ADR-75 点号作者语法。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsRotational" version="0.1">
+  <variableTypes name="rot-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="rot-ports">
+    <portType name="Flange" connectorFamily="rotational">
+      <variables>
+        <portVariable name="phi" portRole="potential" type="real"/>
+        <portVariable name="tau" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+    <portType name="RealInput" connectorFamily="signal">
+      <variables><portVariable name="u" causality="input" type="real"/></variables>
+    </portType>
+    <portType name="RealOutput" connectorFamily="signal">
+      <variables><portVariable name="y" causality="output" type="real"/></variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="rotational">
+    <modelType name="TwoFlange" abstract="true">
+      <ports><port name="flange_a" portType="Flange"/><port name="flange_b" portType="Flange"/></ports>
+      <variables><variable name="phi_rel" type="real"/></variables>
+      <equations><equation>phi_rel = flange_a.phi - flange_b.phi</equation></equations>
+    </modelType>
+    <modelType name="Compliant" abstract="true">
+      <extendsFrom>TwoFlange</extendsFrom>
+      <variables><variable name="tau" type="real"/></variables>
+      <equations>
+        <equation>tau = flange_a.tau</equation>
+        <equation>flange_a.tau + flange_b.tau = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="Spring">
+      <extendsFrom>Compliant</extendsFrom>
+      <parameters><parameter name="c" type="real" default="1.0"/></parameters>
+      <equations><equation>tau = c * phi_rel</equation></equations>
+    </modelType>
+    <modelType name="Damper">
+      <extendsFrom>Compliant</extendsFrom>
+      <parameters><parameter name="d" type="real" default="1.0"/></parameters>
+      <equations><equation>tau = d * Der(phi_rel)</equation></equations>
+    </modelType>
+    <modelType name="Backlash">
+      <extendsFrom>Compliant</extendsFrom>
+      <parameters>
+        <parameter name="c" type="real" default="1.0"/>
+        <parameter name="b" type="real" default="0.0"/>
+      </parameters>
+      <equations>
+        <equation>tau = c * max(phi_rel - b/2.0, 0.0) + c * min(phi_rel + b/2.0, 0.0)</equation>
+      </equations>
+    </modelType>
+    <modelType name="ElastoBacklash">
+      <extendsFrom>Compliant</extendsFrom>
+      <parameters>
+        <parameter name="c" type="real" default="1.0"/>
+        <parameter name="d" type="real" default="0.0"/>
+        <parameter name="b" type="real" default="0.0"/>
+      </parameters>
+      <equations>
+        <equation>tau = c * max(phi_rel - b/2.0, 0.0) + c * min(phi_rel + b/2.0, 0.0) + d * Der(phi_rel)</equation>
+      </equations>
+    </modelType>
+    <modelType name="IdealGear">
+      <ports>
+        <port name="flange_a" portType="Flange"/>
+        <port name="flange_b" portType="Flange"/>
+        <port name="support"  portType="Flange"/>
+      </ports>
+      <parameters><parameter name="ratio" type="real" default="1.0"/></parameters>
+      <variables><variable name="phi_support" type="real"/></variables>
+      <equations>
+        <equation>phi_support = support.phi</equation>
+        <equation>flange_a.phi - phi_support = ratio * (flange_b.phi - phi_support)</equation>
+        <equation>ratio * flange_a.tau + flange_b.tau = 0.0</equation>
+        <equation>support.tau = -(flange_a.tau + flange_b.tau)</equation>
+      </equations>
+    </modelType>
+    <modelType name="Inertia">
+      <extendsFrom>TwoFlange</extendsFrom>
+      <parameters><parameter name="J" type="real" default="1.0"/></parameters>
+      <variables>
+        <variable name="flange_a.phi" type="real" role="state"/>
+        <variable name="w" type="real" role="state"/>
+      </variables>
+      <equations>
+        <equation>Der(flange_a.phi) = w</equation>
+        <equation>phi_rel = 0.0</equation>
+        <equation>J * Der(w) = flange_a.tau + flange_b.tau</equation>
+      </equations>
+    </modelType>
+    <modelType name="Ground">
+      <ports><port name="flange_a" portType="Flange"/></ports>
+      <equations><equation>flange_a.phi = 0.0</equation></equations>
+    </modelType>
+    <modelType name="GroundedGear">
+      <extendsFrom>TwoFlange</extendsFrom>
+      <parameters><parameter name="ratio" type="real" default="1.0"/></parameters>
+      <equations>
+        <equation>ratio * flange_a.tau + flange_b.tau = 0.0</equation>
+        <equation>flange_a.phi = ratio * flange_b.phi</equation>
+      </equations>
+    </modelType>
+    <modelType name="UngroundedGear">
+      <extendsFrom>TwoFlange</extendsFrom>
+      <ports>
+        <port name="flange_a" portType="Flange"/>
+        <port name="flange_b" portType="Flange"/>
+        <port name="housing"  portType="Flange"/>
+      </ports>
+      <parameters><parameter name="ratio" type="real" default="1.0"/></parameters>
+      <equations>
+        <equation>(1.0 - ratio) * housing.phi = flange_a.phi - ratio * flange_b.phi</equation>
+        <equation>flange_b.tau = -ratio * flange_a.tau</equation>
+        <equation>housing.tau = -(1.0 - ratio) * flange_a.tau</equation>
+      </equations>
+    </modelType>
+    <modelType name="Fixed">
+      <ports><port name="flange" portType="Flange"/></ports>
+      <equations><equation>flange.phi = 0.0</equation></equations>
+    </modelType>
+    <modelType name="SpringDamper">
+      <extendsFrom>Compliant</extendsFrom>
+      <parameters>
+        <parameter name="c" type="real" default="1.0"/>
+        <parameter name="d" type="real" default="0.0"/>
+      </parameters>
+      <equations>
+        <equation>tau = c * phi_rel + d * Der(phi_rel)</equation>
+      </equations>
+    </modelType>
+    <modelType name="SpeedSensor">
+      <ports><port name="flange" portType="Flange"/><port name="out" portType="RealOutput"/></ports>
+      <equations>
+        <equation>flange.tau = 0.0</equation>
+        <equation>out.y = Der(flange.phi)</equation>
+      </equations>
+    </modelType>
+    <modelType name="Torque">
+      <ports>
+        <port name="flange"  portType="Flange"/>
+        <port name="support" portType="Flange"/>
+        <port name="in"      portType="RealInput"/>
+      </ports>
+      <variables><variable name="phi_support" type="real"/></variables>
+      <equations>
+        <equation>flange.tau = -in.u</equation>
+        <equation>support.phi = phi_support</equation>
+        <equation>support.tau = -flange.tau</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+</esml>

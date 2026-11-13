@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<!-- mbe: Architectures 章（ThermalControl 思路，无 extends/replaceable）。
+     被控对象=HeatCapacitor(plant)，控制器=离散滞回（读节点 T、注入 Q）经 HeatPort 同节点，
+     经 Conductor 连环境 FixedT。架构 = 组件 + 端口节点守恒，控制器实现可换（此处滞回版）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ThermalCtrl">
+  <variableTypes name="ht">
+    <typesThermal>
+      <type name="temperature" unit="K" default="300"/>
+      <type name="heatflow" unit="W" default="0"/>
+      <type name="tbound" unit="K" default="300"/>
+      <type name="resistance" unit="K/W" default="0.1"/>
+    </typesThermal>
+  </variableTypes>
+  <portTypes><portType name="HeatPort" connectorFamily="thermal">
+    <variables>
+      <portVariable name="T" portRole="potential" type="temperature"/>
+      <portVariable name="Q_flow" portRole="flow" type="heatflow"/>
+    </variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="HeatCapacitor">
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters><parameter name="C" type="resistance" default="50.0"/></parameters>
+      <variables>
+        <variable name="port.T" type="temperature" role="state" initial="300.0"/>
+        <variable name="port.Q_flow" type="heatflow"/>
+      </variables>
+      <equations><equation>Der(port.T) = port.Q_flow / C</equation></equations>
+    </modelType>
+    <modelType name="FixedT">
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters><parameter name="Tset" type="tbound" default="285.0"/></parameters>
+      <variables>
+        <variable name="port.T" type="temperature"/>
+        <variable name="port.Q_flow" type="heatflow"/>
+      </variables>
+      <equations><equation>port.T = Tset</equation></equations>
+    </modelType>
+    <modelType name="Conductor">
+      <ports><port name="port_a" portType="HeatPort"/><port name="port_b" portType="HeatPort"/></ports>
+      <parameters><parameter name="R" type="resistance" default="0.5"/></parameters>
+      <variables>
+        <variable name="port_a.T" type="temperature"/>
+        <variable name="port_a.Q_flow" type="heatflow"/>
+        <variable name="port_b.T" type="temperature"/>
+        <variable name="port_b.Q_flow" type="heatflow"/>
+      </variables>
+      <equations>
+        <equation>port_a.T - port_b.T = R * port_a.Q_flow</equation>
+        <equation>port_a.Q_flow + port_b.Q_flow = 0.0</equation>
+      </equations>
+    </modelType>
+        <modelType name="ConstHeat">
+      <ports><port name="heat" portType="HeatPort"/></ports>
+      <parameters><parameter name="Qcap" type="heatflow" default="200.0"/></parameters>
+      <variables>
+        <variable name="heat.T" type="temperature"/>
+        <variable name="heat.Q_flow" type="heatflow"/>
+      </variables>
+      <!-- 端口 flow 约定：Q_flow 正 = 流入组件（与 FixedT/Conductor 库约定一致，热源负号注入，
+           如 conformance 16/20：高温源 hot__port__Q_flow ≈ -200）。平衡点 285+Qcap·R=385。 -->
+      <equations><equation>heat.Q_flow = -Qcap</equation></equations>
+    </modelType>
+
+  </modelTypes>
+  <systems><system name="S" domain="thermal">
+    <instances>
+      <instance name="plant" type="HeatCapacitor"/>
+      <instance name="ctrl" type="ConstHeat"/>
+      <instance name="cd" type="Conductor"/>
+      <instance name="amb" type="FixedT"/>
+    </instances>
+    <connections>
+      <connection from="plant.port" to="ctrl.heat"/>
+      <connection from="ctrl.heat" to="cd.port_a"/>
+      <connection from="cd.port_b" to="amb.port"/>
+    </connections>
+    <sets>
+      <scope instance="amb"><set path="Tset" value="285.0"/></scope>
+    </sets>
+    <schedule><sequence><continueFor time="100"/></sequence></schedule>
+  </system></systems>
+</esml>

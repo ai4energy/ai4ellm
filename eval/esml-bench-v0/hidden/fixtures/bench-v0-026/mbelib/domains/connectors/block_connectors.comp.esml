@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- mbe Connectors/BlockConnectors → ESML 信号端口类型（role=input/output → causal 连接）。
+     mbe `connector RealInput = input Real` → 单 pvar 信号口。Integer/Boolean 记为边界。
+     ADR-75：方程用点号 `out.y`/`in.u`；端口变量自动物化。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="BlockConnectors" version="0.1">
+  <variableTypes name="conn-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="block-connectors">
+    <portType name="RealInput" connectorFamily="signal">
+      <variables><portVariable name="u" causality="input" type="real"/></variables>
+    </portType>
+    <portType name="RealOutput" connectorFamily="signal">
+      <variables><portVariable name="y" causality="output" type="real"/></variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="block-components">
+    <modelType name="Const">
+      <ports><port name="out" portType="RealOutput"/></ports>
+      <parameters><parameter name="K" type="real" default="1.0"/></parameters>
+      <equations><equation>out.y = K</equation></equations>
+    </modelType>
+    <modelType name="Gain">
+      <ports><port name="in" portType="RealInput"/><port name="out" portType="RealOutput"/></ports>
+      <parameters><parameter name="K" type="real" default="1.0"/></parameters>
+      <equations><equation>out.y = K * in.u</equation></equations>
+    </modelType>
+  </modelTypes>
+</esml>

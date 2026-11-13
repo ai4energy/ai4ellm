@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Ported from esml-engine examples/mbe/basic_equations/first_order_steady.esml
+     (conformance 62): `<initial> Der(x) = 0` consistency/steady initial value. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="FirstOrderSteady">
+  <modelTypes><modelType name="FirstOrderSteady">
+    <variables>
+      <variable name="x" type="real" role="state" initial="0.0"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = 1 - x</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="FirstOrderSteady"/></instances>
+    <initial><scope instance="g"><equation>Der(x) = 0</equation></scope></initial>
+    <schedule><sequence><continueFor time="8"/></sequence></schedule>
+  </system></systems>
+</esml>

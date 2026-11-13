@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- ADR-54 multi-energy: heat-electric micro-grid as hetero-DAE co-sim.
+     Thermal tank (ODE): dT/dt = (COP·php − k_load·(T−Tamb))/Ct;
+     Electric bus + heat pump (algebraic): php = (k_load·(Ttank−Tamb) +
+     kp·(Tset−Ttank))/COP, import = P_e + php − P_pv. Merged exact dynamics:
+     dT/dt = kp·(Tset−T)/Ct = 0.05·(60−T) ⇒ T(t) = 20 + 40(1−e^{−0.05t}),
+     T(20) ≈ 45.2631. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="EnergyHubHeatElec">
+  <modelTypes>
+    <modelType name="ThermalTank" discipline="thermal">
+      <parameters>
+        <parameter name="Ct"     type="real" default="10.0"/>
+        <parameter name="COP"    type="real" default="2.0"/>
+        <parameter name="k_load" type="real" default="0.1"/>
+        <parameter name="Tamb"   type="real" default="15.0"/>
+        <parameter name="php"    type="real" default="0.0"/>
+      </parameters>
+      <variables><variable name="T" type="real" initial="20.0" role="state"/></variables>
+      <equations><equation>Der(T) = (COP*php - k_load*(T - Tamb))/Ct</equation></equations>
+    </modelType>
+    <modelType name="ElecBusHP" discipline="electric">
+      <parameters>
+        <parameter name="COP"    type="real" default="2.0"/>
+        <parameter name="kp"     type="real" default="0.5"/>
+        <parameter name="Tset"   type="real" default="60.0"/>
+        <parameter name="k_load" type="real" default="0.1"/>
+        <parameter name="Tamb"   type="real" default="15.0"/>
+        <parameter name="Ttank"  type="real" default="20.0"/>
+        <parameter name="P_e"    type="real" default="20.0"/>
+        <parameter name="P_pv"   type="real" default="25.0"/>
+      </parameters>
+      <variables>
+        <variable name="php"    type="real" default="0.0" role="algebraic"/>
+        <variable name="import" type="real" default="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>php = (k_load*(Ttank - Tamb) + kp*(Tset - Ttank))/COP</equation>
+        <equation>import = P_e + php - P_pv</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems>
+    <system name="ThermalSys"><instances><instance name="tank" type="ThermalTank"/></instances></system>
+    <system name="ElecSys"><instances><instance name="hp" type="ElecBusHP"/></instances></system>
+  </systems>
+</esml>

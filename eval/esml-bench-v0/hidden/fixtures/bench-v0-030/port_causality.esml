@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- batch2 G43: port causality (potential/flow) must be visible in the Flat-IR
+     `port_types` map (the canonical location; the materialised pvar rows stay
+     `algebraic` for Julia byte-parity), and an implicit connection must equate
+     potentials and sum flows. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="PortCausality">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <portTypes name="pt"><portType name="Pin" connectorFamily="electrical">
+    <variables>
+      <portVariable name="v" portRole="potential" type="real"/>
+      <portVariable name="i" portRole="flow" type="real"/>
+    </variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="Res" discipline="generic">
+      <ports><port name="a" portType="Pin"/><port name="b" portType="Pin"/></ports>
+      <parameters><parameter name="R" type="real" default="10.0"/></parameters>
+      <equations><equation>a.v - b.v = R * a.i</equation></equations>
+    </modelType>
+    <modelType name="Gnd" discipline="generic">
+      <ports><port name="p" portType="Pin"/></ports>
+      <equations><equation>p.v = 0.0</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys">
+    <instances><instance name="r" type="Res"/><instance name="g" type="Gnd"/></instances>
+    <connections><connection from="r.b" to="g.p"/></connections>
+  </system></systems>
+</esml>

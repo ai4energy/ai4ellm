@@ -1,0 +1,156 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="case14">
+  <use library="cn.ai4energy.esml.power:powerflow:0.1"/>
+  <systems><system name="Grid">
+    <instances>
+      <instance name="b1" type="SlackBus"/>
+      <instance name="b2" type="PVBus"/>
+      <instance name="b3" type="PVBus"/>
+      <instance name="b4" type="PQBus"/>
+      <instance name="b5" type="PQBus"/>
+      <instance name="b6" type="PVBus"/>
+      <instance name="b7" type="PQBus"/>
+      <instance name="b8" type="PQBus"/>
+      <instance name="b9" type="PQBus"/>
+      <instance name="b10" type="PQBus"/>
+      <instance name="b11" type="PQBus"/>
+      <instance name="b12" type="PQBus"/>
+      <instance name="b13" type="PQBus"/>
+      <instance name="b14" type="PQBus"/>
+      <instance name="ln1" type="Line"/>
+      <instance name="ln2" type="Line"/>
+      <instance name="ln3" type="Line"/>
+      <instance name="ln4" type="Line"/>
+      <instance name="ln5" type="Line"/>
+      <instance name="ln6" type="Line"/>
+      <instance name="ln7" type="Line"/>
+      <instance name="ln8" type="Line"/>
+      <instance name="ln9" type="Line"/>
+      <instance name="ln10" type="Line"/>
+      <instance name="ln11" type="Line"/>
+      <instance name="ln12" type="Line"/>
+      <instance name="ln13" type="Line"/>
+      <instance name="ln14" type="Line"/>
+      <instance name="ln15" type="Line"/>
+      <instance name="ln16" type="Line"/>
+      <instance name="ln17" type="Line"/>
+      <instance name="ln18" type="Line"/>
+      <instance name="ln19" type="Line"/>
+      <instance name="ln20" type="Line"/>
+    </instances>
+    <sets>
+      <scope instance="b1"><set path="Vg" value="1.06"/></scope>
+      <scope instance="b2"><set path="Pg" value="0.4"/><set path="Pd" value="0.217"/><set path="Vg" value="1.045"/></scope>
+      <scope instance="b3"><set path="Pg" value="0.0"/><set path="Pd" value="0.9420000000000001"/><set path="Vg" value="1.01"/></scope>
+      <scope instance="b4"><set path="Pd" value="0.478"/><set path="Qd" value="-0.039"/></scope>
+      <scope instance="b5"><set path="Pd" value="0.076"/><set path="Qd" value="0.016"/></scope>
+      <scope instance="b6"><set path="Pg" value="0.0"/><set path="Pd" value="0.11199999999999999"/><set path="Vg" value="1.07"/></scope>
+      <scope instance="b7"><set path="Pd" value="0.0"/><set path="Qd" value="0.0"/></scope>
+      <scope instance="b8"><set path="Pd" value="0.0"/><set path="Qd" value="0.0"/></scope>
+      <scope instance="b9"><set path="Pd" value="0.295"/><set path="Qd" value="0.166"/></scope>
+      <scope instance="b10"><set path="Pd" value="0.09"/><set path="Qd" value="0.057999999999999996"/></scope>
+      <scope instance="b11"><set path="Pd" value="0.035"/><set path="Qd" value="0.018000000000000002"/></scope>
+      <scope instance="b12"><set path="Pd" value="0.061"/><set path="Qd" value="0.016"/></scope>
+      <scope instance="b13"><set path="Pd" value="0.135"/><set path="Qd" value="0.057999999999999996"/></scope>
+      <scope instance="b14"><set path="Pd" value="0.149"/><set path="Qd" value="0.05"/></scope>
+      <scope instance="ln1"><set path="g" value="4.999131600798035"/><set path="bs" value="-15.263086523179553"/><set path="bsh" value="0.0528"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln2"><set path="g" value="1.025897454970189"/><set path="bs" value="-4.234983682334831"/><set path="bsh" value="0.0492"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln3"><set path="g" value="1.1350191923073958"/><set path="bs" value="-4.781863151757718"/><set path="bsh" value="0.0438"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln4"><set path="g" value="1.686033150614943"/><set path="bs" value="-5.115838325872083"/><set path="bsh" value="0.034"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln5"><set path="g" value="1.7011396670944048"/><set path="bs" value="-5.193927397969713"/><set path="bsh" value="0.0346"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln6"><set path="g" value="1.9859757099255606"/><set path="bs" value="-5.0688169775939205"/><set path="bsh" value="0.0128"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln7"><set path="g" value="6.840980661495671"/><set path="bs" value="-21.578553981691588"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln8"><set path="g" value="0.0"/><set path="bs" value="-4.781943381790359"/><set path="bsh" value="0.0"/><set path="tap" value="0.978"/></scope>
+      <scope instance="ln9"><set path="g" value="0.0"/><set path="bs" value="-1.7979790715236075"/><set path="bsh" value="0.0"/><set path="tap" value="0.969"/></scope>
+      <scope instance="ln10"><set path="g" value="0.0"/><set path="bs" value="-3.967939052456154"/><set path="bsh" value="0.0"/><set path="tap" value="0.932"/></scope>
+      <scope instance="ln11"><set path="g" value="1.9550285631772606"/><set path="bs" value="-4.0940743442404415"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln12"><set path="g" value="1.525967440450974"/><set path="bs" value="-3.1759639650294003"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln13"><set path="g" value="3.0989274038379877"/><set path="bs" value="-6.102755448193116"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln14"><set path="g" value="0.0"/><set path="bs" value="-5.676979846721544"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln15"><set path="g" value="0.0"/><set path="bs" value="-9.09008271975275"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln16"><set path="g" value="3.9020495524474277"/><set path="bs" value="-10.365394127060915"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln17"><set path="g" value="1.424005487019931"/><set path="bs" value="-3.0290504569306034"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln18"><set path="g" value="1.8808847537003996"/><set path="bs" value="-4.402943749460521"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln19"><set path="g" value="2.4890245868219187"/><set path="bs" value="-2.251974626172212"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+      <scope instance="ln20"><set path="g" value="1.1369941578063267"/><set path="bs" value="-2.314963475105352"/><set path="bsh" value="0.0"/><set path="tap" value="1.0"/></scope>
+    </sets>
+    <connections>
+      <connection from="b1.net" to="ln1.a"/>
+      <connection from="b2.net" to="ln1.b"/>
+      <connection from="b1.net" to="ln2.a"/>
+      <connection from="b5.net" to="ln2.b"/>
+      <connection from="b2.net" to="ln3.a"/>
+      <connection from="b3.net" to="ln3.b"/>
+      <connection from="b2.net" to="ln4.a"/>
+      <connection from="b4.net" to="ln4.b"/>
+      <connection from="b2.net" to="ln5.a"/>
+      <connection from="b5.net" to="ln5.b"/>
+      <connection from="b3.net" to="ln6.a"/>
+      <connection from="b4.net" to="ln6.b"/>
+      <connection from="b4.net" to="ln7.a"/>
+      <connection from="b5.net" to="ln7.b"/>
+      <connection from="b4.net" to="ln8.a"/>
+      <connection from="b7.net" to="ln8.b"/>
+      <connection from="b4.net" to="ln9.a"/>
+      <connection from="b9.net" to="ln9.b"/>
+      <connection from="b5.net" to="ln10.a"/>
+      <connection from="b6.net" to="ln10.b"/>
+      <connection from="b6.net" to="ln11.a"/>
+      <connection from="b11.net" to="ln11.b"/>
+      <connection from="b6.net" to="ln12.a"/>
+      <connection from="b12.net" to="ln12.b"/>
+      <connection from="b6.net" to="ln13.a"/>
+      <connection from="b13.net" to="ln13.b"/>
+      <connection from="b7.net" to="ln14.a"/>
+      <connection from="b8.net" to="ln14.b"/>
+      <connection from="b7.net" to="ln15.a"/>
+      <connection from="b9.net" to="ln15.b"/>
+      <connection from="b9.net" to="ln16.a"/>
+      <connection from="b10.net" to="ln16.b"/>
+      <connection from="b9.net" to="ln17.a"/>
+      <connection from="b14.net" to="ln17.b"/>
+      <connection from="b10.net" to="ln18.a"/>
+      <connection from="b11.net" to="ln18.b"/>
+      <connection from="b12.net" to="ln19.a"/>
+      <connection from="b13.net" to="ln19.b"/>
+      <connection from="b13.net" to="ln20.a"/>
+      <connection from="b14.net" to="ln20.b"/>
+    </connections>
+    <initial>
+      <scope instance="b1"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b2"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b3"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b4"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b5"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b6"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b7"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b8"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b9"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b10"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b11"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b12"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b13"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="b14"><equation>net.Vm = 1.0</equation></scope>
+      <scope instance="ln1"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln2"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln3"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln4"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln5"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln6"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln7"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln8"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln9"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln10"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln11"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln12"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln13"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln14"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln15"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln16"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln17"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln18"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln19"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+      <scope instance="ln20"><equation>a.Vm = 1.0</equation><equation>b.Vm = 1.0</equation></scope>
+    </initial>
+  </system></systems>
+</esml>

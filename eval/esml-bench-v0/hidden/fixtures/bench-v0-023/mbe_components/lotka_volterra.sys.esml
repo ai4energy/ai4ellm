@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- mbe Components/LotkaVolterra/Examples/ClassicLotkaVolterra：
+     rabbits(10)+reproduction / foxes(10)+starvation+predation，2 个三通结点。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="CompLotkaVolterra">
+  <use library="cn.ai4energy.esml.components:lotka-volterra:0.1"/>
+  <systems>
+    <system name="Classic">
+      <instances>
+        <instance name="rabbits"         type="RegionalPopulation"/>
+        <instance name="reproduction"    type="Reproduction"/>
+        <instance name="foxes"           type="RegionalPopulation"/>
+        <instance name="fox_starvation"  type="Starvation"/>
+        <instance name="fox_predation"   type="Predation"/>
+      </instances>
+      <connections>
+        <connection from="reproduction.species"  to="rabbits.species"/>
+        <connection from="fox_predation.a"       to="rabbits.species"/>
+        <connection from="fox_starvation.species" to="foxes.species"/>
+        <connection from="foxes.species"         to="fox_predation.b"/>
+      </connections>
+      <sets>
+        <scope instance="rabbits"><set path="initial_population" value="10.0"/></scope>
+        <scope instance="reproduction"><set path="alpha" value="0.1"/></scope>
+        <scope instance="foxes"><set path="initial_population" value="10.0"/></scope>
+        <scope instance="fox_starvation"><set path="gamma" value="0.4"/></scope>
+        <scope instance="fox_predation"><set path="beta" value="0.02"/><set path="delta" value="0.02"/></scope>
+      </sets>
+      <initial>
+        <scope instance="rabbits"><equation>population = initial_population</equation></scope>
+        <scope instance="foxes"><equation>population = initial_population</equation></scope>
+      </initial>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

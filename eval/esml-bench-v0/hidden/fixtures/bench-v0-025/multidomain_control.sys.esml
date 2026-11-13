@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!-- mbe Components/BlockDiagrams/Examples/MultiDomainControl：
+     热域（ThermalCapacitance/Convection/AmbientCondition/IdealTemperatureSensor/HeatSource）
+     + 控制域（Constant/Feedback/Gain）混合。比例控制把 cap.node.T 拉向 T_bar=30°C。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="MultiDomainControl">
+  <use library="cn.ai4energy.esml.components:heat-transfer:0.1"/>
+  <use library="cn.ai4energy.esml.components:block-diagrams:0.1"/>
+  <systems>
+    <system name="MultiDomainControl">
+      <instances>
+        <instance name="setpoint"       type="Constant"/>
+        <instance name="feedback"       type="Feedback"/>
+        <instance name="controller_gain" type="Gain"/>
+        <instance name="cap"            type="ThermalCapacitance"/>
+        <instance name="convection2"    type="Convection"/>
+        <instance name="amb"            type="AmbientCondition"/>
+        <instance name="sensor"         type="IdealTemperatureSensor"/>
+        <instance name="heatSource"     type="HeatSource"/>
+      </instances>
+      <connections>
+        <connection from="setpoint.out"       to="feedback.u1"/>
+        <connection from="feedback.out"       to="controller_gain.in"/>
+        <connection from="convection2.port_a" to="cap.node"/>
+        <connection from="amb.node"           to="convection2.port_b"/>
+        <connection from="sensor.out"         to="feedback.u2"/>
+        <connection from="heatSource.node"    to="cap.node"/>
+        <connection from="controller_gain.out" to="heatSource.in"/>
+        <connection from="sensor.node"        to="cap.node"/>
+      </connections>
+      <sets>
+        <scope instance="setpoint"><set path="k" value="303.15"/></scope>
+        <scope instance="controller_gain"><set path="k" value="2.0"/></scope>
+        <scope instance="cap"><set path="C" value="0.12"/><set path="T0" value="363.15"/></scope>
+        <scope instance="convection2"><set path="h" value="0.7"/><set path="A" value="1.0"/></scope>
+        <scope instance="amb"><set path="T_amb" value="298.15"/></scope>
+      </sets>
+      <initial><scope instance="cap"><equation>node.T = T0</equation></scope></initial>
+      <schedule><sequence><continueFor time="20"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

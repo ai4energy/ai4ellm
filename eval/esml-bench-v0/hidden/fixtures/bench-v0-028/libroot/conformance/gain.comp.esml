@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Gain"><use library="conformance:base:1.0"/>
+  <modelTypes/>
+</esml>

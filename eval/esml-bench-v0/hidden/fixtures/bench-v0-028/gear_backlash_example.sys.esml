@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- mbe Subsystems/GearSubsystemModel/Examples/BacklashExample：
+     用复合子系统 GearWithBacklash（<members>）搭建：Trapezoid→Torque→gearWithBacklash
+     →inertia→Damper→Fixed。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="GearBacklashExample">
+  <use library="cn.ai4energy.esml.components:gear-subsystem:0.1"/>
+  <use library="cn.ai4energy.esml.components:block-diagrams:0.1"/>
+  <systems>
+    <system name="BacklashExample">
+      <instances>
+        <instance name="gearWithBacklash" type="GearWithBacklash"/>
+        <instance name="fixed"    type="Fixed"/>
+        <instance name="torque"   type="Torque"/>
+        <instance name="inertia"  type="Inertia"/>
+        <instance name="load"     type="Damper"/>
+        <instance name="trapezoid" type="Trapezoid"/>
+      </instances>
+      <connections>
+        <connection from="torque.flange"              to="gearWithBacklash.flange_a"/>
+        <connection from="gearWithBacklash.flange_b"  to="inertia.flange_a"/>
+        <connection from="inertia.flange_b"           to="load.flange_b"/>
+        <connection from="torque.support"             to="fixed.flange"/>
+        <connection from="load.flange_a"              to="fixed.flange"/>
+        <connection from="gearWithBacklash.support"   to="fixed.flange"/>
+        <connection from="trapezoid.out"              to="torque.in"/>
+      </connections>
+      <sets>
+        <scope instance="gearWithBacklash"><set path="J_a" value="0.01"/><set path="J_b" value="0.02"/><set path="c" value="1000.0"/><set path="d" value="2.0"/><set path="ratio" value="4.0"/><set path="b" value="0.17453292519943"/></scope>
+        <scope instance="inertia"><set path="J" value="0.1"/></scope>
+        <scope instance="load"><set path="d" value="2.0"/></scope>
+        <scope instance="trapezoid"><set path="amplitude" value="2.0"/><set path="offset" value="-1.0"/><set path="period" value="0.8"/><set path="width" value="0.4"/></scope>
+      </sets>
+      <schedule><sequence><continueFor time="4"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

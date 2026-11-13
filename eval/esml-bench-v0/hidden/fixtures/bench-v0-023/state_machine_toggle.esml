@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §2 (P3): single-group state machine.
+     Off (initial), transitions to On when time>1 and back to Off when time>3;
+     `y = activeState(On)`. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="SmToggle">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="SmToggle" discipline="generic">
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = activeState(On)</equation></equations>
+      <stateMachine name="fsm">
+        <state name="Off" initialState="true"/>
+        <state name="On"/>
+        <transition from="Off" to="On" condition="time &gt; 1"/>
+        <transition from="On" to="Off" condition="time &gt; 3"/>
+      </stateMachine>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="SmToggle"/></instances></system></systems>
+</esml>

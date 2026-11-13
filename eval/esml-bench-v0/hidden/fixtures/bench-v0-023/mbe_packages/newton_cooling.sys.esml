@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- mbe PackageExamples/NewtonCooling：<use> models 库（其嵌套 use types 库提供 MSL 物理类型）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="PkgNewtonCooling">
+  <use library="cn.ai4energy.esml.package-examples:models:0.1"/>
+  <systems><system name="S">
+    <instances><instance name="g" type="NewtonCooling"/></instances>
+    <initial><scope instance="g"><equation>T = T0</equation></scope></initial>
+    <schedule><sequence><continueFor time="50"/></sequence></schedule>
+  </system></systems>
+</esml>

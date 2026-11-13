@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!-- batch2 G39: <xi:include> pulls the component fragment in before parsing. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="IncMain">
+  <xi:include href="model_part.xml"/>
+  <systems><system name="Sys"><instances><instance name="m" type="Inc"/></instances></system></systems>
+</esml>

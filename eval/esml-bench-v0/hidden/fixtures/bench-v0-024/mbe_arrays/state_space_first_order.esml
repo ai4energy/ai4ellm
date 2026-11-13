@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- mbe: ArrayEquations/StateSpace/Examples FirstOrder —— 矩阵 ABCD 写法（不拍平）：
+     Der(x) = A*x+B*u; y = C*x+D*u（A/B/C/D 矩阵参数）；u={1}；initial x=x0。
+     mbe 用 extends LTI(...)；ESML 无 extends → 拍平为单 model-type（ADR-73 矩阵语义）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="FirstOrderSS">
+  <modelTypes><modelType name="FirstOrderSS">
+    <parameters>
+      <parameter name="nx" type="real" default="1"/>
+      <parameter name="nu" type="real" default="1"/>
+      <parameter name="ny" type="real" default="0"/>
+      <parameter name="A" type="real" array="nx,nx" default="[-1]"/>
+      <parameter name="B" type="real" array="nx,nu" default="[1]"/>
+      <parameter name="C" type="real" array="ny,nx" default="fill(0,0,1)"/>
+      <parameter name="D" type="real" array="ny,nu" default="fill(0,0,1)"/>
+      <parameter name="x0" type="real" array="nx" default="fill(0,nx)"/>
+    </parameters>
+    <variables>
+      <variable name="x" type="real" role="state" array="nx"/>
+      <variable name="u" type="real" role="algebraic" array="nu"/>
+      <variable name="y" type="real" role="algebraic" array="ny"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = A*x+B*u</equation>
+      <equation>y = C*x+D*u</equation>
+      <equation>u = {1}</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="FirstOrderSS"/></instances>
+    <initial><scope instance="g"><equation>x = x0</equation></scope></initial>
+    <schedule><sequence><continueFor time="8"/></sequence></schedule>
+  </system></systems>
+</esml>

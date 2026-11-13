@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="math_equation_fallbacks">
+  <use library="conformance:var-types:1.0"/>
+  <modelTypes>
+    <!-- S2: ASCEND-style MathML placeholder — `raw=` attribute carries
+         the plain-text equation; the MathML body is the canonical
+         placeholder. Without the fallback parser this `<equation>`
+         was silently dropped (well-posedness broke on the whole
+         ASCEND corpus). -->
+    <modelType name="MathMLRaw">
+      <variables><variable name="T" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations>
+        <equation name="sum_z" raw="T = 5.0 + 3.0">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" placeholder="true">T = 5.0 + 3.0</math>
+        </equation>
+      </equations>
+    </modelType>
+    <!-- S2: pure MathML body (no `raw=`) — the inner `<mi>`/`<mo>`/
+         `<mn>` text segments are concatenated into plain text. -->
+    <modelType name="MathMLDesc">
+      <variables><variable name="T" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations>
+        <equation name="t_eq">
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <mrow>
+              <mi>T</mi>
+              <mo>=</mo>
+              <mn>7</mn>
+            </mrow>
+          </math>
+        </equation>
+      </equations>
+    </modelType>
+    <!-- S2: empty `<equation>` — pure placeholder; we degrade to a
+         neutral residual `0.0 = 0.0` so the entry still appears in
+         the AST. -->
+    <modelType name="EmptyEq">
+      <variables><variable name="T" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations>
+        <equation name="blank"/>
+      </equations>
+    </modelType>
+    <!-- S3: cross-`<equation>` line-wrapped expression — three
+         `<equation>` blocks glue into a single `T = a + b + c + d`. -->
+    <modelType name="FoldedEq">
+      <parameters>
+        <parameter name="a" type="real" default="1.0"/>
+        <parameter name="b" type="real" default="2.0"/>
+        <parameter name="c" type="real" default="3.0"/>
+        <parameter name="d" type="real" default="4.0"/>
+      </parameters>
+      <variables><variable name="T" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations>
+        <equation name="long_eq">T = a + b +</equation>
+        <equation>c + d</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems>
+    <system name="RawSys"><instances><instance name="m" type="MathMLRaw"/></instances></system>
+    <system name="DescSys"><instances><instance name="m" type="MathMLDesc"/></instances></system>
+    <system name="EmptySys"><instances><instance name="m" type="EmptyEq"/></instances></system>
+    <system name="FoldSys"><instances><instance name="m" type="FoldedEq"/></instances></system>
+  </systems>
+</esml>

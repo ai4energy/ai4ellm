@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/Counter —— 每 sample(0.1,0.1) 计数 +1（初 0）。
+     引擎需至少一个连续状态驱动积分，故带 tick（Der(tick)=1，不参与物理）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Counter">
+  <modelTypes><modelType name="Counter">
+    <variables><variable name="tick" type="real" role="state" initial="0.0"/></variables>
+    <equations><equation>Der(tick) = 1.0</equation></equations>
+    <discrete><variable name="count" default="0"/></discrete>
+    <events>
+      <when condition="sample(0.1, 0.1)"><assign path="count" value="count + 1"/></when>
+    </events>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="Counter"/></instances>
+    <schedule><sequence><continueFor time="0.55"/></sequence></schedule>
+  </system></systems>
+</esml>

@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §2.2 (P3): immediate vs non-immediate transitions.
+     `fast`: A->B and B->C are both immediate, so B->C chains in the same tick
+     as A->B (B is never observed active with C inactive).
+     `slow`: X->Y is immediate but Y->Z is not, so Y->Z is deferred to a later
+     event (Y active with Z inactive is observable). -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="SmImmediate">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="SmImmediate" discipline="generic">
+      <variables>
+        <variable name="cf" type="real" initial="0.0" role="algebraic"/>
+        <variable name="cs" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>cf = activeState(C)</equation>
+        <equation>cs = activeState(Z)</equation>
+      </equations>
+      <stateMachine name="fast">
+        <state name="A" initialState="true"/>
+        <state name="B"/>
+        <state name="C"/>
+        <transition from="A" to="B" condition="time &gt; 1" immediate="true"/>
+        <transition from="B" to="C" condition="activeState(B) &gt; 0.5" immediate="true"/>
+      </stateMachine>
+      <stateMachine name="slow">
+        <state name="X" initialState="true"/>
+        <state name="Y"/>
+        <state name="Z"/>
+        <transition from="X" to="Y" condition="time &gt; 1" immediate="true"/>
+        <transition from="Y" to="Z" condition="activeState(Y) &gt; 0.5"/>
+      </stateMachine>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="SmImmediate"/></instances></system></systems>
+</esml>

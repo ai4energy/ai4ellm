@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- ADR-87 P2 backfill: clock inference. Two clocks are declared; `previous`
+     and `interval` applied to the c1-sampled `ys` must infer c1 (previously
+     these required a single declared clock). `zs` samples `z` on c2. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ClockInfer">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="ClockInfer" discipline="generic">
+      <clock name="c1" interval="0.1"/>
+      <clock name="c2" interval="0.2"/>
+      <variables>
+        <variable name="y" type="real" initial="1.0" role="state"/>
+        <variable name="ys" type="real" initial="1.0" role="algebraic"/>
+        <variable name="yp" type="real" initial="1.0" role="algebraic"/>
+        <variable name="z" type="real" initial="2.0" role="state"/>
+        <variable name="zs" type="real" initial="2.0" role="algebraic"/>
+        <variable name="iv" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(y) = -y</equation>
+        <equation>Der(z) = -z</equation>
+        <equation>ys = sample(y, c1)</equation>
+        <equation>yp = previous(ys)</equation>
+        <equation>zs = sample(z, c2)</equation>
+        <equation>iv = interval(ys)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="ClockInfer"/></instances></system></systems>
+</esml>

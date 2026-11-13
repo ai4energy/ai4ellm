@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="EventOrch">
+  <modelTypes>
+    <modelType name="M" discipline="generic">
+      <variables><variable name="x" type="real" initial="2.0" role="state"/></variables>
+      <equations><equation>Der(x) = -x</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys">
+    <instances><instance name="m" type="M"/></instances>
+    <schedule><sequence>
+      <continueUntil condition="m.x &lt; 1.0" max-time="5"/>
+      <continueFor time="1"/>
+    </sequence></schedule>
+  </system></systems>
+</esml>

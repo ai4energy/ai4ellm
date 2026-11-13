@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- batch2 G37: a pure algebraic system has no states; `simulate` must return a
+     valid (empty-state) trajectory, not `ode: empty state`. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="AlgOnly">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="AlgOnly" discipline="generic">
+      <parameters><parameter name="u" type="real" default="3.0"/></parameters>
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = 2.0 * u</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="AlgOnly"/></instances></system></systems>
+</esml>

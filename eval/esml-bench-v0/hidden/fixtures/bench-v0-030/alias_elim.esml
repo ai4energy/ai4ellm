@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Alias">
+  <modelTypes>
+    <modelType name="M" discipline="generic">
+      <variables>
+        <variable name="x" type="real" initial="2.0" role="state"/>
+        <variable name="y" type="real" initial="2.0" role="state"/>
+        <variable name="w" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(x) = -x</equation>
+        <equation>y = x</equation>
+        <equation>w = y*y</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="M"/></instances></system></systems>
+</esml>

@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!-- gPROMS 式嵌入（复合壳保留，2026-09-07）：复合 Chain 自己是模型——声明端口 L/R 与
+     变量 L__x/R__x，内部 <members> 嵌入两个 Seg，<connections> 把"自己端口"(裸口 L/R)
+     接到成员端口(a.left / b.right)，成员间 a.right↔b.left 串联。系统层把 Chain 当普通
+     组件连到 Src/Sink；Chain 端口不透传而是壳内显式接线。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="EmbedChain">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <portTypes name="pt">
+    <portType name="Fluid1" connectorFamily="generic"><variables><portVariable name="x"/></variables></portType>
+  </portTypes>
+  <modelTypes>
+    <modelType name="Seg" discipline="generic">
+      <ports>
+        <port name="left"  portType="Fluid1" category="bi"/>
+        <port name="right" portType="Fluid1" category="bi"/>
+      </ports>
+      <variables>
+        <variable name="left.x"  type="real" initial="0.0" role="algebraic"/>
+        <variable name="right.x" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations><equation>right.x = left.x</equation></equations>
+    </modelType>
+    <modelType name="Chain" discipline="generic">
+      <ports>
+        <port name="L" portType="Fluid1" category="bi"/>
+        <port name="R" portType="Fluid1" category="bi"/>
+      </ports>
+      <variables>
+        <variable name="L.x" type="real" initial="0.0" role="algebraic"/>
+        <variable name="R.x" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <members>
+        <instance name="a" type="Seg"/>
+        <instance name="b" type="Seg"/>
+      </members>
+      <connections>
+        <connection from="L" to="a.left"/>
+        <connection from="a.right" to="b.left"/>
+        <connection from="b.right" to="R"/>
+      </connections>
+    </modelType>
+    <modelType name="Src" discipline="generic">
+      <ports><port name="out" portType="Fluid1" category="bi"/></ports>
+      <variables><variable name="out.x" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>out.x = 5.0</equation></equations>
+    </modelType>
+    <modelType name="Snk" discipline="generic">
+      <ports><port name="in" portType="Fluid1" category="bi"/></ports>
+      <variables><variable name="in.x" type="real" initial="0.0" role="algebraic"/></variables>
+    </modelType>
+  </modelTypes>
+  <systems><system name="NET">
+    <instances>
+      <instance name="src" type="Src"/>
+      <instance name="c1" type="Chain"/>
+      <instance name="snk" type="Snk"/>
+    </instances>
+    <connections>
+      <connection from="src.out" to="c1.L"/>
+      <connection from="c1.R" to="snk.in"/>
+    </connections>
+  </system></systems>
+</esml>

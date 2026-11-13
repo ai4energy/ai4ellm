@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- mbe: Subsystems 章（system=(子系统-link-子系统) 同构；无 extends）。
+     SubA=热源子系统（SrcOut y=400）→ <crosslink> → SubB=受热体子系统（BodyDyn，Der(T)=(s-T)/τ）。
+     link 把 A 的边界输出 y 并入 B 的边界输入 s（相等），monolith 动态解。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="HeatSubLink">
+  <modelTypes>
+    <modelType name="SrcOut"><parameters><parameter name="Tset" type="real" default="400.0"/></parameters>
+      <variables><variable name="y" type="real" role="algebraic"/></variables>
+      <equations><equation>y = Tset</equation></equations>
+    </modelType>
+    <modelType name="BodyDyn"><parameters><parameter name="tau" type="real" default="30.0"/></parameters>
+      <variables><variable name="s" type="real" role="algebraic"/>
+        <variable name="T" type="real" role="state" initial="300.0"/></variables>
+      <equations><equation>Der(T) = (s - T) / tau</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems>
+    <system name="SubA"><instances><instance name="src" type="SrcOut"/></instances></system>
+    <system name="SubB"><instances><instance name="bd" type="BodyDyn"/></instances></system>
+    <system name="Root"><instances><instance name="A" type="SubA"/><instance name="B" type="SubB"/></instances>
+      <links><crosslink from="A.src.y" to="B.bd.s"/></links>
+      <schedule><sequence><continueFor time="200"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

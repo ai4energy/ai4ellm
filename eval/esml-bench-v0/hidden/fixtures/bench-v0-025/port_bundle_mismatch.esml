@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- batch4 G55: an explicit port-bundle connection between a 2-pvar port and a
+     3-pvar port. `expand_connections` zipped the two pvar lists, silently
+     truncating to the shorter side and dropping equations. The engine must
+     refuse the arity/type mismatch loudly. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="PortBundleMismatch">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <portTypes name="pt">
+    <portType name="TwoPort">
+      <variables>
+        <portVariable name="p" type="real"/>
+        <portVariable name="q" type="real"/>
+      </variables>
+    </portType>
+    <portType name="ThreePort">
+      <variables>
+        <portVariable name="p" type="real"/>
+        <portVariable name="q" type="real"/>
+        <portVariable name="r" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes>
+    <modelType name="A" discipline="generic">
+      <ports><port name="port" portType="TwoPort"/></ports>
+    </modelType>
+    <modelType name="B" discipline="generic">
+      <ports><port name="port" portType="ThreePort"/></ports>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S">
+    <instances><instance name="a" type="A"/><instance name="b" type="B"/></instances>
+    <connections><connection from="a.port" to="b.port"/></connections>
+  </system></systems>
+</esml>

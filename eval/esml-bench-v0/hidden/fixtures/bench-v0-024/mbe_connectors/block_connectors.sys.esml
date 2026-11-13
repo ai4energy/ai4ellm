@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- mbe Connectors/BlockConnectors：RealInput/RealOutput 信号口 causal 链 Const→Gain→Gain。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ConnBlock">
+  <use library="cn.ai4energy.esml.connectors:block-connectors:0.1"/>
+  <systems>
+    <system name="SIG">
+      <instances>
+        <instance name="c"  type="Const"/>
+        <instance name="g1" type="Gain"/>
+        <instance name="g2" type="Gain"/>
+      </instances>
+      <connections>
+        <connection from="c.out" to="g1.in"/>
+        <connection from="g1.out" to="g2.in"/>
+      </connections>
+      <sets>
+        <scope instance="c"><set path="K" value="1.0"/></scope>
+        <scope instance="g1"><set path="K" value="2.0"/></scope>
+        <scope instance="g2"><set path="K" value="3.0"/></scope>
+      </sets>
+    </system>
+  </systems>
+</esml>

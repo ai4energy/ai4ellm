@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- 端口化水网：Reservoir(100m) - Pipe(1000m,0.3m,C=100) - Junction(demand=0.05)。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="WaterNetPilot">
+  <use library="cn.ai4energy.esml.hydraulic:water-network:0.1"/>
+  <systems>
+    <system name="P">
+      <instances>
+        <instance name="res"  type="Reservoir"/>
+        <instance name="pipe" type="Pipe"/>
+        <instance name="dem"  type="Junction"/>
+      </instances>
+      <connections>
+        <connection from="res.p"  to="pipe.a"/>
+        <connection from="pipe.b" to="dem.p"/>
+      </connections>
+      <sets>
+        <scope instance="res"><set path="total_head" value="100.0"/></scope>
+        <scope instance="pipe">
+          <set path="length" value="1000.0"/>
+          <set path="diameter" value="0.3"/>
+          <set path="C_hw" value="100.0"/>
+        </scope>
+        <scope instance="dem"><set path="base_demand" value="0.05"/></scope>
+      </sets>
+    </system>
+  </systems>
+</esml>

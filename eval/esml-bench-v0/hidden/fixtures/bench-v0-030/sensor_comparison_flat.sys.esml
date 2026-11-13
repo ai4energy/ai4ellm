@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- mbe Architectures/SensorComparison/Examples/FlatSystem：
+     旋转系统闭环控制（无架构）：Torque 源 + SpringDamper + 2 惯性 + Damper + SpeedSensor
+     + 控制块 Trapezoid/Feedback/Gain(k=20)。support 接地（Fixed）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SensorComparisonFlat">
+  <use library="cn.ai4energy.esml.components:rotational:0.1"/>
+  <use library="cn.ai4energy.esml.components:block-diagrams:0.1"/>
+  <systems>
+    <system name="FlatSystem">
+      <instances>
+        <instance name="fixed"       type="Fixed"/>
+        <instance name="inertia"     type="Inertia"/>
+        <instance name="inertia1"    type="Inertia"/>
+        <instance name="torque"      type="Torque"/>
+        <instance name="springDamper" type="SpringDamper"/>
+        <instance name="damper"      type="Damper"/>
+        <instance name="speedSensor" type="SpeedSensor"/>
+        <instance name="feedback"    type="Feedback"/>
+        <instance name="trapezoid"   type="Trapezoid"/>
+        <instance name="gain"        type="Gain"/>
+      </instances>
+      <connections>
+        <connection from="springDamper.flange_a" to="inertia.flange_b"/>
+        <connection from="springDamper.flange_b" to="inertia1.flange_a"/>
+        <connection from="torque.support"        to="fixed.flange"/>
+        <connection from="damper.flange_b"       to="inertia1.flange_b"/>
+        <connection from="damper.flange_a"       to="fixed.flange"/>
+        <connection from="torque.flange"         to="inertia.flange_a"/>
+        <connection from="speedSensor.flange"    to="inertia1.flange_b"/>
+        <connection from="feedback.out"          to="gain.in"/>
+        <connection from="gain.out"              to="torque.in"/>
+        <connection from="trapezoid.out"         to="feedback.u1"/>
+        <connection from="speedSensor.out"       to="feedback.u2"/>
+      </connections>
+      <sets>
+        <scope instance="inertia"><set path="J" value="0.1"/></scope>
+        <scope instance="inertia1"><set path="J" value="0.3"/></scope>
+        <scope instance="springDamper"><set path="c" value="100.0"/><set path="d" value="3.0"/></scope>
+        <scope instance="damper"><set path="d" value="4.0"/></scope>
+        <scope instance="gain"><set path="k" value="20.0"/></scope>
+        <scope instance="trapezoid"><set path="period" value="1.0"/></scope>
+      </sets>
+      <schedule><sequence><continueFor time="4"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

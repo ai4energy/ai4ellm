@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- batch2 G14: port-array field access `pin[1].v` must lower to the flat
+     `pin__1__v` symbol (build succeeds; the port variables show up). -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="PortField">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <portTypes name="pt"><portType name="Pin" connectorFamily="electrical">
+    <variables><portVariable name="v" portRole="potential" type="real"/></variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="Dev" discipline="generic">
+      <ports><port name="pin" portType="Pin" size="2"/></ports>
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = pin[1].v + pin[2].v</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="d" type="Dev"/></instances></system></systems>
+</esml>

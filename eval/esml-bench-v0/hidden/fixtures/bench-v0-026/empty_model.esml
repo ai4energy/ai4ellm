@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!-- batch2 G17: a model with no unknowns and no equations must NOT report
+     `well-posed=true` (vacuous). -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Empty">
+  <modelTypes><modelType name="Empty" discipline="generic"/></modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="Empty"/></instances></system></systems>
+</esml>

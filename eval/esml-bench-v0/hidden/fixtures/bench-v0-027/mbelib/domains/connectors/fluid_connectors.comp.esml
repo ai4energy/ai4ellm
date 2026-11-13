@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<!-- mbe Connectors/FluidConnectors → ESML 端口类型库（含 ThermoFluid 多势多流）。
+     Incompressible(p,q) / GenericFluid(p,m_flow) / ThermoFluid(p,m_flow,T,q)：2 势 + 2 流
+     → 引擎 connect 每势相等 + 每流一条 KCL（B-style 多变量连接器）。
+     ADR-75：方程用点号 `a.p`/`a.m_flow`/`a.T`/`a.q`；端口变量自动物化。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="FluidConnectors" version="0.1">
+  <variableTypes name="conn-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="fluid-connectors">
+    <portType name="Incompressible" connectorFamily="fluid">
+      <variables>
+        <portVariable name="p" portRole="potential" type="real"/>
+        <portVariable name="q" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+    <portType name="GenericFluid" connectorFamily="fluid">
+      <variables>
+        <portVariable name="p" portRole="potential" type="real"/>
+        <portVariable name="m_flow" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+    <portType name="ThermoFluid" connectorFamily="fluid">
+      <variables>
+        <portVariable name="p" portRole="potential" type="real"/>
+        <portVariable name="m_flow" portRole="flow" type="real"/>
+        <portVariable name="T" portRole="potential" type="real"/>
+        <portVariable name="q" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="fluid-components">
+    <!-- Incompressible：压力源 - 流阻 - 压力汇 -->
+    <modelType name="PressureSource">
+      <ports><port name="p" portType="Incompressible"/></ports>
+      <parameters><parameter name="Pset" type="real" default="0.0"/></parameters>
+      <equations><equation>p.p = Pset</equation></equations>
+    </modelType>
+    <modelType name="FlowResistance">
+      <ports><port name="a" portType="Incompressible"/><port name="b" portType="Incompressible"/></ports>
+      <parameters><parameter name="R" type="real" default="1.0"/></parameters>
+      <equations>
+        <equation>a.p - b.p = R * a.q</equation>
+        <equation>a.q + b.q = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="PressureSink">
+      <ports><port name="p" portType="Incompressible"/></ports>
+      <equations><equation>p.p = 0.0</equation></equations>
+    </modelType>
+
+    <!-- ThermoFluid：多势(p,T) + 多流(m_flow,q) -->
+    <modelType name="TFSource">
+      <ports><port name="p" portType="ThermoFluid"/></ports>
+      <parameters>
+        <parameter name="Pset" type="real" default="0.0"/>
+        <parameter name="Tset" type="real" default="0.0"/>
+      </parameters>
+      <equations>
+        <equation>p.p = Pset</equation>
+        <equation>p.T = Tset</equation>
+      </equations>
+    </modelType>
+    <modelType name="TFResistance">
+      <ports><port name="a" portType="ThermoFluid"/><port name="b" portType="ThermoFluid"/></ports>
+      <parameters>
+        <parameter name="Rm" type="real" default="1.0"/>
+        <parameter name="Rt" type="real" default="1.0"/>
+      </parameters>
+      <equations>
+        <equation>a.p - b.p = Rm * a.m_flow</equation>
+        <equation>a.T - b.T = Rt * a.q</equation>
+        <equation>a.m_flow + b.m_flow = 0.0</equation>
+        <equation>a.q + b.q = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="TFSink">
+      <ports><port name="p" portType="ThermoFluid"/></ports>
+      <equations>
+        <equation>p.p = 0.0</equation>
+        <equation>p.T = 0.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+</esml>

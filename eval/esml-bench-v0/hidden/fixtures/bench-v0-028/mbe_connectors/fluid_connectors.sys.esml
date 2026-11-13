@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- mbe Connectors/FluidConnectors：Incompressible(p,q) 与 ThermoFluid(p,m_flow,T,q 多势多流)。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ConnFluid">
+  <use library="cn.ai4energy.esml.connectors:fluid-connectors:0.1"/>
+  <systems>
+    <system name="FI">
+      <instances>
+        <instance name="src" type="PressureSource"/>
+        <instance name="r"   type="FlowResistance"/>
+        <instance name="snk" type="PressureSink"/>
+      </instances>
+      <connections>
+        <connection from="src.p" to="r.a"/>
+        <connection from="r.b" to="snk.p"/>
+      </connections>
+      <sets>
+        <scope instance="src"><set path="Pset" value="10.0"/></scope>
+        <scope instance="r"><set path="R" value="2.0"/></scope>
+      </sets>
+    </system>
+    <system name="FT">
+      <instances>
+        <instance name="src" type="TFSource"/>
+        <instance name="r"   type="TFResistance"/>
+        <instance name="snk" type="TFSink"/>
+      </instances>
+      <connections>
+        <connection from="src.p" to="r.a"/>
+        <connection from="r.b" to="snk.p"/>
+      </connections>
+      <sets>
+        <scope instance="src"><set path="Pset" value="10.0"/><set path="Tset" value="400.0"/></scope>
+        <scope instance="r"><set path="Rm" value="2.0"/><set path="Rt" value="0.5"/></scope>
+      </sets>
+    </system>
+  </systems>
+</esml>

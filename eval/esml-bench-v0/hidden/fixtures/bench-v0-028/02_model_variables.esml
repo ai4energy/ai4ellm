@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="M">
+  <use library="conformance:var-types:1.0"/>
+  <modelTypes><modelType name="Tank">
+    <parameters><parameter name="V0" type="real" default="1.0"/></parameters>
+    <variables><variable name="h" type="real" initial="2.0" role="state"/><variable name="q" type="real" initial="0.0" role="algebraic"/></variables>
+    <equations><equation>Der(h) = -q</equation><equation>q = V0 * h</equation></equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="t" type="Tank"/></instances></system></systems>
+</esml>

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Lib" coordinate="conformance:gain:1.0">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <modelTypes><modelType name="Gain">
+    <parameters><parameter name="K" type="real" default="1.0"/></parameters>
+    <variables><variable name="y" type="real" role="algebraic" initial="0.0"/></variables>
+    <equations><equation>y = K</equation></equations>
+  </modelType></modelTypes>
+</esml>

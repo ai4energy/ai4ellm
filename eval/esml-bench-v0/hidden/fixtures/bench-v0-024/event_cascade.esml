@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- 同刻事件不动点（G-EVT-2 / ADR-87）：`b` 由 `when(a)` 触发，
+     而 `a` 由 `when(x)` 触发；且 `when(b)` 声明顺序在前。单遍执行会
+     在同一事件时刻漏掉 b（要下一步才置），事件迭代应在同一步把
+     a=1 与 b=1 同时落定。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Cascade">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="Cascade" discipline="generic">
+      <parameters><parameter name="Fin" type="real" default="1.0"/></parameters>
+      <variables><variable name="x" type="real" initial="0.0" role="state"/></variables>
+      <discrete>
+        <variable name="a" default="0"/>
+        <variable name="b" default="0"/>
+      </discrete>
+      <equations><equation>Der(x) = Fin</equation></equations>
+      <events>
+        <when condition="a &gt; 0 and pre(a) == 0"><assign path="b" value="1"/></when>
+        <when condition="x &gt; 0.5 and pre(x) &lt; 0.5"><assign path="a" value="1"/></when>
+      </events>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="c" type="Cascade"/></instances></system></systems>
+</esml>

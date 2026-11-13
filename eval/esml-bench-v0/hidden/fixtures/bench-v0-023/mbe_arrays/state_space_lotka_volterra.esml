@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!-- mbe: ArrayEquations/StateSpace/Examples LotkaVolterra —— 非线性 ABCD（矩阵为变量，含状态）。
+     A=[alpha-beta*x[2], 0; 0, -gamma+delta*x[1]]; B/C/D 空；u 空；x0={10,10}。
+     Der(x)=A*x+B*u; y=C*x+D*u。nx=2,nu=0,ny=0。无 extends → 拍平。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="LotkaVolterraSS">
+  <modelTypes><modelType name="LotkaVolterraSS">
+    <parameters>
+      <parameter name="nx" type="real" default="2"/>
+      <parameter name="nu" type="real" default="0"/>
+      <parameter name="ny" type="real" default="0"/>
+      <parameter name="alpha" type="real" default="0.1"/>
+      <parameter name="beta" type="real" default="0.02"/>
+      <parameter name="gamma" type="real" default="0.4"/>
+      <parameter name="delta" type="real" default="0.02"/>
+      <parameter name="x_init" type="real" default="10.0"/>
+      <parameter name="y_init" type="real" default="10.0"/>
+    </parameters>
+    <variables>
+      <variable name="A" type="real" array="nx,nx"/>
+      <variable name="B" type="real" array="nx,nu"/>
+      <variable name="C" type="real" array="ny,nx"/>
+      <variable name="D" type="real" array="ny,nu"/>
+      <variable name="u" type="real" array="nu"/>
+      <variable name="x" type="real" role="state" array="nx"/>
+      <variable name="y" type="real" array="ny"/>
+    </variables>
+    <equations>
+      <equation>A = [alpha-beta*x[2], 0; 0, -gamma+delta*x[1]]</equation>
+      <equation>B = fill(0,2,0)</equation>
+      <equation>C = fill(0,0,2)</equation>
+      <equation>D = fill(0,0,0)</equation>
+      <equation>u = fill(0,0)</equation>
+      <equation>Der(x) = A*x+B*u</equation>
+      <equation>y = C*x+D*u</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="LotkaVolterraSS"/></instances>
+    <initial><scope instance="g"><equation>x = {x_init, y_init}</equation></scope></initial>
+    <schedule><sequence><continueFor time="100"/></sequence></schedule>
+  </system></systems>
+</esml>

@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!-- mbe Components/HeatTransfer/Examples：Cooling / CoolingToAmbient / Adiabatic。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="CompHeatTransfer">
+  <use library="cn.ai4energy.esml.components:heat-transfer:0.1"/>
+  <systems>
+    <system name="Cooling">
+      <instances>
+        <instance name="cap"        type="ThermalCapacitance"/>
+        <instance name="convection" type="Convection"/>
+        <instance name="amb"        type="AmbientCondition"/>
+      </instances>
+      <connections>
+        <connection from="convection.port_a" to="cap.node"/>
+        <connection from="amb.node" to="convection.port_b"/>
+      </connections>
+      <sets>
+        <scope instance="cap"><set path="C" value="0.12"/><set path="T0" value="363.15"/></scope>
+        <scope instance="convection"><set path="h" value="0.7"/><set path="A" value="1.0"/></scope>
+        <scope instance="amb"><set path="T_amb" value="298.15"/></scope>
+      </sets>
+      <initial><scope instance="cap"><equation>node.T = T0</equation></scope></initial>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+    <system name="CoolingToAmbient">
+      <instances>
+        <instance name="cap"  type="ThermalCapacitance"/>
+        <instance name="conv" type="ConvectionToAmbient"/>
+      </instances>
+      <connections>
+        <connection from="cap.node" to="conv.port_a"/>
+      </connections>
+      <sets>
+        <scope instance="cap"><set path="C" value="0.12"/><set path="T0" value="363.15"/></scope>
+        <scope instance="conv"><set path="h" value="0.7"/><set path="A" value="1.0"/><set path="T_amb" value="298.15"/></scope>
+      </sets>
+      <initial><scope instance="cap"><equation>node.T = T0</equation></scope></initial>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+    <system name="Adiabatic">
+      <instances>
+        <instance name="cap" type="ThermalCapacitance"/>
+      </instances>
+      <sets>
+        <scope instance="cap"><set path="C" value="0.12"/><set path="T0" value="363.15"/></scope>
+      </sets>
+      <initial><scope instance="cap"><equation>node.T = T0</equation></scope></initial>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

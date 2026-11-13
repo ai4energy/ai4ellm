@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="LinkSys">
+  <use library="conformance:var-types:1.0"/>
+  <modelTypes>
+    <modelType name="Out"><parameters><parameter name="A" type="real" default="5.0"/></parameters>
+      <variables><variable name="y" type="real" role="algebraic"/></variables>
+      <equations><equation>y = A</equation></equations></modelType>
+    <modelType name="Recv"><variables><variable name="s" type="real" role="algebraic"/><variable name="y" type="real" role="algebraic"/></variables>
+      <equations><equation>y = s</equation></equations></modelType>
+  </modelTypes>
+  <systems>
+    <system name="SubA"><instances><instance name="u" type="Out"/></instances></system>
+    <system name="SubB"><instances><instance name="v" type="Recv"/></instances></system>
+    <system name="Root"><instances><instance name="A" type="SubA"/><instance name="B" type="SubB"/></instances>
+      <links><crosslink from="A.u.y" to="B.v.s"/></links>
+    </system>
+  </systems>
+</esml>
