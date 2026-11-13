@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!-- mbe: ArrayEquations/HeatTransfer Rod —— 原生数组版（array="nseg" + Der(T[i]) 相邻导热/
+     对流，per-index 初值 200→300）。非拍平。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="RodConduction">
+  <modelTypes><modelType name="RodConduction">
+    <parameters>
+      <parameter name="rho"  type="real" default="2.0"/>
+      <parameter name="C"    type="real" default="10.0"/>
+      <parameter name="h"    type="real" default="2.0"/>
+      <parameter name="k"    type="real" default="10.0"/>
+      <parameter name="Tamb" type="real" default="300.0"/>
+      <parameter name="Ac"   type="real" default="0.03141592653589793"/>
+      <parameter name="As"   type="real" default="0.6283185307179586"/>
+      <parameter name="Vseg" type="real" default="0.006283185307179586"/>
+      <parameter name="dx"   type="real" default="0.2"/>
+      <parameter name="nseg" type="real" default="5"/>
+    </parameters>
+    <variables>
+      <variable name="T" type="real" role="state" array="nseg"/>
+    </variables>
+    <equations>
+      <equation>Der(T[1]) = (-h * As * (T[1] - Tamb) - k * Ac * (T[1] - T[2]) / dx) / (rho * Vseg * C)</equation>
+      <equation>Der(T[2]) = (-h * As * (T[2] - Tamb) - k * Ac * (T[2] - T[1]) / dx - k * Ac * (T[2] - T[3]) / dx) / (rho * Vseg * C)</equation>
+      <equation>Der(T[3]) = (-h * As * (T[3] - Tamb) - k * Ac * (T[3] - T[2]) / dx - k * Ac * (T[3] - T[4]) / dx) / (rho * Vseg * C)</equation>
+      <equation>Der(T[4]) = (-h * As * (T[4] - Tamb) - k * Ac * (T[4] - T[3]) / dx - k * Ac * (T[4] - T[5]) / dx) / (rho * Vseg * C)</equation>
+      <equation>Der(T[5]) = (-h * As * (T[5] - Tamb) - k * Ac * (T[5] - T[4]) / dx) / (rho * Vseg * C)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="RodConduction"/></instances>
+    <initial>
+      <scope instance="g">
+        <equation>T(1) = 200.0</equation>
+        <equation>T(2) = 225.0</equation>
+        <equation>T(3) = 250.0</equation>
+        <equation>T(4) = 275.0</equation>
+        <equation>T(5) = 300.0</equation>
+      </scope>
+    </initial>
+    <schedule><sequence><continueFor time="10"/></sequence></schedule>
+  </system></systems>
+</esml>

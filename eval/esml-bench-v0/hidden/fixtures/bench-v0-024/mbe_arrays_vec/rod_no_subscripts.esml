@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- mbe: ArrayEquations/HeatTransfer Rod_VectorNotationNoSubscripts —— 向量变量 + comprehension
+     + 三元（不拍平）：Qconv/Qleft/Qright 向量 + Der(T)=Qconv+Qleft+Qright。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="RodNoSub">
+  <modelTypes><modelType name="RodNoSub">
+    <parameters>
+      <parameter name="rho"  type="real" default="2.0"/>
+      <parameter name="C"    type="real" default="10.0"/>
+      <parameter name="h"    type="real" default="2.0"/>
+      <parameter name="k"    type="real" default="10.0"/>
+      <parameter name="Tamb" type="real" default="300.0"/>
+      <parameter name="Ac"   type="real" default="0.03141592653589793"/>
+      <parameter name="As"   type="real" default="0.6283185307179586"/>
+      <parameter name="V"    type="real" default="0.006283185307179586"/>
+      <parameter name="L"    type="real" default="1.0"/>
+      <parameter name="n"    type="real" default="5"/>
+    </parameters>
+    <variables>
+      <variable name="T" type="real" role="state" array="n"/>
+      <variable name="Qconv"  type="real" array="n"/>
+      <variable name="Qleft"  type="real" array="n"/>
+      <variable name="Qright" type="real" array="n"/>
+    </variables>
+    <equations>
+      <equation>Qconv = {-h*As*(T[i]-Tamb) for i in 1:n}</equation>
+      <equation>Qleft = {(if i==1 then 0 else -k*Ac*(T[i]-T[i-1])/(L/n)) for i in 1:n}</equation>
+      <equation>Qright = {(if i==n then 0 else -k*Ac*(T[i]-T[i+1])/(L/n)) for i in 1:n}</equation>
+      <equation>rho*V*C*Der(T) = Qconv+Qleft+Qright</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="RodNoSub"/></instances>
+    <initial><scope instance="g"><equation>T = linspace(200,300,n)</equation></scope></initial>
+    <schedule><sequence><continueFor time="10"/></sequence></schedule>
+  </system></systems>
+</esml>

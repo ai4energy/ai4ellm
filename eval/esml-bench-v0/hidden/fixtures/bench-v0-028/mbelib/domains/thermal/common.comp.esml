@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="HeatLib" version="0.1">
+  <variableTypes name="heat-types">
+    <typesThermal>
+      <type name="temperature" unit="K" default="300"/>
+      <type name="heatflow"    unit="W" default="0"/>
+      <type name="tbound"      unit="K" default="300"/>
+      <type name="resistance"  unit="K/W" default="0.1"/>
+      <type name="thermalResistance"    unit="K/W"   default="0.1"/>
+      <type name="thermalConductance"   unit="W/K"   default="1.0"/>
+      <type name="thermalCapacitance"   unit="J/K"   default="1.0"/>
+      <type name="radiationConductance" unit="W/K^4" default="5.67e-8"/>
+    </typesThermal>
+  </variableTypes>
+  <portTypes name="heat-port-types">
+    <portType name="HeatPort" connectorFamily="thermal">
+      <variables>
+        <portVariable name="T" portRole="potential" type="temperature"/>
+        <portVariable name="Q_flow" portRole="flow" type="heatflow"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="heat-components">
+    <!-- 作者约定（ADR-75）：端口变量用**点号**作者语法 `port.T` / `port_a.Q_flow`；
+         引擎把 `port.pvar` 重写为内部 `port__pvar` 并自动物化端口未知量 —— 作者层不写 `__`。
+         role 语义：potential=连接相等、flow=节点守恒（引擎 connect 展开）。
+         状态端口用点号声明覆盖：`<variable name="port.T" role="state"/>`。 -->
+    <modelType name="FixedTemperature" discipline="thermal">
+      <ports><port name="thermalPort" portType="HeatPort"/></ports>
+      <parameters><parameter name="setTemperature" type="tbound" default="300.0"/></parameters>
+      <equations><equation name="pin">thermalPort.T = setTemperature</equation></equations>
+    </modelType>
+    <modelType name="ThermalConductor" discipline="thermal">
+      <ports>
+        <port name="firstSide" portType="HeatPort"/>
+        <port name="secondSide" portType="HeatPort"/>
+      </ports>
+      <parameters><parameter name="thermalResistance" type="thermalResistance" default="0.1"/></parameters>
+      <equations>
+        <equation name="ohm">firstSide.T - secondSide.T = thermalResistance * firstSide.Q_flow</equation>
+        <equation name="cons">firstSide.Q_flow + secondSide.Q_flow = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="ThermalConductorG" discipline="thermal">
+      <ports>
+        <port name="firstSide" portType="HeatPort"/>
+        <port name="secondSide" portType="HeatPort"/>
+      </ports>
+      <parameters><parameter name="thermalConductance" type="thermalConductance" default="1.0"/></parameters>
+      <equations>
+        <equation name="ohm">firstSide.Q_flow = thermalConductance * (firstSide.T - secondSide.T)</equation>
+        <equation name="cons">firstSide.Q_flow + secondSide.Q_flow = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="ConvectiveHeatTransfer" discipline="thermal">
+      <ports>
+        <port name="solidSide" portType="HeatPort"/>
+        <port name="fluidSide" portType="HeatPort"/>
+      </ports>
+      <parameters><parameter name="thermalConductance" type="thermalConductance" default="1.0"/></parameters>
+      <equations>
+        <equation name="conv">solidSide.Q_flow = thermalConductance * (solidSide.T - fluidSide.T)</equation>
+        <equation name="cons_fluid">fluidSide.Q_flow + solidSide.Q_flow = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="ThermalBody" discipline="thermal">
+      <ports><port name="thermalPort" portType="HeatPort"/></ports>
+      <parameters><parameter name="thermalCapacitance" type="thermalCapacitance" default="1.0"/></parameters>
+      <variables>
+        <variable name="thermalPort.T" type="temperature" role="state"/>
+      </variables>
+      <equations>
+        <equation name="dyn">thermalCapacitance * Der(thermalPort.T) = thermalPort.Q_flow</equation>
+      </equations>
+    </modelType>
+    <modelType name="RadiativeHeatTransfer" discipline="thermal">
+      <ports>
+        <port name="firstSide" portType="HeatPort"/>
+        <port name="secondSide" portType="HeatPort"/>
+      </ports>
+      <parameters><parameter name="radiationConductance" type="radiationConductance" default="5.67e-8"/></parameters>
+      <equations>
+        <equation name="rad">firstSide.Q_flow = radiationConductance * (firstSide.T^4 - secondSide.T^4)</equation>
+        <equation name="cons">firstSide.Q_flow + secondSide.Q_flow = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="BoilerA" discipline="thermal">
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters><parameter name="Q" type="heatflow" default="0.0"/></parameters>
+      <equations>
+        <equation name="src">port.Q_flow = Q</equation>
+      </equations>
+    </modelType>
+    <modelType name="BoilerA2" discipline="thermal">
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters><parameter name="Q" type="heatflow" default="0.0"/></parameters>
+      <equations>
+        <equation name="src">port.Q_flow = Q</equation>
+      </equations>
+    </modelType>
+    <modelType name="ThermalCapacitor" discipline="thermal">
+      <ports><port name="thermalPort" portType="HeatPort"/></ports>
+      <parameters><parameter name="thermalCapacitance" type="thermalCapacitance" default="1.0"/></parameters>
+      <variables>
+        <variable name="thermalPort.T" type="temperature" role="state"/>
+      </variables>
+      <equations>
+        <equation name="dyn">thermalCapacitance * Der(thermalPort.T) = thermalPort.Q_flow</equation>
+      </equations>
+    </modelType>
+    <modelType name="FixedHeatFlowSource" discipline="thermal">
+      <ports><port name="thermalPort" portType="HeatPort"/></ports>
+      <parameters><parameter name="heatFlow" type="heatflow" default="0.0"/></parameters>
+      <equations>
+        <equation name="src">thermalPort.Q_flow = heatFlow</equation>
+      </equations>
+    </modelType>
+    <modelType name="ThermalNode" discipline="thermal">
+      <ports><port name="thermalPort" portType="HeatPort"/></ports>
+      <equations>
+        <equation name="sum">thermalPort.Q_flow = 0.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+</esml>

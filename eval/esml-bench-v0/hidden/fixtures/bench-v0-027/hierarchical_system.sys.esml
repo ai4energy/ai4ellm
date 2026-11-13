@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- mbe Architectures/SensorComparison/Examples/HierarchicalSystem：
+     用复合子系统 BasicPlant/IdealActuator/IdealSensor/ProportionalController 搭建
+     的旋转闭环控制系统（HierarchicalSystem）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SensorComparisonHier">
+  <use library="cn.ai4energy.esml.components:sensor-comparison:0.1"/>
+  <use library="cn.ai4energy.esml.components:block-diagrams:0.1"/>
+  <systems>
+    <system name="HierarchicalSystem">
+      <instances>
+        <instance name="plant"      type="BasicPlant"/>
+        <instance name="actuator"   type="IdealActuator"/>
+        <instance name="sensor"     type="IdealSensor"/>
+        <instance name="controller" type="ProportionalController"/>
+        <instance name="setpoint"   type="Trapezoid"/>
+      </instances>
+      <connections>
+        <connection from="actuator.shaft"      to="plant.flange_a"/>
+        <connection from="actuator.housing"    to="plant.housing"/>
+        <connection from="plant.flange_b"      to="sensor.shaft"/>
+        <connection from="controller.command"  to="actuator.tau"/>
+        <connection from="sensor.w"            to="controller.measured"/>
+        <connection from="setpoint.out"        to="controller.setpoint"/>
+      </connections>
+      <sets>
+        <scope instance="plant"><set path="J_a" value="0.1"/><set path="J_b" value="0.3"/><set path="c" value="100.0"/><set path="d_shaft" value="3.0"/><set path="d_load" value="4.0"/></scope>
+        <scope instance="controller"><set path="k" value="20.0"/></scope>
+        <scope instance="setpoint"><set path="period" value="1.0"/></scope>
+      </sets>
+      <schedule><sequence><continueFor time="4"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

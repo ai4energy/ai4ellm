@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- batch4 G48: a structurally singular algebraic system (`x` is
+     over-constrained by two identical nonlinear equations, `y` is
+     unconstrained) that used to hang `simulate` with the permissive override
+     (rc=124): the Pantelides index-reduction pass differentiated the coloured
+     equations without bound. The engine must fail loudly and in bounded time. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="IllPosedBounded">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="M" discipline="generic">
+      <variables>
+        <variable name="x" type="real" initial="1.0" role="algebraic"/>
+        <variable name="y" type="real" initial="1.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>x^2 = 1.0</equation>
+        <equation>x^2 = 2.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S"><instances><instance name="m" type="M"/></instances></system></systems>
+</esml>

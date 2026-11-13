@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<!-- mbe Components/Electrical/DryApproach → ESML OO 电气库。
+     TwoPin 拍平：每组件显式声明 v=p.v-n.v、i=p.i（C/L 的 v/i 为状态），p.i+n.i=0。
+     端口统一 Pin（v potential, i flow）；ADR-75 点号作者语法。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsElectrical" version="0.1">
+  <variableTypes name="el-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="el-ports">
+    <!-- mbe 用 PositivePin/NegativePin 两种连接器；ESML connect 需同型 → 统一为 Pin（结构相同 v/i）。 -->
+    <portType name="Pin" connectorFamily="electrical">
+      <variables>
+        <portVariable name="v" portRole="potential" type="real"/>
+        <portVariable name="i" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="electrical">
+    <modelType name="Resistor">
+      <ports><port name="p" portType="Pin"/><port name="n" portType="Pin"/></ports>
+      <parameters><parameter name="R" type="real" default="100.0"/></parameters>
+      <variables><variable name="v" type="real"/><variable name="i" type="real"/></variables>
+      <equations>
+        <equation>v = p.v - n.v</equation>
+        <equation>i = p.i</equation>
+        <equation>v = i * R</equation>
+        <equation>p.i + n.i = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="Capacitor">
+      <ports><port name="p" portType="Pin"/><port name="n" portType="Pin"/></ports>
+      <parameters><parameter name="C" type="real" default="1e-3"/></parameters>
+      <variables>
+        <variable name="v" type="real" role="state"/>
+        <variable name="i" type="real"/>
+      </variables>
+      <equations>
+        <equation>v = p.v - n.v</equation>
+        <equation>i = p.i</equation>
+        <equation>C * Der(v) = i</equation>
+        <equation>p.i + n.i = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="Inductor">
+      <ports><port name="p" portType="Pin"/><port name="n" portType="Pin"/></ports>
+      <parameters><parameter name="L" type="real" default="1.0"/></parameters>
+      <variables>
+        <variable name="i" type="real" role="state"/>
+        <variable name="v" type="real"/>
+      </variables>
+      <equations>
+        <equation>i = p.i</equation>
+        <equation>v = p.v - n.v</equation>
+        <equation>L * Der(i) = v</equation>
+        <equation>p.i + n.i = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="Ground">
+      <ports><port name="ground" portType="Pin"/></ports>
+      <equations><equation>ground.v = 0.0</equation></equations>
+    </modelType>
+    <modelType name="StepVoltage">
+      <ports><port name="p" portType="Pin"/><port name="n" portType="Pin"/></ports>
+      <parameters>
+        <parameter name="V0" type="real" default="0.0"/>
+        <parameter name="Vf" type="real" default="1.0"/>
+        <parameter name="stepTime" type="real" default="0.5"/>
+      </parameters>
+      <variables><variable name="v" type="real"/></variables>
+      <discrete><variable name="on" default="0" values="0,1"/></discrete>
+      <equations>
+        <equation>v = p.v - n.v</equation>
+        <equation>v = V0 + (Vf - V0) * on</equation>
+        <equation>p.i + n.i = 0.0</equation>
+      </equations>
+      <events><when condition="t &gt;= stepTime"><assign path="on" value="1"/></when></events>
+    </modelType>
+
+    <modelType name="SineVoltage">
+      <ports><port name="p" portType="Pin"/><port name="n" portType="Pin"/></ports>
+      <parameters>
+        <parameter name="V"      type="real" default="120.0"/>
+        <parameter name="freqHz" type="real" default="60.0"/>
+      </parameters>
+      <variables><variable name="v" type="real"/></variables>
+      <equations>
+        <equation>v = p.v - n.v</equation>
+        <equation>v = V * sin(2.0 * 3.141592653589793 * freqHz * t)</equation>
+        <equation>p.i + n.i = 0.0</equation>
+      </equations>
+    </modelType>
+
+    <!-- 理想二极管（混合 DAE）：离散 off 切换本构，when 换向。
+         off=1 阻断 i=Goff·v；off=0 导通 v=Vknee+Ron·i。 -->
+    <modelType name="IdealDiode">
+      <ports><port name="p" portType="Pin"/><port name="n" portType="Pin"/></ports>
+      <parameters>
+        <parameter name="Vknee" type="real" default="0.0"/>
+        <parameter name="Ron"   type="real" default="1e-3"/>
+        <parameter name="Goff"  type="real" default="1e-5"/>
+      </parameters>
+      <variables><variable name="v" type="real"/><variable name="i" type="real"/></variables>
+      <discrete><variable name="off" default="1" values="0,1"/></discrete>
+      <equations>
+        <equation>v = p.v - n.v</equation>
+        <equation>i = p.i</equation>
+        <equation>i = (1.0 - off) * (v - Vknee) / Ron + off * Goff * v</equation>
+        <equation>p.i + n.i = 0.0</equation>
+      </equations>
+      <events>
+        <when condition="v &gt; Vknee"><assign path="off" value="0"/></when>
+        <when condition="i &lt; 0.0"><assign path="off" value="1"/></when>
+      </events>
+    </modelType>
+  </modelTypes>
+</esml>

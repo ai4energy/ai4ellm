@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!--
+    ADR-99 / PFO end-to-end conformance fixture.
+
+    Model:
+        y = fo.Level()
+    where `fo.Level` is declared as a `<foreignObject>` method whose body
+    returns the constant `3.0` (assign-then-return convention).
+
+    Expected solve:  y == 3.0
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="PfoContract">
+  <modelTypes>
+    <modelType name="M">
+      <variables>
+        <variable name="y" type="real" role="algebraic" initial="0.0"/>
+      </variables>
+      <equations>
+        <equation>y = fo.Level()</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <foreignObjects>
+    <foreignObject name="fo" class="sensor">
+      <method name="Level">
+        <set path="y" value="3.0"/>
+      </method>
+    </foreignObject>
+  </foreignObjects>
+  <systems>
+    <system name="S">
+      <instances>
+        <instance name="m" type="M"/>
+      </instances>
+    </system>
+  </systems>
+</esml>

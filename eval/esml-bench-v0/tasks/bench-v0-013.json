@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-013",
+  "category": "root-name",
+  "difficulty": "easy",
+  "hidden": false,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<schedule><sequence>…<reassign path value/>…</sequence></schedule>`：\n     在该步的累计时刻（前面 `<continueFor time=>` 之和）把 path := value。\n     **REASSIGN 不是 RESET 的别名**：`<reset>` 是状态重置（ActionKind::Reinit，\n     不连续写入），`<reassign>` 是连续赋值（ActionKind::Assign，参数/代数）。\n     target 必须是 state/变量（在 flat.vars）；指到参数会显式告警且不改值，\n     故本例指向状态 g.N（Assign 对状态的效果即一次跳变，用于演示时刻与取值）。\n     `check` errors=0；`simulate`（system S，tspan 0,20，实测 2026-10-28）：\n     N(9) = 63.767 → N(10) = 50.000（生效）→ N(20) = 30.328（= 50·e^−0.5）。\n     simulate 的时长由 tspan 参数给定，不由 schedule 推导。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"Decay\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"Decay\"/></instances>\n    <schedule><sequence>\n      <continueFor time=\"10\"/>\n      <reassign path=\"g.N\" value=\"50.0\"/>\n      <continueFor time=\"10\"/>\n    </sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<schedule><sequence>…<reassign path value/>…</sequence></schedule>`：\n     在该步的累计时刻（前面 `<continueFor time=>` 之和）把 path := value。\n     **REASSIGN 不是 RESET 的别名**：`<reset>` 是状态重置（ActionKind::Reinit，\n     不连续写入），`<reassign>` 是连续赋值（ActionKind::Assign，参数/代数）。\n     target 必须是 state/变量（在 flat.vars）；指到参数会显式告警且不改值，\n     故本例指向状态 g.N（Assign 对状态的效果即一次跳变，用于演示时刻与取值）。\n     `check` errors=0；`simulate`（system S，tspan 0,20，实测 2026-10-28）：\n     N(9) = 63.767 → N(10) = 50.000（生效）→ N(20) = 30.328（= 50·e^−0.5）。\n     simulate 的时长由 tspan 参数给定，不由 schedule 推导。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"Decay\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"Decay\"/></instances>\n    <schedule><sequence>\n      <continueFor time=\"10\"/>\n      <reassign path=\"g.N\" value=\"50.0\"/>\n      <continueFor time=\"10\"/>\n    </sequence></schedule>\n  </system></systems>\n</esml>\n",
+  "model_filename": "reassign.esml",
+  "fixture": "hidden/fixtures/bench-v0-013",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

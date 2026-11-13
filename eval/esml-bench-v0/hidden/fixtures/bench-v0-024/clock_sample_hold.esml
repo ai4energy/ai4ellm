@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §10.4-1: single-clock `sample`/`hold`.
+     Der(y) = -y, y(0)=1; ys = sample(y, c) with c ticking every 0.1 s.
+     `ys` is a staircase: held constant between ticks, equal to y(k*0.1)
+     at each tick. `hold(y)` is identity in a single clocked partition. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ClockSample">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="ClockSample" discipline="generic">
+      <clock name="c" interval="0.1"/>
+      <variables>
+        <variable name="y" type="real" initial="1.0" role="state"/>
+        <variable name="ys" type="real" initial="1.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(y) = -y</equation>
+        <equation>ys = sample(y, c)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="ClockSample"/></instances></system></systems>
+</esml>

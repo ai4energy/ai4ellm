@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/Accuracy WithEvents —— 正弦符号驱动的方波速率积分。
+     Der(x) = if sin(2π·freq·t)>0 then 2 else 0；x(0)=0，freq=1。
+     正半周（0,0.5）∪（1,1.5）速率 2 → x(2)=2.0（事件版）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="AccuracyWithEvents">
+  <modelTypes><modelType name="AccuracyWithEvents">
+    <parameters><parameter name="freq" type="real" default="1.0"/></parameters>
+    <variables>
+      <variable name="x" type="real" role="state" initial="0.0"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = ifelse(sin(2.0 * pi * freq * t) &gt; 0.0, 2.0, 0.0)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="AccuracyWithEvents"/></instances>
+    <schedule><sequence><continueFor time="2"/></sequence></schedule>
+  </system></systems>
+</esml>

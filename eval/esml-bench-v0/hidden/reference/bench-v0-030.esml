@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!-- ADR-87 P4: flow-weighted stream mixing at a junction.
+     Two sources push into a common node: (m_flow,h) = (-1,300) and (-3,400).
+     The node's m_flow = +4 by KCL and inStream blends the incoming enthalpies
+     by mass flow: (1*300 + 3*400)/4 = 375. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="StreamMixing">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <portTypes name="pt"><portType name="FluidPort" connectorFamily="fluid">
+    <variables>
+      <portVariable name="p" portRole="potential" type="real"/>
+      <portVariable name="m_flow" portRole="flow" type="real"/>
+      <portVariable name="h" portRole="stream" type="real"/>
+    </variables>
+  </portType></portTypes>
+  <modelTypes>
+    <!-- PressureSrc fixes p; FlowSrc contributes only (h, m_flow) so the node
+         pressure is set once (avoids over-constraining the shared potential). -->
+    <modelType name="PressureSrc" discipline="generic">
+      <ports><port name="a" portType="FluidPort"/></ports>
+      <parameters>
+        <parameter name="Pset" type="real" default="101325"/>
+        <parameter name="hset" type="real" default="300"/>
+        <parameter name="mdot" type="real" default="1"/>
+      </parameters>
+      <equations>
+        <equation>a.p = Pset</equation>
+        <equation>a.h = hset</equation>
+        <equation>a.m_flow = -mdot</equation>
+      </equations>
+    </modelType>
+    <modelType name="FlowSrc" discipline="generic">
+      <ports><port name="a" portType="FluidPort"/></ports>
+      <parameters>
+        <parameter name="hset" type="real" default="300"/>
+        <parameter name="mdot" type="real" default="1"/>
+      </parameters>
+      <equations>
+        <equation>a.h = hset</equation>
+        <equation>a.m_flow = -mdot</equation>
+      </equations>
+    </modelType>
+    <modelType name="Node" discipline="generic">
+      <ports><port name="a" portType="FluidPort"/></ports>
+      <variables><variable name="Tm" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations>
+        <equation>a.h = 0.0</equation>
+        <equation>Tm = inStream(a.h)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys">
+    <instances>
+      <instance name="s1" type="PressureSrc"/>
+      <instance name="s2" type="FlowSrc"/>
+      <instance name="n" type="Node"/>
+    </instances>
+    <connections>
+      <connection from="s1.a" to="n.a"/>
+      <connection from="s2.a" to="n.a"/>
+    </connections>
+    <sets>
+      <scope instance="s2"><set path="hset" value="400"/><set path="mdot" value="3"/></scope>
+    </sets>
+  </system></systems>
+</esml>

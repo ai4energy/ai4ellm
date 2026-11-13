@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-011",
+  "category": "nested-name",
+  "difficulty": "easy",
+  "hidden": true,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<methods><method name>…</method></methods>`（系统级方法块）。\n     可用命令：`<fix name value/>` 钉住变量、`<free name/>` 释放、`<run name/>` 引入另一具名方法。\n     本例 base 把 u.y 钉在 5.0；combo 通过 `<run name=\"base\"/>` 复用 base\n     规范条文：附录 F7（自由度 FREE）＋ 附录 F7b（METHOD RUN 子过程）。\n     ⇒ a = (5 − 1) / 2 = 2。模型级 `<onLoad>` 见 `onload.esml`。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"Calc\" discipline=\"generic\">\n    <parameters><parameter name=\"K\" type=\"real\" default=\"2.0\"/><parameter name=\"c\" type=\"real\" default=\"1.0\"/></parameters>\n    <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/><variable name=\"a\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>y = K * a + c</equation></equations>\n  </modelType></modelTypes>\n  <systems>\n    <system name=\"MethodSys\">\n      <instances><instance name=\"u\" type=\"Calc\"/></instances>\n      <methods>\n        <method name=\"base\"><fix name=\"u.y\" value=\"5.0\"/></method>\n        <method name=\"combo\"><run name=\"base\"/></method>\n      </methods>\n    </system>\n  </systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<methods><method name>…</method></methods>`（系统级方法块）。\n     可用命令：`<fix name value/>` 钉住变量、`<free name/>` 释放、`<run name/>` 引入另一具名方法。\n     本例 base 把 u.y 钉在 5.0；combo 通过 `<run name=\"base\"/>` 复用 base\n     规范条文：附录 F7（自由度 FREE）＋ 附录 F7b（METHOD RUN 子过程）。\n     ⇒ a = (5 − 1) / 2 = 2。模型级 `<onLoad>` 见 `onload.esml`。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"Calc\" discipline=\"generic\">\n    <parameters><parameter name=\"K\" type=\"real\" default=\"2.0\"/><parameter name=\"c\" type=\"real\" default=\"1.0\"/></parameters>\n    <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/><variable name=\"a\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>y = K * a + c</equation></equations>\n  </modelType></modelTypes>\n  <systems>\n    <system name=\"MethodSys\">\n      <instances><instance name=\"u\" type=\"Calc\"/></instances>\n      <methods>\n        <method name=\"base\"><fix name=\"u.y\" value=\"5.0\"/></method>\n        <method name=\"combo\"><run name=\"base\"/></method>\n      </methods>\n    </system>\n  </systems>\n</esml>\n",
+  "model_filename": "methods-run.esml",
+  "fixture": "hidden/fixtures/bench-v0-011",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §11: `shiftSample` phase shift.
+     `sample(y, shiftSample(c, 1, 2))` ticks half a period (0.05) after the
+     base clock `c` (period 0.1): at 0.05, 0.15, 0.25, … -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ClockShift">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="ClockShift" discipline="generic">
+      <clock name="c" interval="0.1"/>
+      <variables>
+        <variable name="y" type="real" initial="1.0" role="state"/>
+        <variable name="ysh" type="real" initial="1.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(y) = -y</equation>
+        <equation>ysh = sample(y, shiftSample(c, 1, 2))</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="ClockShift"/></instances></system></systems>
+</esml>

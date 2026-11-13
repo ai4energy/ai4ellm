@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1"
+      name="WaterElements" coordinate="cn.ai4energy.esml.fluid:water-elements:0.1" version="0.1">
+  <variableTypes name="water-types">
+    <typesWater>
+      <type name="head"    unit="m"    default="0.0"/>
+      <type name="flow"    unit="m3/s" default="0.0"/>
+      <type name="head_p"  unit="m"    default="0.0"/>
+      <type name="res_k"   unit="s2/m5" default="0.0"/>
+      <type name="flow_p"  unit="m3/s" default="0.0"/>
+      <type name="level"   unit="m"    default="0.0"/>
+      <type name="area_p"  unit="m2"   default="10.0"/>
+      <type name="p"       unit="-"    default="0.0"/>
+      <type name="pressure" unit="m"    default="0.0"/>
+      <type name="elev_p"   unit="m"    default="0.0"/>
+    </typesWater>
+  </variableTypes>
+  <modelTypes name="water-components">
+    <modelType name="Reservoir" discipline="fluid">
+      <parameters><parameter name="H_res" type="head_p" default="100.0"/></parameters>
+      <variables><variable name="H" type="head" initial="100.0" role="algebraic"/></variables>
+      <equations><equation>H = H_res</equation></equations>
+    </modelType>
+    <modelType name="Pipe" discipline="fluid">
+      <parameters><parameter name="k" type="res_k" default="100.0"/></parameters>
+      <variables>
+        <variable name="H_up" type="head" initial="100.0" role="algebraic"/>
+        <variable name="H_dn" type="head" initial="90.0"  role="algebraic"/>
+        <variable name="Q"    type="flow" initial="0.1"   role="algebraic"/>
+      </variables>
+      <equations><equation>H_up - H_dn - k * Q = 0</equation></equations>
+    </modelType>
+    <modelType name="Node" discipline="fluid">
+      <variables>
+        <variable name="H" type="head" initial="100.0" role="algebraic"/>
+        <variable name="Q" type="flow" initial="0.1"   role="algebraic"/>
+      </variables>
+    </modelType>
+    <modelType name="NodeDemand" discipline="fluid">
+      <parameters><parameter name="demand" type="flow_p" default="0.0"/></parameters>
+      <variables>
+        <variable name="H"   type="head" initial="100.0" role="algebraic"/>
+        <variable name="Q_a" type="flow" initial="0.1"   role="algebraic"/>
+        <variable name="Q_b" type="flow" initial="0.1"   role="algebraic"/>
+      </variables>
+      <equations><equation>Q_a - Q_b - demand = 0</equation></equations>
+    </modelType>
+
+    <modelType name="Pump" discipline="fluid">
+      <parameters>
+        <parameter name="H0" type="head_p" default="30.0"/>
+        <parameter name="r"  type="res_k"  default="0.05"/>
+      </parameters>
+      <variables>
+        <variable name="H_up" type="head" initial="100.0" role="algebraic"/>
+        <variable name="H_dn" type="head" initial="130.0" role="algebraic"/>
+        <variable name="Q"    type="flow" initial="0.2"   role="algebraic"/>
+        <variable name="H_p"  type="head" initial="30.0"  role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>H_p = H0 - r * Q^2</equation>
+        <equation>H_dn - H_up - H_p = 0</equation>
+      </equations>
+    </modelType>
+    <modelType name="Tank" discipline="fluid">
+      <parameters>
+        <parameter name="elevation" type="head_p" default="100.0"/>
+        <parameter name="area"      type="area_p" default="10.0"/>
+      </parameters>
+      <variables>
+        <variable name="L"    type="level" initial="3.0"    role="state"/>
+        <variable name="H"    type="head"  initial="103.0"  role="algebraic"/>
+        <variable name="Q_in" type="flow"  initial="0.1"    role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>H = elevation + L</equation>
+        <equation>Der(L) = Q_in / area</equation>
+      </equations>
+    </modelType>
+    <modelType name="FCV" discipline="fluid">
+      <parameters><parameter name="setting" type="flow_p" default="0.1"/></parameters>
+      <variables>
+        <variable name="H_up" type="head" initial="120.0" role="algebraic"/>
+        <variable name="H_dn" type="head" initial="110.0" role="algebraic"/>
+        <variable name="Q"    type="flow" initial="0.2"   role="algebraic"/>
+      </variables>
+      <equations><equation>Q = setting</equation></equations>
+    </modelType>
+    <modelType name="Merge" discipline="fluid">
+      <variables>
+        <variable name="H"   type="head" initial="100.0" role="algebraic"/>
+        <variable name="Q_a" type="flow" initial="0.1"   role="algebraic"/>
+        <variable name="Q_b" type="flow" initial="0.1"   role="algebraic"/>
+        <variable name="Q_c" type="flow" initial="0.2"   role="algebraic"/>
+      </variables>
+      <equations><equation>Q_a + Q_b - Q_c = 0</equation></equations>
+    </modelType>
+    <modelType name="PRV" discipline="fluid">
+      <parameters><parameter name="setting" type="head_p" default="110.0"/></parameters>
+      <variables>
+        <variable name="H_up" type="head" initial="200.0" role="algebraic"/>
+        <variable name="H_dn" type="head" initial="180.0" role="algebraic"/>
+        <variable name="Q"    type="flow" initial="0.0"   role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>ifelse(Q &lt; 0, Q,
+                         ifelse(H_up &lt; setting, H_dn - H_up,
+                                ifelse(H_dn &gt; setting, Q, H_dn - setting))) = 0</equation>
+      </equations>
+    </modelType>
+    <modelType name="PipeHW" discipline="fluid">
+    <parameters><parameter name="L" type="p" default="500.0"/><parameter name="D" type="p" default="200.0"/><parameter name="C" type="p" default="100.0"/></parameters>
+    <variables>
+      <variable name="H_up" type="head" initial="200.0" role="algebraic"/>
+      <variable name="H_dn" type="head" initial="190.0" role="algebraic"/>
+      <variable name="Q" type="flow" initial="20.0" role="algebraic"/>
+    </variables>
+    <equations><equation>H_up - H_dn - 2.97e-5 * L * abs(Q)^1.852 * sign(Q) / (C^1.852 * (D/1000)^4.87) = 0</equation></equations>
+    </modelType>
+    <modelType name="N2" discipline="fluid">
+    <variables>
+      <variable name="H" type="head" initial="200.0" role="algebraic"/>
+      <variable name="Q_a" type="flow" initial="10.0" role="algebraic"/>
+      <variable name="Q_b" type="flow" initial="10.0" role="algebraic"/>
+    </variables>
+    <equations><equation>Q_a - Q_b = 0</equation></equations>
+    </modelType>
+    <modelType name="Ndemand" discipline="fluid">
+    <parameters><parameter name="demand" type="p" default="0.0"/></parameters>
+    <variables>
+      <variable name="H" type="head" initial="200.0" role="algebraic"/>
+      <variable name="Q_a" type="flow" initial="10.0" role="algebraic"/>
+    </variables>
+    <equations><equation>Q_a - demand = 0</equation></equations>
+    </modelType>
+    <modelType name="Nsplit" discipline="fluid">
+    <variables>
+      <variable name="H" type="head" initial="200.0" role="algebraic"/>
+      <variable name="Q_a" type="flow" initial="20.0" role="algebraic"/>
+      <variable name="Q_b" type="flow" initial="10.0" role="algebraic"/>
+      <variable name="Q_c" type="flow" initial="10.0" role="algebraic"/>
+    </variables>
+    <equations><equation>Q_a - Q_b - Q_c = 0</equation></equations>
+    </modelType>
+    <modelType name="Nmerge" discipline="fluid">
+    <variables>
+      <variable name="H" type="head" initial="200.0" role="algebraic"/>
+      <variable name="Q_a" type="flow" initial="10.0" role="algebraic"/>
+      <variable name="Q_b" type="flow" initial="10.0" role="algebraic"/>
+      <variable name="Q_c" type="flow" initial="20.0" role="algebraic"/>
+    </variables>
+    <equations><equation>Q_a + Q_b - Q_c = 0</equation></equations>
+    </modelType>
+    <modelType name="N4" discipline="fluid">
+    <variables>
+      <variable name="H" type="head" initial="200.0" role="algebraic"/>
+      <variable name="Q_a" type="flow" initial="20.0" role="algebraic"/>
+      <variable name="Q_b" type="flow" initial="20.0" role="algebraic"/>
+      <variable name="Q_c" type="flow" initial="20.0" role="algebraic"/>
+      <variable name="Q_d" type="flow" initial="20.0" role="algebraic"/>
+    </variables>
+    <equations><equation>Q_a + Q_b - Q_c - Q_d = 0</equation></equations>
+    </modelType>
+    <modelType name="Junction" discipline="fluid">
+      <parameters>
+        <parameter name="demand"   type="flow_p" default="0.0"/>
+        <parameter name="elevation" type="elev_p" default="0.0"/>
+      </parameters>
+      <variables>
+        <variable name="H"   type="head" initial="100.0" role="algebraic"/>
+        <variable name="P"   type="pressure" initial="100.0" role="algebraic"/>
+        <variable name="Q_a" type="flow" initial="0.1"   role="algebraic"/>
+        <variable name="Q_b" type="flow" initial="0.1"   role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Q_a - Q_b - demand = 0</equation>
+        <equation>P = H - elevation</equation>
+      </equations>
+    </modelType>
+
+    <modelType name="PipeLeg" discipline="fluid" description="composite: reservoir + pipe + reservoir (ADR-42)">
+      <members>
+        <instance name="r1" type="Reservoir"/>
+        <instance name="p"  type="Pipe"/>
+        <instance name="r2" type="Reservoir"/>
+      </members>
+      <connections>
+        <connection from="r1.H" to="p.H_up"/>
+        <connection from="p.H_dn" to="r2.H"/>
+      </connections>
+    </modelType>
+  </modelTypes>
+</esml>

@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- ADR-87 P2 backfill: cross-clock check. `y` adds two samples taken on two
+     different clocks with no explicit cross operator — the compiler must reject
+     this statically rather than silently mis-compute. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="CrossClock">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="CrossClock" discipline="generic">
+      <clock name="c1" interval="0.1"/>
+      <clock name="c2" interval="0.2"/>
+      <variables>
+        <variable name="u" type="real" initial="1.0" role="state"/>
+        <variable name="v" type="real" initial="2.0" role="state"/>
+        <variable name="y" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(u) = -u</equation>
+        <equation>Der(v) = -v</equation>
+        <equation>y = sample(u, c1) + sample(v, c2)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="CrossClock"/></instances></system></systems>
+</esml>

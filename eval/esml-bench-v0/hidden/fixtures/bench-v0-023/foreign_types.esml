@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- batch2 G41: foreign Modelica-style types (`Resistance`, `Voltage`) are not
+     declared; the Flat-IR `types` map must gain role-empty stubs so rows are
+     not dropped, and the parameter must stay a parameter. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ForeignTypes">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="FT" discipline="generic">
+      <parameters><parameter name="R" type="Resistance" default="2.0"/></parameters>
+      <variables><variable name="v" type="Voltage" initial="0.0"/></variables>
+      <equations><equation>v = R</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="FT"/></instances></system></systems>
+</esml>

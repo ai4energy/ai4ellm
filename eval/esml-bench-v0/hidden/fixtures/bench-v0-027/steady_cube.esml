@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- batch2 G20: steady solve of Der(x) = 8 - x^3 from a far initial guess x0=10.
+     Undamped Newton overshoots (diverges); the damped line search must reach
+     the steady root x = 2. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Cube">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="Cube" discipline="generic">
+      <variables><variable name="x" type="real" initial="10.0" role="state"/></variables>
+      <equations><equation>Der(x) = 8.0 - x^3</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="Cube"/></instances></system></systems>
+</esml>

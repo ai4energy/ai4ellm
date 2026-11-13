@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- mbe: ArrayEquations/HeatTransfer Rod_ArrayComprehensions —— 数组 comprehension（不拍平）：
+     边界逐标量 + 内部 Der(T[2:n-1]) = { … for i in 2:(n-1) }。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="RodComp">
+  <modelTypes><modelType name="RodComp">
+    <parameters>
+      <parameter name="rho"  type="real" default="2.0"/>
+      <parameter name="C"    type="real" default="10.0"/>
+      <parameter name="h"    type="real" default="2.0"/>
+      <parameter name="k"    type="real" default="10.0"/>
+      <parameter name="Tamb" type="real" default="300.0"/>
+      <parameter name="Ac"   type="real" default="0.03141592653589793"/>
+      <parameter name="As"   type="real" default="0.6283185307179586"/>
+      <parameter name="V"    type="real" default="0.006283185307179586"/>
+      <parameter name="L"    type="real" default="1.0"/>
+      <parameter name="n"    type="real" default="5"/>
+    </parameters>
+    <variables>
+      <variable name="T" type="real" role="state" array="n"/>
+    </variables>
+    <equations>
+      <equation>rho*V*C*Der(T[1]) = -h*As*(T[1]-Tamb)-k*Ac*(T[1]-T[2])/(L/n)</equation>
+      <equation>rho*V*C*Der(T[2:n-1]) = {-h*As*(T[i]-Tamb)-k*Ac*(T[i]-T[i-1])/(L/n)-k*Ac*(T[i]-T[i+1])/(L/n) for i in 2:(n-1)}</equation>
+      <equation>rho*V*C*Der(T[end]) = -h*As*(T[end]-Tamb)-k*Ac*(T[end]-T[end-1])/(L/n)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="RodComp"/></instances>
+    <initial><scope instance="g"><equation>T = linspace(200,300,n)</equation></scope></initial>
+    <schedule><sequence><continueFor time="10"/></sequence></schedule>
+  </system></systems>
+</esml>

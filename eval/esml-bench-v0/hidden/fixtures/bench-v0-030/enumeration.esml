@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- ADR-91: Modelica `enumeration` type. Literals are pre-resolved to their
+     ordinal index (red=0, green=1, blue=2); an enum-typed parameter default
+     naming a literal resolves to its index. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Enum">
+  <variableTypes name="t">
+    <type name="real" unit="1" default="0.0"/>
+    <type name="Color" kind="enumeration" values="red,green,blue" default="green"/>
+  </variableTypes>
+  <modelTypes name="m"><modelType name="M">
+    <parameters><parameter name="c" type="Color" default="green"/></parameters>
+    <variables><variable name="y" type="real"/></variables>
+    <equations><equation>y = c * 10.0 + Color.blue</equation></equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="m" type="M"/></instances></system></systems>
+</esml>

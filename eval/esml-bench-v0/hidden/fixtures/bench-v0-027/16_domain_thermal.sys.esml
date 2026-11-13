@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="UseThermal">
+  <use library="cn.ai4energy.esml.thermal:heat-elements:0.1"/>
+  <systems name="heat-systems">
+    <system name="Min" domain="thermal">
+      <instances>
+        <instance name="hot"  type="FixedTemperature"/>
+        <instance name="c1"   type="ThermalConductor"/>
+        <instance name="c2"   type="ThermalConductor"/>
+        <instance name="cold" type="FixedTemperature"/>
+      </instances>
+      <connections>
+        <connection from="hot.thermalPort" to="c1.firstSide"/>
+        <connection from="c1.secondSide" to="c2.firstSide"/>
+        <connection from="c2.secondSide" to="cold.thermalPort"/>
+      </connections>
+      <sets>
+        <scope instance="hot"><set path="setTemperature" value="400.0"/></scope>
+        <scope instance="cold"><set path="setTemperature" value="300.0"/></scope>
+        <scope instance="c1"><set path="thermalResistance" value="0.2"/></scope>
+        <scope instance="c2"><set path="thermalResistance" value="0.3"/></scope>
+      </sets>
+    </system>
+  </systems>
+</esml>

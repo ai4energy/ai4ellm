@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-021",
+  "category": "nested-name",
+  "difficulty": "easy",
+  "hidden": true,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<controlVars>`：MPC 任务内的控制变量清单（`<var name=>` 子元素）。\n     规范条文：§6.9（计算任务表）。\n     实现作为元数据接受并跳过。`check` errors=0，`tasks` exit=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"T_ControlVars\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-cv\" target=\"S\">\n    <task name=\"mpc\" kind=\"control\">\n      <mpc N=\"10\" dt=\"1\"/>\n      <estimate name=\"g.lambda\" initial=\"0.05\"/>\n      <controlVars>\n        <var name=\"g.lambda\"/>\n      </controlVars>\n    </task>\n  </computeTasks>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<controlVars>`：MPC 任务内的控制变量清单（`<var name=>` 子元素）。\n     规范条文：§6.9（计算任务表）。\n     实现作为元数据接受并跳过。`check` errors=0，`tasks` exit=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"T_ControlVars\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-cv\" target=\"S\">\n    <task name=\"mpc\" kind=\"control\">\n      <mpc N=\"10\" dt=\"1\"/>\n      <estimate name=\"g.lambda\" initial=\"0.05\"/>\n      <controlVars>\n        <var name=\"g.lambda\"/>\n      </controlVars>\n    </task>\n  </computeTasks>\n</esml>\n",
+  "model_filename": "control-vars.esml",
+  "fixture": "hidden/fixtures/bench-v0-021",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

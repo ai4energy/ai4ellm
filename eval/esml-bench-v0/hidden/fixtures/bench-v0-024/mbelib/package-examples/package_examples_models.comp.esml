@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<!-- mbe PackageExamples 章：模型库。以**嵌套 <use>** 复用 types 库（对应 mbe 的
+     `import Modelica.SIunits.*` / `import ModelicaByExample.PackageExamples.NestedPackages.Types`）。
+     消费系统只需 <use> 本 models 库，types 经嵌套 use 传递可见。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="PackageExamplesModels" version="0.1">
+  <use library="cn.ai4energy.esml.package-examples:types:0.1"/>
+  <modelTypes>
+
+    <!-- NestedPackages.LotkaVolterra：用物种类型 -->
+    <modelType name="LotkaVolterra">
+      <parameters>
+        <parameter name="alpha" type="RabbitReproduction" default="0.1"/>
+        <parameter name="beta"  type="RabbitFatalities"   default="0.02"/>
+        <parameter name="gamma" type="WolfReproduction"   default="0.4"/>
+        <parameter name="delta" type="WolfFatalities"     default="0.02"/>
+        <parameter name="x0"    type="Rabbits" default="10"/>
+        <parameter name="y0"    type="Wolves"  default="10"/>
+      </parameters>
+      <variables>
+        <variable name="x" type="Rabbits" role="state"/>
+        <variable name="y" type="Wolves"  role="state"/>
+      </variables>
+      <equations>
+        <equation>Der(x) = x*(alpha-beta*y)</equation>
+        <equation>Der(y) = -y*(gamma-delta*x)</equation>
+      </equations>
+    </modelType>
+
+    <!-- NewtonCooling：MSL 物理类型；m*c_p*Der(T)=h*A*(T_inf-T)（引擎导数归一） -->
+    <modelType name="NewtonCooling">
+      <parameters>
+        <parameter name="T_inf" type="Temperature"           default="300.0"/>
+        <parameter name="T0"    type="Temperature"           default="280.0"/>
+        <parameter name="h"     type="ConvectionCoefficient" default="0.7"/>
+        <parameter name="A"     type="Area"                  default="1.0"/>
+        <parameter name="m"     type="Mass"                  default="0.1"/>
+        <parameter name="c_p"   type="SpecificHeat"          default="1.2"/>
+      </parameters>
+      <variables>
+        <variable name="T" type="Temperature" role="state"/>
+      </variables>
+      <equations>
+        <equation>m*c_p*Der(T) = h*A*(T_inf-T)</equation>
+      </equations>
+    </modelType>
+
+    <!-- RLC：MSL 物理类型；i_R=V/R; i_C=C*Der(V); i_L=i_R+i_C; L*Der(i_L)=Vb-V -->
+    <modelType name="RLC">
+      <parameters>
+        <parameter name="Vb" type="Voltage"     default="24"/>
+        <parameter name="L"  type="Inductance"  default="1"/>
+        <parameter name="R"  type="Resistance"  default="100"/>
+        <parameter name="C"  type="Capacitance" default="1e-3"/>
+      </parameters>
+      <variables>
+        <variable name="V"   type="Voltage" role="state" initial="0.0"/>
+        <variable name="i_L" type="Current" role="state" initial="0.0"/>
+        <variable name="i_R" type="Current"/>
+        <variable name="i_C" type="Current"/>
+      </variables>
+      <equations>
+        <equation>i_R = V/R</equation>
+        <equation>i_C = i_L-i_R</equation>
+        <equation>Der(V) = i_C/C</equation>
+        <equation>Der(i_L) = (Vb-V)/L</equation>
+      </equations>
+    </modelType>
+
+    <!-- SecondOrderSystem：MSL 物理类型；Der(phi)=omega 代入消去 Der(差)（无嵌套导数） -->
+    <modelType name="SecondOrderSystem">
+      <parameters>
+        <parameter name="phi1_init"   type="Angle" default="0"/>
+        <parameter name="phi2_init"   type="Angle" default="1"/>
+        <parameter name="omega1_init" type="AngularVelocity" default="0"/>
+        <parameter name="omega2_init" type="AngularVelocity" default="0"/>
+        <parameter name="J1" type="Inertia" default="0.4"/>
+        <parameter name="J2" type="Inertia" default="1.0"/>
+        <parameter name="c1" type="RotationalSpringConstant" default="11"/>
+        <parameter name="c2" type="RotationalSpringConstant" default="5"/>
+        <parameter name="d1" type="RotationalDampingConstant" default="0.2"/>
+        <parameter name="d2" type="RotationalDampingConstant" default="1.0"/>
+      </parameters>
+      <variables>
+        <variable name="phi1"   type="Angle" role="state"/>
+        <variable name="phi2"   type="Angle" role="state"/>
+        <variable name="omega1" type="AngularVelocity" role="state"/>
+        <variable name="omega2" type="AngularVelocity" role="state"/>
+      </variables>
+      <equations>
+        <equation>Der(phi1) = omega1</equation>
+        <equation>Der(phi2) = omega2</equation>
+        <equation>J1*Der(omega1) = c1*(phi2-phi1)+d1*(omega2-omega1)</equation>
+        <equation>J2*Der(omega2) = c1*(phi1-phi2)+d1*(omega1-omega2)-c2*phi2-d2*omega2</equation>
+      </equations>
+    </modelType>
+
+  </modelTypes>
+</esml>

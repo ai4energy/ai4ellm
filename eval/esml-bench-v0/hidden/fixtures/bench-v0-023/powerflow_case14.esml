@@ -1,0 +1,232 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="case14">
+  <modelTypes><modelType name="Grid">
+    <parameters>
+      <parameter name="G_1_1" type="real" default="6.025029055768224"/>
+      <parameter name="B_1_1" type="real" default="-19.447070205514382"/>
+      <parameter name="G_1_2" type="real" default="-4.999131600798035"/>
+      <parameter name="B_1_2" type="real" default="15.263086523179553"/>
+      <parameter name="G_1_5" type="real" default="-1.025897454970189"/>
+      <parameter name="B_1_5" type="real" default="4.234983682334831"/>
+      <parameter name="Pd_1" type="real" default="0.0"/>
+      <parameter name="Qd_1" type="real" default="0.0"/>
+      <parameter name="Pg_1" type="real" default="2.324"/>
+      <parameter name="Vg_1" type="real" default="1.06"/>
+      <parameter name="G_2_1" type="real" default="-4.999131600798035"/>
+      <parameter name="B_2_1" type="real" default="15.263086523179553"/>
+      <parameter name="G_2_2" type="real" default="9.521323610814777"/>
+      <parameter name="B_2_2" type="real" default="-30.272115398779068"/>
+      <parameter name="G_2_3" type="real" default="-1.1350191923073958"/>
+      <parameter name="B_2_3" type="real" default="4.781863151757718"/>
+      <parameter name="G_2_4" type="real" default="-1.686033150614943"/>
+      <parameter name="B_2_4" type="real" default="5.115838325872083"/>
+      <parameter name="G_2_5" type="real" default="-1.7011396670944048"/>
+      <parameter name="B_2_5" type="real" default="5.193927397969713"/>
+      <parameter name="Pd_2" type="real" default="0.217"/>
+      <parameter name="Qd_2" type="real" default="0.127"/>
+      <parameter name="Pg_2" type="real" default="0.4"/>
+      <parameter name="Vg_2" type="real" default="1.045"/>
+      <parameter name="G_3_2" type="real" default="-1.1350191923073958"/>
+      <parameter name="B_3_2" type="real" default="4.781863151757718"/>
+      <parameter name="G_3_3" type="real" default="3.1209949022329564"/>
+      <parameter name="B_3_3" type="real" default="-9.82238012935164"/>
+      <parameter name="G_3_4" type="real" default="-1.9859757099255606"/>
+      <parameter name="B_3_4" type="real" default="5.0688169775939205"/>
+      <parameter name="Pd_3" type="real" default="0.9420000000000001"/>
+      <parameter name="Qd_3" type="real" default="0.19"/>
+      <parameter name="Pg_3" type="real" default="0.0"/>
+      <parameter name="Vg_3" type="real" default="1.01"/>
+      <parameter name="G_4_2" type="real" default="-1.686033150614943"/>
+      <parameter name="B_4_2" type="real" default="5.115838325872083"/>
+      <parameter name="G_4_3" type="real" default="-1.9859757099255606"/>
+      <parameter name="B_4_3" type="real" default="5.0688169775939205"/>
+      <parameter name="G_4_4" type="real" default="10.512989522036175"/>
+      <parameter name="B_4_4" type="real" default="-38.654171207607796"/>
+      <parameter name="G_4_5" type="real" default="-6.840980661495671"/>
+      <parameter name="B_4_5" type="real" default="21.578553981691588"/>
+      <parameter name="G_4_7" type="real" default="0.0"/>
+      <parameter name="B_4_7" type="real" default="4.889512660317341"/>
+      <parameter name="G_4_9" type="real" default="0.0"/>
+      <parameter name="B_4_9" type="real" default="1.8554995578159004"/>
+      <parameter name="Pd_4" type="real" default="0.478"/>
+      <parameter name="Qd_4" type="real" default="-0.039"/>
+      <parameter name="Pg_4" type="real" default="0.0"/>
+      <parameter name="Vg_4" type="real" default="0.0"/>
+      <parameter name="G_5_1" type="real" default="-1.025897454970189"/>
+      <parameter name="B_5_1" type="real" default="4.234983682334831"/>
+      <parameter name="G_5_2" type="real" default="-1.7011396670944048"/>
+      <parameter name="B_5_2" type="real" default="5.193927397969713"/>
+      <parameter name="G_5_4" type="real" default="-6.840980661495671"/>
+      <parameter name="B_5_4" type="real" default="21.578553981691588"/>
+      <parameter name="G_5_5" type="real" default="9.568017783560265"/>
+      <parameter name="B_5_5" type="real" default="-35.533639456044824"/>
+      <parameter name="G_5_6" type="real" default="0.0"/>
+      <parameter name="B_5_6" type="real" default="4.257445335253384"/>
+      <parameter name="Pd_5" type="real" default="0.076"/>
+      <parameter name="Qd_5" type="real" default="0.016"/>
+      <parameter name="Pg_5" type="real" default="0.0"/>
+      <parameter name="Vg_5" type="real" default="0.0"/>
+      <parameter name="G_6_5" type="real" default="0.0"/>
+      <parameter name="B_6_5" type="real" default="4.257445335253384"/>
+      <parameter name="G_6_6" type="real" default="6.5799234074662225"/>
+      <parameter name="B_6_6" type="real" default="-17.34073280991911"/>
+      <parameter name="G_6_11" type="real" default="-1.9550285631772606"/>
+      <parameter name="B_6_11" type="real" default="4.0940743442404415"/>
+      <parameter name="G_6_12" type="real" default="-1.525967440450974"/>
+      <parameter name="B_6_12" type="real" default="3.1759639650294003"/>
+      <parameter name="G_6_13" type="real" default="-3.0989274038379877"/>
+      <parameter name="B_6_13" type="real" default="6.102755448193116"/>
+      <parameter name="Pd_6" type="real" default="0.11199999999999999"/>
+      <parameter name="Qd_6" type="real" default="0.075"/>
+      <parameter name="Pg_6" type="real" default="0.0"/>
+      <parameter name="Vg_6" type="real" default="1.07"/>
+      <parameter name="G_7_4" type="real" default="0.0"/>
+      <parameter name="B_7_4" type="real" default="4.889512660317341"/>
+      <parameter name="G_7_7" type="real" default="0.0"/>
+      <parameter name="B_7_7" type="real" default="-19.549005948264654"/>
+      <parameter name="G_7_8" type="real" default="0.0"/>
+      <parameter name="B_7_8" type="real" default="5.676979846721544"/>
+      <parameter name="G_7_9" type="real" default="0.0"/>
+      <parameter name="B_7_9" type="real" default="9.09008271975275"/>
+      <parameter name="Pd_7" type="real" default="0.0"/>
+      <parameter name="Qd_7" type="real" default="0.0"/>
+      <parameter name="Pg_7" type="real" default="0.0"/>
+      <parameter name="Vg_7" type="real" default="0.0"/>
+      <parameter name="G_8_7" type="real" default="0.0"/>
+      <parameter name="B_8_7" type="real" default="5.676979846721544"/>
+      <parameter name="G_8_8" type="real" default="0.0"/>
+      <parameter name="B_8_8" type="real" default="-5.676979846721544"/>
+      <parameter name="Pd_8" type="real" default="0.0"/>
+      <parameter name="Qd_8" type="real" default="0.0"/>
+      <parameter name="Pg_8" type="real" default="0.0"/>
+      <parameter name="Vg_8" type="real" default="1.09"/>
+      <parameter name="G_9_4" type="real" default="0.0"/>
+      <parameter name="B_9_4" type="real" default="1.8554995578159004"/>
+      <parameter name="G_9_7" type="real" default="0.0"/>
+      <parameter name="B_9_7" type="real" default="9.09008271975275"/>
+      <parameter name="G_9_9" type="real" default="5.3260550394673585"/>
+      <parameter name="B_9_9" type="real" default="-24.28250637526788"/>
+      <parameter name="G_9_10" type="real" default="-3.9020495524474277"/>
+      <parameter name="B_9_10" type="real" default="10.365394127060915"/>
+      <parameter name="G_9_14" type="real" default="-1.424005487019931"/>
+      <parameter name="B_9_14" type="real" default="3.0290504569306034"/>
+      <parameter name="Pd_9" type="real" default="0.295"/>
+      <parameter name="Qd_9" type="real" default="0.166"/>
+      <parameter name="Pg_9" type="real" default="0.0"/>
+      <parameter name="Vg_9" type="real" default="0.0"/>
+      <parameter name="G_10_9" type="real" default="-3.9020495524474277"/>
+      <parameter name="B_10_9" type="real" default="10.365394127060915"/>
+      <parameter name="G_10_10" type="real" default="5.782934306147827"/>
+      <parameter name="B_10_10" type="real" default="-14.768337876521436"/>
+      <parameter name="G_10_11" type="real" default="-1.8808847537003996"/>
+      <parameter name="B_10_11" type="real" default="4.402943749460521"/>
+      <parameter name="Pd_10" type="real" default="0.09"/>
+      <parameter name="Qd_10" type="real" default="0.057999999999999996"/>
+      <parameter name="Pg_10" type="real" default="0.0"/>
+      <parameter name="Vg_10" type="real" default="0.0"/>
+      <parameter name="G_11_6" type="real" default="-1.9550285631772606"/>
+      <parameter name="B_11_6" type="real" default="4.0940743442404415"/>
+      <parameter name="G_11_10" type="real" default="-1.8808847537003996"/>
+      <parameter name="B_11_10" type="real" default="4.402943749460521"/>
+      <parameter name="G_11_11" type="real" default="3.8359133168776602"/>
+      <parameter name="B_11_11" type="real" default="-8.497018093700962"/>
+      <parameter name="Pd_11" type="real" default="0.035"/>
+      <parameter name="Qd_11" type="real" default="0.018000000000000002"/>
+      <parameter name="Pg_11" type="real" default="0.0"/>
+      <parameter name="Vg_11" type="real" default="0.0"/>
+      <parameter name="G_12_6" type="real" default="-1.525967440450974"/>
+      <parameter name="B_12_6" type="real" default="3.1759639650294003"/>
+      <parameter name="G_12_12" type="real" default="4.014992027272893"/>
+      <parameter name="B_12_12" type="real" default="-5.427938591201612"/>
+      <parameter name="G_12_13" type="real" default="-2.4890245868219187"/>
+      <parameter name="B_12_13" type="real" default="2.251974626172212"/>
+      <parameter name="Pd_12" type="real" default="0.061"/>
+      <parameter name="Qd_12" type="real" default="0.016"/>
+      <parameter name="Pg_12" type="real" default="0.0"/>
+      <parameter name="Vg_12" type="real" default="0.0"/>
+      <parameter name="G_13_6" type="real" default="-3.0989274038379877"/>
+      <parameter name="B_13_6" type="real" default="6.102755448193116"/>
+      <parameter name="G_13_12" type="real" default="-2.4890245868219187"/>
+      <parameter name="B_13_12" type="real" default="2.251974626172212"/>
+      <parameter name="G_13_13" type="real" default="6.724946148466233"/>
+      <parameter name="B_13_13" type="real" default="-10.66969354947068"/>
+      <parameter name="G_13_14" type="real" default="-1.1369941578063267"/>
+      <parameter name="B_13_14" type="real" default="2.314963475105352"/>
+      <parameter name="Pd_13" type="real" default="0.135"/>
+      <parameter name="Qd_13" type="real" default="0.057999999999999996"/>
+      <parameter name="Pg_13" type="real" default="0.0"/>
+      <parameter name="Vg_13" type="real" default="0.0"/>
+      <parameter name="G_14_9" type="real" default="-1.424005487019931"/>
+      <parameter name="B_14_9" type="real" default="3.0290504569306034"/>
+      <parameter name="G_14_13" type="real" default="-1.1369941578063267"/>
+      <parameter name="B_14_13" type="real" default="2.314963475105352"/>
+      <parameter name="G_14_14" type="real" default="2.560999644826258"/>
+      <parameter name="B_14_14" type="real" default="-5.344013932035955"/>
+      <parameter name="Pd_14" type="real" default="0.149"/>
+      <parameter name="Qd_14" type="real" default="0.05"/>
+      <parameter name="Pg_14" type="real" default="0.0"/>
+      <parameter name="Vg_14" type="real" default="0.0"/>
+    </parameters>
+    <variables>
+      <variable name="Vm_1" type="real" initial="1.06" role="algebraic"/>
+      <variable name="Va_1" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_2" type="real" initial="1.045" role="algebraic"/>
+      <variable name="Va_2" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_3" type="real" initial="1.01" role="algebraic"/>
+      <variable name="Va_3" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_4" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_4" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_5" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_5" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_6" type="real" initial="1.07" role="algebraic"/>
+      <variable name="Va_6" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_7" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_7" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_8" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_8" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_9" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_9" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_10" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_10" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_11" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_11" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_12" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_12" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_13" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_13" type="real" initial="0.0" role="algebraic"/>
+      <variable name="Vm_14" type="real" initial="1.0" role="algebraic"/>
+      <variable name="Va_14" type="real" initial="0.0" role="algebraic"/>
+    </variables>
+    <equations>
+      <equation>Vm_1 = Vg_1</equation>
+      <equation>Va_1 = 0.0</equation>
+      <equation>Pg_2 - Pd_2 = Vm_2 * (Vm_1*(G_2_1*cos(Va_2-Va_1) + B_2_1*sin(Va_2-Va_1)) + Vm_2*(G_2_2*cos(Va_2-Va_2) + B_2_2*sin(Va_2-Va_2)) + Vm_3*(G_2_3*cos(Va_2-Va_3) + B_2_3*sin(Va_2-Va_3)) + Vm_4*(G_2_4*cos(Va_2-Va_4) + B_2_4*sin(Va_2-Va_4)) + Vm_5*(G_2_5*cos(Va_2-Va_5) + B_2_5*sin(Va_2-Va_5)))</equation>
+      <equation>Vm_2 = Vg_2</equation>
+      <equation>Pg_3 - Pd_3 = Vm_3 * (Vm_2*(G_3_2*cos(Va_3-Va_2) + B_3_2*sin(Va_3-Va_2)) + Vm_3*(G_3_3*cos(Va_3-Va_3) + B_3_3*sin(Va_3-Va_3)) + Vm_4*(G_3_4*cos(Va_3-Va_4) + B_3_4*sin(Va_3-Va_4)))</equation>
+      <equation>Vm_3 = Vg_3</equation>
+      <equation>Pg_4 - Pd_4 = Vm_4 * (Vm_2*(G_4_2*cos(Va_4-Va_2) + B_4_2*sin(Va_4-Va_2)) + Vm_3*(G_4_3*cos(Va_4-Va_3) + B_4_3*sin(Va_4-Va_3)) + Vm_4*(G_4_4*cos(Va_4-Va_4) + B_4_4*sin(Va_4-Va_4)) + Vm_5*(G_4_5*cos(Va_4-Va_5) + B_4_5*sin(Va_4-Va_5)) + Vm_7*(G_4_7*cos(Va_4-Va_7) + B_4_7*sin(Va_4-Va_7)) + Vm_9*(G_4_9*cos(Va_4-Va_9) + B_4_9*sin(Va_4-Va_9)))</equation>
+      <equation>-Qd_4 = Vm_4 * (Vm_2*(G_4_2*sin(Va_4-Va_2) - B_4_2*cos(Va_4-Va_2)) + Vm_3*(G_4_3*sin(Va_4-Va_3) - B_4_3*cos(Va_4-Va_3)) + Vm_4*(G_4_4*sin(Va_4-Va_4) - B_4_4*cos(Va_4-Va_4)) + Vm_5*(G_4_5*sin(Va_4-Va_5) - B_4_5*cos(Va_4-Va_5)) + Vm_7*(G_4_7*sin(Va_4-Va_7) - B_4_7*cos(Va_4-Va_7)) + Vm_9*(G_4_9*sin(Va_4-Va_9) - B_4_9*cos(Va_4-Va_9)))</equation>
+      <equation>Pg_5 - Pd_5 = Vm_5 * (Vm_1*(G_5_1*cos(Va_5-Va_1) + B_5_1*sin(Va_5-Va_1)) + Vm_2*(G_5_2*cos(Va_5-Va_2) + B_5_2*sin(Va_5-Va_2)) + Vm_4*(G_5_4*cos(Va_5-Va_4) + B_5_4*sin(Va_5-Va_4)) + Vm_5*(G_5_5*cos(Va_5-Va_5) + B_5_5*sin(Va_5-Va_5)) + Vm_6*(G_5_6*cos(Va_5-Va_6) + B_5_6*sin(Va_5-Va_6)))</equation>
+      <equation>-Qd_5 = Vm_5 * (Vm_1*(G_5_1*sin(Va_5-Va_1) - B_5_1*cos(Va_5-Va_1)) + Vm_2*(G_5_2*sin(Va_5-Va_2) - B_5_2*cos(Va_5-Va_2)) + Vm_4*(G_5_4*sin(Va_5-Va_4) - B_5_4*cos(Va_5-Va_4)) + Vm_5*(G_5_5*sin(Va_5-Va_5) - B_5_5*cos(Va_5-Va_5)) + Vm_6*(G_5_6*sin(Va_5-Va_6) - B_5_6*cos(Va_5-Va_6)))</equation>
+      <equation>Pg_6 - Pd_6 = Vm_6 * (Vm_5*(G_6_5*cos(Va_6-Va_5) + B_6_5*sin(Va_6-Va_5)) + Vm_6*(G_6_6*cos(Va_6-Va_6) + B_6_6*sin(Va_6-Va_6)) + Vm_11*(G_6_11*cos(Va_6-Va_11) + B_6_11*sin(Va_6-Va_11)) + Vm_12*(G_6_12*cos(Va_6-Va_12) + B_6_12*sin(Va_6-Va_12)) + Vm_13*(G_6_13*cos(Va_6-Va_13) + B_6_13*sin(Va_6-Va_13)))</equation>
+      <equation>Vm_6 = Vg_6</equation>
+      <equation>Pg_7 - Pd_7 = Vm_7 * (Vm_4*(G_7_4*cos(Va_7-Va_4) + B_7_4*sin(Va_7-Va_4)) + Vm_7*(G_7_7*cos(Va_7-Va_7) + B_7_7*sin(Va_7-Va_7)) + Vm_8*(G_7_8*cos(Va_7-Va_8) + B_7_8*sin(Va_7-Va_8)) + Vm_9*(G_7_9*cos(Va_7-Va_9) + B_7_9*sin(Va_7-Va_9)))</equation>
+      <equation>-Qd_7 = Vm_7 * (Vm_4*(G_7_4*sin(Va_7-Va_4) - B_7_4*cos(Va_7-Va_4)) + Vm_7*(G_7_7*sin(Va_7-Va_7) - B_7_7*cos(Va_7-Va_7)) + Vm_8*(G_7_8*sin(Va_7-Va_8) - B_7_8*cos(Va_7-Va_8)) + Vm_9*(G_7_9*sin(Va_7-Va_9) - B_7_9*cos(Va_7-Va_9)))</equation>
+      <equation>Pg_8 - Pd_8 = Vm_8 * (Vm_7*(G_8_7*cos(Va_8-Va_7) + B_8_7*sin(Va_8-Va_7)) + Vm_8*(G_8_8*cos(Va_8-Va_8) + B_8_8*sin(Va_8-Va_8)))</equation>
+      <equation>-Qd_8 = Vm_8 * (Vm_7*(G_8_7*sin(Va_8-Va_7) - B_8_7*cos(Va_8-Va_7)) + Vm_8*(G_8_8*sin(Va_8-Va_8) - B_8_8*cos(Va_8-Va_8)))</equation>
+      <equation>Pg_9 - Pd_9 = Vm_9 * (Vm_4*(G_9_4*cos(Va_9-Va_4) + B_9_4*sin(Va_9-Va_4)) + Vm_7*(G_9_7*cos(Va_9-Va_7) + B_9_7*sin(Va_9-Va_7)) + Vm_9*(G_9_9*cos(Va_9-Va_9) + B_9_9*sin(Va_9-Va_9)) + Vm_10*(G_9_10*cos(Va_9-Va_10) + B_9_10*sin(Va_9-Va_10)) + Vm_14*(G_9_14*cos(Va_9-Va_14) + B_9_14*sin(Va_9-Va_14)))</equation>
+      <equation>-Qd_9 = Vm_9 * (Vm_4*(G_9_4*sin(Va_9-Va_4) - B_9_4*cos(Va_9-Va_4)) + Vm_7*(G_9_7*sin(Va_9-Va_7) - B_9_7*cos(Va_9-Va_7)) + Vm_9*(G_9_9*sin(Va_9-Va_9) - B_9_9*cos(Va_9-Va_9)) + Vm_10*(G_9_10*sin(Va_9-Va_10) - B_9_10*cos(Va_9-Va_10)) + Vm_14*(G_9_14*sin(Va_9-Va_14) - B_9_14*cos(Va_9-Va_14)))</equation>
+      <equation>Pg_10 - Pd_10 = Vm_10 * (Vm_9*(G_10_9*cos(Va_10-Va_9) + B_10_9*sin(Va_10-Va_9)) + Vm_10*(G_10_10*cos(Va_10-Va_10) + B_10_10*sin(Va_10-Va_10)) + Vm_11*(G_10_11*cos(Va_10-Va_11) + B_10_11*sin(Va_10-Va_11)))</equation>
+      <equation>-Qd_10 = Vm_10 * (Vm_9*(G_10_9*sin(Va_10-Va_9) - B_10_9*cos(Va_10-Va_9)) + Vm_10*(G_10_10*sin(Va_10-Va_10) - B_10_10*cos(Va_10-Va_10)) + Vm_11*(G_10_11*sin(Va_10-Va_11) - B_10_11*cos(Va_10-Va_11)))</equation>
+      <equation>Pg_11 - Pd_11 = Vm_11 * (Vm_6*(G_11_6*cos(Va_11-Va_6) + B_11_6*sin(Va_11-Va_6)) + Vm_10*(G_11_10*cos(Va_11-Va_10) + B_11_10*sin(Va_11-Va_10)) + Vm_11*(G_11_11*cos(Va_11-Va_11) + B_11_11*sin(Va_11-Va_11)))</equation>
+      <equation>-Qd_11 = Vm_11 * (Vm_6*(G_11_6*sin(Va_11-Va_6) - B_11_6*cos(Va_11-Va_6)) + Vm_10*(G_11_10*sin(Va_11-Va_10) - B_11_10*cos(Va_11-Va_10)) + Vm_11*(G_11_11*sin(Va_11-Va_11) - B_11_11*cos(Va_11-Va_11)))</equation>
+      <equation>Pg_12 - Pd_12 = Vm_12 * (Vm_6*(G_12_6*cos(Va_12-Va_6) + B_12_6*sin(Va_12-Va_6)) + Vm_12*(G_12_12*cos(Va_12-Va_12) + B_12_12*sin(Va_12-Va_12)) + Vm_13*(G_12_13*cos(Va_12-Va_13) + B_12_13*sin(Va_12-Va_13)))</equation>
+      <equation>-Qd_12 = Vm_12 * (Vm_6*(G_12_6*sin(Va_12-Va_6) - B_12_6*cos(Va_12-Va_6)) + Vm_12*(G_12_12*sin(Va_12-Va_12) - B_12_12*cos(Va_12-Va_12)) + Vm_13*(G_12_13*sin(Va_12-Va_13) - B_12_13*cos(Va_12-Va_13)))</equation>
+      <equation>Pg_13 - Pd_13 = Vm_13 * (Vm_6*(G_13_6*cos(Va_13-Va_6) + B_13_6*sin(Va_13-Va_6)) + Vm_12*(G_13_12*cos(Va_13-Va_12) + B_13_12*sin(Va_13-Va_12)) + Vm_13*(G_13_13*cos(Va_13-Va_13) + B_13_13*sin(Va_13-Va_13)) + Vm_14*(G_13_14*cos(Va_13-Va_14) + B_13_14*sin(Va_13-Va_14)))</equation>
+      <equation>-Qd_13 = Vm_13 * (Vm_6*(G_13_6*sin(Va_13-Va_6) - B_13_6*cos(Va_13-Va_6)) + Vm_12*(G_13_12*sin(Va_13-Va_12) - B_13_12*cos(Va_13-Va_12)) + Vm_13*(G_13_13*sin(Va_13-Va_13) - B_13_13*cos(Va_13-Va_13)) + Vm_14*(G_13_14*sin(Va_13-Va_14) - B_13_14*cos(Va_13-Va_14)))</equation>
+      <equation>Pg_14 - Pd_14 = Vm_14 * (Vm_9*(G_14_9*cos(Va_14-Va_9) + B_14_9*sin(Va_14-Va_9)) + Vm_13*(G_14_13*cos(Va_14-Va_13) + B_14_13*sin(Va_14-Va_13)) + Vm_14*(G_14_14*cos(Va_14-Va_14) + B_14_14*sin(Va_14-Va_14)))</equation>
+      <equation>-Qd_14 = Vm_14 * (Vm_9*(G_14_9*sin(Va_14-Va_9) - B_14_9*cos(Va_14-Va_9)) + Vm_13*(G_14_13*sin(Va_14-Va_13) - B_14_13*cos(Va_14-Va_13)) + Vm_14*(G_14_14*sin(Va_14-Va_14) - B_14_14*cos(Va_14-Va_14)))</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="g" type="Grid"/></instances></system></systems>
+</esml>

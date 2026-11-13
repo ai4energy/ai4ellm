@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- batch2 G16/G13: `missing_sym` is never declared; the build must fail with
+     a structured "undeclared symbol" error instead of silently creating an
+     unmatched unknown. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Undecl">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="Undecl" discipline="generic">
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = missing_sym + 1.0</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="Undecl"/></instances></system></systems>
+</esml>

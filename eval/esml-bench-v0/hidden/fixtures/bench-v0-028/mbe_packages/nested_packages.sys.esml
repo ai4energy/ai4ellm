@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- mbe PackageExamples/NestedPackages：消费系统只 <use> models 库；types 经**嵌套 use**传递。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="PkgNestedPackages">
+  <use library="cn.ai4energy.esml.package-examples:models:0.1"/>
+  <systems><system name="S">
+    <instances><instance name="g" type="LotkaVolterra"/></instances>
+    <initial><scope instance="g">
+      <equation>x = x0</equation>
+      <equation>y = y0</equation>
+    </scope></initial>
+    <schedule><sequence><continueFor time="100"/></sequence></schedule>
+  </system></systems>
+</esml>

@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-020",
+  "category": "nested-name",
+  "difficulty": "easy",
+  "hidden": false,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 任务附属的检查容器 `<checks>` 及其子元素 `<check name=>text</check>`。\n     规范条文：§6.9（计算任务表）。\n     实现作为元数据接受并跳过，不解释检查语义。`check` errors=0，`tasks` exit=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"T_TaskChecks\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-checks\" target=\"S\">\n    <task name=\"sim\" kind=\"simulate\">\n      <tspan from=\"0\" to=\"60\"/>\n      <solver name=\"Tsit5\"/>\n      <checks>\n        <check name=\"decay\">N should decay toward 0</check>\n        <check name=\"positive\">N stays non-negative</check>\n      </checks>\n    </task>\n  </computeTasks>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 任务附属的检查容器 `<checks>` 及其子元素 `<check name=>text</check>`。\n     规范条文：§6.9（计算任务表）。\n     实现作为元数据接受并跳过，不解释检查语义。`check` errors=0，`tasks` exit=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"T_TaskChecks\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-checks\" target=\"S\">\n    <task name=\"sim\" kind=\"simulate\">\n      <tspan from=\"0\" to=\"60\"/>\n      <solver name=\"Tsit5\"/>\n      <checks>\n        <check name=\"decay\">N should decay toward 0</check>\n        <check name=\"positive\">N stays non-negative</check>\n      </checks>\n    </task>\n  </computeTasks>\n</esml>\n",
+  "model_filename": "checks.esml",
+  "fixture": "hidden/fixtures/bench-v0-020",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

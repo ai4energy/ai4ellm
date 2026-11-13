@@ -1,0 +1,4 @@
+conformance:base:1.0	conformance/base.comp.esml
+conformance:gain:1.0	conformance/gain.comp.esml
+conformance:units:1.0	conformance/units.comp.esml
+conformance:var-types:1.0	conformance/var_types.comp.esml

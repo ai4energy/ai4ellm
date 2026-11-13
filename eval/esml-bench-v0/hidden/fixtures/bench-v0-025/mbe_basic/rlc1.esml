@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- mbe: BasicEquations/RLC RLC1/RLC2 —— 电阻-电感-电容电路。
+     ESML 纯 ODE 形态：把代数耦合（V=i_R·R、KCL）消元为 2 状态显式导数式
+     （代数未知数不进状态向量）。参数 default = mbe 数值（Vb=24, L=1, R=100, C=1e-3）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="RLC1">
+  <modelTypes><modelType name="RLC1">
+    <parameters>
+      <parameter name="Vb" type="real" default="24.0"/>
+      <parameter name="L"  type="real" default="1.0"/>
+      <parameter name="R"  type="real" default="100.0"/>
+      <parameter name="C"  type="real" default="0.001"/>
+    </parameters>
+    <variables>
+      <variable name="V"   type="real" role="state" initial="0.0"/>
+      <variable name="i_L" type="real" role="state" initial="0.0"/>
+    </variables>
+    <equations>
+      <equation>Der(V) = (i_L - V / R) / C</equation>
+      <equation>Der(i_L) = (Vb - V) / L</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="RLC1"/></instances>
+    <schedule><sequence><continueFor time="1"/></sequence></schedule>
+  </system></systems>
+</esml>

@@ -1,0 +1,199 @@
+{
+  "built_at": "2026-11-07",
+  "total": 30,
+  "hidden": 6,
+  "categories": {
+    "model-ref": 8,
+    "port-type": 8,
+    "root-name": 7,
+    "nested-name": 7
+  },
+  "tasks": [
+    {
+      "id": "bench-v0-001",
+      "category": "model-ref",
+      "source_root": "esml-language",
+      "source": "L7-partition/orderedsets.esml",
+      "hidden": true
+    },
+    {
+      "id": "bench-v0-002",
+      "category": "model-ref",
+      "source_root": "esml-language",
+      "source": "L7-partition/partition-chain.esml"
+    },
+    {
+      "id": "bench-v0-003",
+      "category": "model-ref",
+      "source_root": "esml-language",
+      "source": "L7-partition/partition-crosslink.esml"
+    },
+    {
+      "id": "bench-v0-004",
+      "category": "model-ref",
+      "source_root": "esml-language",
+      "source": "L7-partition/subsystem-crosslink.esml"
+    },
+    {
+      "id": "bench-v0-005",
+      "category": "model-ref",
+      "source_root": "esml-language",
+      "source": "L8-function/extern-cabi.esml"
+    },
+    {
+      "id": "bench-v0-006",
+      "category": "model-ref",
+      "source_root": "esml-language",
+      "source": "L8-function/foreign-object.esml",
+      "hidden": true
+    },
+    {
+      "id": "bench-v0-007",
+      "category": "model-ref",
+      "source_root": "esml-language",
+      "source": "L8-function/function-expr.esml"
+    },
+    {
+      "id": "bench-v0-008",
+      "category": "model-ref",
+      "source_root": "esml-language",
+      "source": "L8-function/locals.esml"
+    },
+    {
+      "id": "bench-v0-009",
+      "category": "nested-name",
+      "source_root": "esml-language",
+      "source": "L9-method-schedule/call-method-body.esml"
+    },
+    {
+      "id": "bench-v0-010",
+      "category": "root-name",
+      "source_root": "esml-language",
+      "source": "L9-method-schedule/fixed-preset.esml"
+    },
+    {
+      "id": "bench-v0-011",
+      "category": "nested-name",
+      "source_root": "esml-language",
+      "source": "L9-method-schedule/methods-run.esml",
+      "hidden": true
+    },
+    {
+      "id": "bench-v0-012",
+      "category": "root-name",
+      "source_root": "esml-language",
+      "source": "L9-method-schedule/onload.esml"
+    },
+    {
+      "id": "bench-v0-013",
+      "category": "root-name",
+      "source_root": "esml-language",
+      "source": "L9-method-schedule/reassign.esml"
+    },
+    {
+      "id": "bench-v0-014",
+      "category": "root-name",
+      "source_root": "esml-language",
+      "source": "L9-method-schedule/reset.esml"
+    },
+    {
+      "id": "bench-v0-015",
+      "category": "root-name",
+      "source_root": "esml-language",
+      "source": "L9-method-schedule/schedule-call.esml"
+    },
+    {
+      "id": "bench-v0-016",
+      "category": "root-name",
+      "source_root": "esml-language",
+      "source": "L9-method-schedule/stop.esml",
+      "hidden": true
+    },
+    {
+      "id": "bench-v0-017",
+      "category": "root-name",
+      "source_root": "esml-language",
+      "source": "T-tasks/actuator.esml"
+    },
+    {
+      "id": "bench-v0-018",
+      "category": "nested-name",
+      "source_root": "esml-language",
+      "source": "T-tasks/benchmarks.esml"
+    },
+    {
+      "id": "bench-v0-019",
+      "category": "nested-name",
+      "source_root": "esml-language",
+      "source": "T-tasks/check.esml"
+    },
+    {
+      "id": "bench-v0-020",
+      "category": "nested-name",
+      "source_root": "esml-language",
+      "source": "T-tasks/checks.esml"
+    },
+    {
+      "id": "bench-v0-021",
+      "category": "nested-name",
+      "source_root": "esml-language",
+      "source": "T-tasks/control-vars.esml",
+      "hidden": true
+    },
+    {
+      "id": "bench-v0-022",
+      "category": "nested-name",
+      "source_root": "esml-language",
+      "source": "T-tasks/controlled-control-vars.esml"
+    },
+    {
+      "id": "bench-v0-023",
+      "category": "port-type",
+      "source_root": "esml-engine-user3",
+      "source": ".claude/worktrees/agent-a97b69e3e286f2311/crates/esml-engine/tests/conformance_fixtures/03_ports_connect.esml"
+    },
+    {
+      "id": "bench-v0-024",
+      "category": "port-type",
+      "source_root": "esml-engine-user3",
+      "source": ".claude/worktrees/agent-a97b69e3e286f2311/crates/esml-engine/tests/conformance_fixtures/04_connect_signal.esml"
+    },
+    {
+      "id": "bench-v0-025",
+      "category": "port-type",
+      "source_root": "esml-engine-user3",
+      "source": ".claude/worktrees/agent-a97b69e3e286f2311/crates/esml-engine/tests/conformance_fixtures/closed_link.esml"
+    },
+    {
+      "id": "bench-v0-026",
+      "category": "port-type",
+      "source_root": "esml-engine-user3",
+      "source": ".claude/worktrees/agent-a97b69e3e286f2311/crates/esml-engine/tests/conformance_fixtures/connect_rules.esml",
+      "hidden": true
+    },
+    {
+      "id": "bench-v0-027",
+      "category": "port-type",
+      "source_root": "esml-engine-user3",
+      "source": ".claude/worktrees/agent-a97b69e3e286f2311/crates/esml-engine/tests/conformance_fixtures/embed_chain.esml"
+    },
+    {
+      "id": "bench-v0-028",
+      "category": "port-type",
+      "source_root": "esml-engine-user3",
+      "source": ".claude/worktrees/agent-a97b69e3e286f2311/crates/esml-engine/tests/conformance_fixtures/flowsheet_mixer.esml"
+    },
+    {
+      "id": "bench-v0-029",
+      "category": "port-type",
+      "source_root": "esml-engine-user3",
+      "source": ".claude/worktrees/agent-a97b69e3e286f2311/crates/esml-engine/tests/conformance_fixtures/golden/thermal.comp.esml"
+    },
+    {
+      "id": "bench-v0-030",
+      "category": "port-type",
+      "source_root": "esml-engine-user3",
+      "source": ".claude/worktrees/agent-a97b69e3e286f2311/crates/esml-engine/tests/conformance_fixtures/instream_mixing.esml"
+    }
+  ]
+}

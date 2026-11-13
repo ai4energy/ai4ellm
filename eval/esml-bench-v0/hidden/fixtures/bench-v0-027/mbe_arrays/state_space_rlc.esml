@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- mbe: ArrayEquations/StateSpace/Examples RLC —— 2 状态 1 输入 2 输出 LTI 矩阵式（不拍平）。
+     A=[-1/(R*Ccap), 1/Ccap; -1/L, 0], B=[0; 1/L], C=[1/R, 0; -1/R, 1], D=[0; 0]; u={Vb}。
+     （电容参数改名 Ccap，避免与 LTI 输出矩阵 C 同名；无 extends → 拍平。） -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="RLCSS">
+  <modelTypes><modelType name="RLCSS">
+    <parameters>
+      <parameter name="nx" type="real" default="2"/>
+      <parameter name="nu" type="real" default="1"/>
+      <parameter name="ny" type="real" default="2"/>
+      <parameter name="Vb" type="real" default="24.0"/>
+      <parameter name="L" type="real" default="1.0"/>
+      <parameter name="R" type="real" default="100.0"/>
+      <parameter name="Ccap" type="real" default="1e-3"/>
+      <parameter name="A" type="real" array="nx,nx" default="[-1/(R*Ccap), 1/Ccap; -1/L, 0]"/>
+      <parameter name="B" type="real" array="nx,nu" default="[0; 1/L]"/>
+      <parameter name="C" type="real" array="ny,nx" default="[1/R, 0; -1/R, 1]"/>
+      <parameter name="D" type="real" array="ny,nu" default="[0; 0]"/>
+      <parameter name="x0" type="real" array="nx" default="{0,0}"/>
+    </parameters>
+    <variables>
+      <variable name="x" type="real" role="state" array="nx"/>
+      <variable name="u" type="real" role="algebraic" array="nu"/>
+      <variable name="y" type="real" role="algebraic" array="ny"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = A*x+B*u</equation>
+      <equation>y = C*x+D*u</equation>
+      <equation>u = {Vb}</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="RLCSS"/></instances>
+    <initial><scope instance="g"><equation>x = x0</equation></scope></initial>
+    <schedule><sequence><continueFor time="1"/></sequence></schedule>
+  </system></systems>
+</esml>

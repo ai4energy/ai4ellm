@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!-- 端口化水力水网组件库（借鉴 esml-engine-rust library/domains/hydraulic/water_network.comp.esml）。
+     原 library/domains/fluid/water-elements.comp.esml 用扁平 H_up/H_dn 变量、无拓扑 →
+     欠定。本库暴露 Hydraulic 连接器（H potential, Q flow），由 <connection> 组装拓扑
+     （GGA 关联：水头相等 + 流量守恒）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="WaterNetwork" version="0.1">
+  <variableTypes name="hydraulic-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="hydraulic-ports">
+    <portType name="Hydraulic" connectorFamily="hydraulic">
+      <variables>
+        <portVariable name="H" portRole="potential" type="real"/>
+        <portVariable name="Q" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="water-network">
+    <!-- 定水头源/汇 -->
+    <modelType name="Reservoir">
+      <ports><port name="p" portType="Hydraulic"/></ports>
+      <parameters><parameter name="total_head" type="real" default="100.0"/></parameters>
+      <equations><equation>p.H = total_head</equation></equations>
+    </modelType>
+
+    <!-- 结点：需求驱动出流（Q 正 = 流入结点） -->
+    <modelType name="Junction">
+      <ports><port name="p" portType="Hydraulic"/></ports>
+      <parameters><parameter name="base_demand" type="real" default="0.0"/></parameters>
+      <equations><equation>p.Q = base_demand</equation></equations>
+    </modelType>
+
+    <!-- 管道：Hazen-Williams 摩阻水头损失，正向 a -> b -->
+    <modelType name="Pipe">
+      <ports><port name="a" portType="Hydraulic"/><port name="b" portType="Hydraulic"/></ports>
+      <parameters>
+        <parameter name="length"   type="real" default="100.0"/>
+        <parameter name="diameter" type="real" default="0.3"/>
+        <parameter name="C_hw"     type="real" default="100.0"/>
+      </parameters>
+      <equations>
+        <equation>a.H - b.H = 10.67 * length * abs(a.Q)^1.852 / (C_hw^1.852 * diameter^4.87) * sign(a.Q)</equation>
+        <equation>a.Q + b.Q = 0.0</equation>
+      </equations>
+    </modelType>
+
+    <!-- 泵：二次水头增益，正向 a -> b -->
+    <modelType name="Pump">
+      <ports><port name="a" portType="Hydraulic"/><port name="b" portType="Hydraulic"/></ports>
+      <parameters>
+        <parameter name="H0" type="real" default="50.0"/>
+        <parameter name="k"  type="real" default="0.05"/>
+      </parameters>
+      <equations>
+        <equation>a.H + (H0 - k * a.Q * abs(a.Q)) - b.H = 0.0</equation>
+        <equation>a.Q + b.Q = 0.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+</esml>

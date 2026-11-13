@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!-- mbe Components/HeatTransfer/Examples/ComplexNetwork：
+     复杂热网络：cap1/cap2 + conv1..conv5 + amb1/amb2（2 个电容结点 + 多路对流到环境）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="CompComplexNetwork">
+  <use library="cn.ai4energy.esml.components:heat-transfer:0.1"/>
+  <systems>
+    <system name="ComplexNetwork">
+      <instances>
+        <instance name="cap1"  type="ThermalCapacitance"/>
+        <instance name="cap2"  type="ThermalCapacitance"/>
+        <instance name="conv1" type="Convection"/>
+        <instance name="conv2" type="Convection"/>
+        <instance name="conv3" type="Convection"/>
+        <instance name="conv4" type="Convection"/>
+        <instance name="conv5" type="Convection"/>
+        <instance name="amb1"  type="AmbientCondition"/>
+        <instance name="amb2"  type="AmbientCondition"/>
+      </instances>
+      <connections>
+        <connection from="amb2.node"    to="conv3.port_b"/>
+        <connection from="conv2.port_b" to="conv3.port_a"/>
+        <connection from="conv4.port_b" to="amb2.node"/>
+        <connection from="conv4.port_a" to="cap1.node"/>
+        <connection from="conv2.port_a" to="cap1.node"/>
+        <connection from="conv5.port_a" to="cap1.node"/>
+        <connection from="conv5.port_b" to="cap2.node"/>
+        <connection from="conv1.port_b" to="cap1.node"/>
+        <connection from="conv1.port_a" to="amb1.node"/>
+      </connections>
+      <sets>
+        <scope instance="cap1"><set path="C" value="0.12"/><set path="T0" value="363.15"/></scope>
+        <scope instance="cap2"><set path="C" value="0.32"/><set path="T0" value="363.15"/></scope>
+        <scope instance="conv1"><set path="h" value="0.8"/><set path="A" value="1.0"/></scope>
+        <scope instance="conv2"><set path="h" value="0.2"/><set path="A" value="1.0"/></scope>
+        <scope instance="conv3"><set path="h" value="0.7"/><set path="A" value="1.0"/></scope>
+        <scope instance="conv4"><set path="h" value="1.1"/><set path="A" value="1.0"/></scope>
+        <scope instance="conv5"><set path="h" value="1.3"/><set path="A" value="1.0"/></scope>
+        <scope instance="amb1"><set path="T_amb" value="300.0"/></scope>
+        <scope instance="amb2"><set path="T_amb" value="298.15"/></scope>
+      </sets>
+      <initial>
+        <scope instance="cap1"><equation>node.T = T0</equation></scope>
+        <scope instance="cap2"><equation>node.T = T0</equation></scope>
+      </initial>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

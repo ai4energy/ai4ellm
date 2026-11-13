@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/SpeedMeasurement IntervalMeasure —— 测齿间时间反推角速度。
+     extends SecondOrderSystem 拍平 + 离散变量 next_phi/prev_phi/last_time/omega1_measured；
+     when {phi1>=pre(next_phi), phi1<=pre(prev_phi)} = or 组合（pre 记忆）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="IntervalMeasure">
+  <modelTypes><modelType name="IntervalMeasure">
+    <parameters>
+      <parameter name="J1" type="real" default="0.4"/>
+      <parameter name="J2" type="real" default="1.0"/>
+      <parameter name="c1" type="real" default="11.0"/>
+      <parameter name="c2" type="real" default="5.0"/>
+      <parameter name="d1" type="real" default="0.2"/>
+      <parameter name="d2" type="real" default="1.0"/>
+      <parameter name="tooth_angle" type="real" default="0.0314159"/>
+    </parameters>
+    <variables>
+      <variable name="phi1"   type="real" role="state" initial="0.0"/>
+      <variable name="omega1" type="real" role="state" initial="0.0"/>
+      <variable name="phi2"   type="real" role="state" initial="1.0"/>
+      <variable name="omega2" type="real" role="state" initial="0.0"/>
+    </variables>
+    <discrete>
+      <variable name="next_phi" default="0.0314159"/>
+      <variable name="prev_phi" default="-0.0314159"/>
+      <variable name="last_time" default="0.0"/>
+      <variable name="omega1_measured" default="0.0"/>
+    </discrete>
+    <equations>
+      <equation>Der(phi1) = omega1</equation>
+      <equation>Der(omega1) = (c1 * (phi2 - phi1) + d1 * (omega2 - omega1)) / J1</equation>
+      <equation>Der(phi2) = omega2</equation>
+      <equation>Der(omega2) = (c1 * (phi1 - phi2) + d1 * (omega1 - omega2) - c2 * phi2 - d2 * omega2) / J2</equation>
+    </equations>
+    <events>
+      <when condition="phi1 &gt;= next_phi">
+        <assign path="omega1_measured" value="tooth_angle / (t - pre(last_time))"/>
+        <assign path="next_phi" value="phi1 + tooth_angle"/>
+        <assign path="prev_phi" value="phi1 - tooth_angle"/>
+        <assign path="last_time" value="t"/>
+      </when>
+      <when condition="phi1 &lt;= prev_phi">
+        <assign path="omega1_measured" value="tooth_angle / (t - pre(last_time))"/>
+        <assign path="next_phi" value="phi1 + tooth_angle"/>
+        <assign path="prev_phi" value="phi1 - tooth_angle"/>
+        <assign path="last_time" value="t"/>
+      </when>
+    </events>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="IntervalMeasure"/></instances>
+    <schedule><sequence><continueFor time="1"/></sequence></schedule>
+  </system></systems>
+</esml>

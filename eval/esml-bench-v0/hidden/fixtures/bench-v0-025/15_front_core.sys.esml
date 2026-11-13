@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- 双包契约混合文档（模型+任务同根）：model 面与 compute 面在同一 <esml>。
+    注：canonical-basic(模型) / canonical-compute(任务) 分属两张 XSD；同文档根的
+    合并校验待统一（open item）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="FrontCore">
+  <use library="conformance:var-types:1.0"/>
+  <modelTypes><modelType name="DecayModel">
+    <parameters><parameter name="lambda" type="real" default="0.05"/></parameters>
+    <variables><variable name="N" type="real" role="state" initial="100.0"/></variables>
+    <equations><equation>Der(N) = -lambda * N</equation></equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="DecayModel"/></instances>
+    <schedule><sequence><continueFor time="60"/></sequence></schedule>
+  </system></systems>
+  <computeTasks target="S">
+    <task name="sim" kind="simulate">
+      <tspan from="0" to="60"/>
+      <solver name="Tsit5"/>
+    </task>
+    <task name="est" kind="estimation">
+      <tspan from="0" to="60"/>
+      <estimate name="g.lambda"/>
+      <data source="obs.csv" cols="t,N"/>
+    </task>
+  </computeTasks>
+</esml>

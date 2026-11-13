@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Sys">
+  <use library="conformance:gain:1.0"/>
+  <systems><system name="S"><instances><instance name="l" type="Leaf"/></instances>
+  <sets><scope instance="l"><set path="K" value="6.0"/></scope></sets></system></systems>
+</esml>

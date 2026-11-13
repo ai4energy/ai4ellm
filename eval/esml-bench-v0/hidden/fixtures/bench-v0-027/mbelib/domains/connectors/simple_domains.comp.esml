@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<!-- mbe Connectors/SimpleDomains → ESML 端口类型库 + 各域可跑组件。
+     connector Electrical(v,i)/Thermal(T,q)/Translational(x,f)/Rotational(phi,tau)
+     = <portType> 带 role=potential/flow（引擎 connect：势相等 + 流守恒）。
+     ADR-75：端口变量用点号作者语法 `port.pvar`，引擎自动物化 —— 作者层不出现 `__`。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SimpleDomains" version="0.1">
+  <variableTypes name="conn-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="simple-domains">
+    <portType name="Electrical" connectorFamily="electrical">
+      <variables>
+        <portVariable name="v" portRole="potential" type="real"/>
+        <portVariable name="i" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+    <portType name="Thermal" connectorFamily="thermal">
+      <variables>
+        <portVariable name="T" portRole="potential" type="real"/>
+        <portVariable name="q" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+    <portType name="Translational" connectorFamily="translational">
+      <variables>
+        <portVariable name="x" portRole="potential" type="real"/>
+        <portVariable name="f" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+    <portType name="Rotational" connectorFamily="rotational">
+      <variables>
+        <portVariable name="phi" portRole="potential" type="real"/>
+        <portVariable name="tau" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="simple-components">
+    <!-- Electrical -->
+    <modelType name="Src">
+      <ports><port name="p" portType="Electrical"/></ports>
+      <parameters><parameter name="Vs" type="real" default="10.0"/></parameters>
+      <equations><equation>p.v = Vs</equation></equations>
+    </modelType>
+    <modelType name="Resistor">
+      <ports><port name="a" portType="Electrical"/><port name="b" portType="Electrical"/></ports>
+      <parameters><parameter name="R" type="real" default="100.0"/></parameters>
+      <equations>
+        <equation>a.v - b.v = R * a.i</equation>
+        <equation>a.i + b.i = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="Gnd">
+      <ports><port name="p" portType="Electrical"/></ports>
+      <equations><equation>p.v = 0.0</equation></equations>
+    </modelType>
+
+    <!-- Thermal -->
+    <modelType name="FixedT">
+      <ports><port name="p" portType="Thermal"/></ports>
+      <parameters><parameter name="Tset" type="real" default="300.0"/></parameters>
+      <equations><equation>p.T = Tset</equation></equations>
+    </modelType>
+    <modelType name="Conductor">
+      <ports><port name="a" portType="Thermal"/><port name="b" portType="Thermal"/></ports>
+      <parameters><parameter name="R" type="real" default="0.1"/></parameters>
+      <equations>
+        <equation>a.T - b.T = R * a.q</equation>
+        <equation>a.q + b.q = 0.0</equation>
+      </equations>
+    </modelType>
+
+    <!-- Translational（静力弹簧） -->
+    <modelType name="Force">
+      <ports><port name="p" portType="Translational"/></ports>
+      <parameters><parameter name="F" type="real" default="0.0"/></parameters>
+      <equations><equation>p.f = F</equation></equations>
+    </modelType>
+    <modelType name="Spring">
+      <ports><port name="a" portType="Translational"/><port name="b" portType="Translational"/></ports>
+      <parameters><parameter name="k" type="real" default="1.0"/></parameters>
+      <equations>
+        <equation>a.f = k * (a.x - b.x)</equation>
+        <equation>a.f + b.f = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="FixedX">
+      <ports><port name="p" portType="Translational"/></ports>
+      <equations><equation>p.x = 0.0</equation></equations>
+    </modelType>
+
+    <!-- Rotational（静力扭簧） -->
+    <modelType name="Torque">
+      <ports><port name="p" portType="Rotational"/></ports>
+      <parameters><parameter name="T" type="real" default="0.0"/></parameters>
+      <equations><equation>p.tau = T</equation></equations>
+    </modelType>
+    <modelType name="TorsionalSpring">
+      <ports><port name="a" portType="Rotational"/><port name="b" portType="Rotational"/></ports>
+      <parameters><parameter name="k" type="real" default="1.0"/></parameters>
+      <equations>
+        <equation>a.tau = k * (a.phi - b.phi)</equation>
+        <equation>a.tau + b.tau = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="FixedPhi">
+      <ports><port name="p" portType="Rotational"/></ports>
+      <equations><equation>p.phi = 0.0</equation></equations>
+    </modelType>
+  </modelTypes>
+</esml>

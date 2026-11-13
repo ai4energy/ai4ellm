@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- mbe: ArrayEquations/ChemicalReactions Reactions_Array —— A+B↔C 反应，原生数组版
+     （array="nsp"，C[i]，per-index 初值 C=(1,1,0)）。非拍平。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ReactionsArray">
+  <modelTypes><modelType name="ReactionsArray">
+    <parameters>
+      <parameter name="k1"   type="real" default="0.1"/>
+      <parameter name="k2"   type="real" default="0.1"/>
+      <parameter name="k3"   type="real" default="10.0"/>
+      <parameter name="nsp"  type="real" default="3"/>
+    </parameters>
+    <variables>
+      <variable name="C" type="real" role="state" array="nsp"/>
+    </variables>
+    <equations>
+      <equation>Der(C[1]) = -k1 * C[1] * C[2] + k2 * C[3]</equation>
+      <equation>Der(C[2]) = -k1 * C[1] * C[2] + k2 * C[3] - k3 * C[2] * C[3]</equation>
+      <equation>Der(C[3]) =  k1 * C[1] * C[2] - k2 * C[3] - k3 * C[2] * C[3]</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="ReactionsArray"/></instances>
+    <initial>
+      <scope instance="g">
+        <equation>C(1) = 1.0</equation>
+        <equation>C(2) = 1.0</equation>
+        <equation>C(3) = 0.0</equation>
+      </scope>
+    </initial>
+    <schedule><sequence><continueFor time="10"/></sequence></schedule>
+  </system></systems>
+</esml>

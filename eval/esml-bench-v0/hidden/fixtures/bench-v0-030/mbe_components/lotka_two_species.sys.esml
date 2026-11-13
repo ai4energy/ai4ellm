@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- mbe Subsystems/LotkaVolterra/Examples：实例化 TwoSpecies 复合子系统（端口 rabbits/foxes 暴露）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SubLotka">
+  <use library="cn.ai4energy.esml.components:subsystems:0.1"/>
+  <systems>
+    <system name="TwoSpeciesRun">
+      <instances><instance name="g" type="TwoSpecies"/></instances>
+      <sets>
+        <scope instance="g">
+          <set path="rabbit_population.initial_population" value="10.0"/>
+          <set path="rabbit_population.population" value="10.0"/>
+          <set path="reproduction.alpha" value="0.1"/>
+          <set path="fox_population.initial_population" value="10.0"/>
+          <set path="fox_population.population" value="10.0"/>
+          <set path="fox_starvation.gamma" value="0.4"/>
+          <set path="fox_predation.beta" value="0.02"/>
+          <set path="fox_predation.delta" value="0.02"/>
+        </scope>
+      </sets>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

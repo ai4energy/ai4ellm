@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<!--
+  ADR-104 / `docs/design/lcp-nonsmooth-design.md` §5.1 · batch2 G33
+
+  T1 fixpoint (ddm3, 2026-09-19): the reference body (Stechlinski flash)
+  needs the `mid(...)` library function which the new engine doesn't have
+  (see `docs/design/conformance-gaps.tsv` gap
+  `conformance_146_mid_library_function`). We replace it with the **two
+  canonical MNCP formulations** that select each regime:
+
+      liq (P > Psat):  min(MV, P - Psat) = 0      ⇒  MV = 0, ML = M
+      vap (P < Psat):  min(ML, Psat - P) = 0      ⇒  ML = 0, MV = M
+
+  Each is a **canonical** `min(Sym, Sym) = 0` — the front-end marker pass
+  (§2 of the design doc; `crates/esml-engine/src/flat/mark.rs`) detects it,
+  substitutes the non-Sym second arg with a tmp variable, and reformulates
+  the equation into the proper MNCP form:
+
+      a - sa = 0          (slack for primary)
+      b - sb = 0          (slack for secondary, here = tmp = (P - Psat) etc.)
+      sa * sb = 0         (complementarity product)
+
+  plus the original mass balance `MV + ML = M`. The MNCP pair
+  `(primary, secondary)` is recorded in `flat.complementarity_pairs` and
+  the post-check (Patrinos miss-tol) verifies `|sa·sb| < miss-tol · max`.
+
+  Per-instance `<set>` overrides supply **regime-specific initial bias**
+  so Newton converges to the regime-specific corner from any symmetric
+  start:
+
+    "liq"  (P = 2.0 bar  >  Psat ≈ 0.0353 bar): init MV = 0, ML = M
+            ⇒ sa_0 = 0, sb_0 = (P - Psat) = 1.9647
+            ⇒ sa·sb = 0 ✓  ⇒  MV = 0, ML = 1
+    "vap"  (P = 0.01 bar <  Psat ≈ 0.0353 bar): init MV = M, ML = 0
+            ⇒ sa_0 = 0, sb_0 = (Psat - P) = 0.0253
+            ⇒ sa·sb = 0 ✓  ⇒  MV = 1, ML = 0
+
+  Antoine (water, T = 300 K):
+      10 ** (5.40221 − 1838.675 / (300 − 31.737)) ≈ 0.0353353 bar
+
+  This is **public-domain thermodynamic data** (NIST WebBook, Antoine
+  constants § 12-3 et al.); no copyrighted material embedded.
+
+  Reference equivalence: the original Stechlinski reference uses
+  `mid(MV, P - Psat, -ML) = 0` and would solve to the same corners with
+  the same init bias. The new engine lacks `mid()` library registration
+  (gap row in `docs/design/conformance-gaps.tsv`), so we substitute two
+  separate `min(...)` calls — one per instance — that select the correct
+  regime. The two formulations are mathematically equivalent on their
+  regime and together cover both phases of the flash.
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="NonsmoothFlash">
+  <variableTypes>
+    <typesDimensionless discipline="generic">
+      <type name="real" unit="1" default="0.0"/>
+    </typesDimensionless>
+  </variableTypes>
+  <modelTypes>
+    <modelType name="FlashLiq">
+      <parameters>
+        <parameter name="P"    type="real" default="1.0"/>
+        <parameter name="Psat" type="real" default="0.035335278318044006"/>
+        <parameter name="M"    type="real" default="1.0"/>
+      </parameters>
+      <variables>
+        <variable name="MV" type="real" role="algebraic"/>
+        <variable name="ML" type="real" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>min(MV, P - Psat) = 0</equation>
+        <equation>MV + ML = M</equation>
+      </equations>
+    </modelType>
+    <modelType name="FlashVap">
+      <parameters>
+        <parameter name="P"    type="real" default="1.0"/>
+        <parameter name="Psat" type="real" default="0.035335278318044006"/>
+        <parameter name="M"    type="real" default="1.0"/>
+      </parameters>
+      <variables>
+        <variable name="MV" type="real" role="algebraic"/>
+        <variable name="ML" type="real" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>min(ML, Psat - P) = 0</equation>
+        <equation>MV + ML = M</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems>
+    <system name="S">
+      <instances>
+        <instance name="liq" type="FlashLiq">
+          <set path="MV" value="0.0"/>
+          <set path="ML" value="1.0"/>
+          <set path="P"  value="2.0"/>
+        </instance>
+        <instance name="vap" type="FlashVap">
+          <set path="MV" value="1.0"/>
+          <set path="ML" value="0.0"/>
+          <set path="P"  value="0.01"/>
+        </instance>
+      </instances>
+    </system>
+  </systems>
+</esml>

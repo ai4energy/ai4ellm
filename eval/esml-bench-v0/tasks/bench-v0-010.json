@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-010",
+  "category": "root-name",
+  "difficulty": "easy",
+  "hidden": false,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 系统级自由度控制：`<fixed>` 钉住变量，`<presets>` 给预设值。\n     `<fixed><scope instance=\"…\"><set path value/></scope></fixed>` 把 a 钉到 5，\n     `<presets><scope instance=\"…\"><preset path value lower upper/></scope></presets>` 给预设。\n     规范条文：§6.10（系统级观察与预设）＋ 附录 F6（自由度 FIX）。\n     `check` 通过；`solve`（system S）：y = K·a + c = 2·5 + 1 = 11。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"Calc\">\n    <parameters><parameter name=\"K\" type=\"real\" default=\"2.0\"/><parameter name=\"c\" type=\"real\" default=\"1.0\"/></parameters>\n    <variables><variable name=\"y\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/><variable name=\"a\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/></variables>\n    <equations><equation>y = K * a + c</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"u\" type=\"Calc\"/></instances>\n    <fixed><scope instance=\"u\"><set path=\"a\" value=\"5.0\"/></scope></fixed>\n    <presets><scope instance=\"u\"><preset path=\"y\" value=\"0.0\"/></scope></presets>\n    <schedule><sequence><continueFor time=\"0\"/></sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 系统级自由度控制：`<fixed>` 钉住变量，`<presets>` 给预设值。\n     `<fixed><scope instance=\"…\"><set path value/></scope></fixed>` 把 a 钉到 5，\n     `<presets><scope instance=\"…\"><preset path value lower upper/></scope></presets>` 给预设。\n     规范条文：§6.10（系统级观察与预设）＋ 附录 F6（自由度 FIX）。\n     `check` 通过；`solve`（system S）：y = K·a + c = 2·5 + 1 = 11。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"Calc\">\n    <parameters><parameter name=\"K\" type=\"real\" default=\"2.0\"/><parameter name=\"c\" type=\"real\" default=\"1.0\"/></parameters>\n    <variables><variable name=\"y\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/><variable name=\"a\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/></variables>\n    <equations><equation>y = K * a + c</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"u\" type=\"Calc\"/></instances>\n    <fixed><scope instance=\"u\"><set path=\"a\" value=\"5.0\"/></scope></fixed>\n    <presets><scope instance=\"u\"><preset path=\"y\" value=\"0.0\"/></scope></presets>\n    <schedule><sequence><continueFor time=\"0\"/></sequence></schedule>\n  </system></systems>\n</esml>\n",
+  "model_filename": "fixed-preset.esml",
+  "fixture": "hidden/fixtures/bench-v0-010",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

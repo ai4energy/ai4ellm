@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="SolverSwitch">
+  <modelTypes>
+    <modelType name="M" discipline="generic">
+      <parameters><parameter name="k" type="real" default="1.0"/></parameters>
+      <variables><variable name="x" type="real" initial="2.0" role="state"/></variables>
+      <equations><equation>Der(x) = -k*x</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys">
+    <instances><instance name="m" type="M"/></instances>
+    <schedule><sequence>
+      <continueFor time="1" solver="tsit5"/>
+      <continueFor time="1" solver="rodas5p"/>
+    </sequence></schedule>
+  </system></systems>
+</esml>

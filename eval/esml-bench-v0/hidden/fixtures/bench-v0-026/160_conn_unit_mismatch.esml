@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- ADR-64 connection-pvar unit check (mismatch): `Pa.F` is N (force),
+     `Pb.F` is kg (mass); connecting them must report a unit mismatch on
+     the shared pvar name `F`. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="L160_conn_unit_mismatch">
+  <portTypes>
+    <portType name="Pa"><variables>
+      <portVariable name="F" portRole="flow" type="force"/>
+    </variables></portType>
+    <portType name="Pb"><variables>
+      <portVariable name="F" portRole="flow" type="mass"/>
+    </variables></portType>
+  </portTypes>
+  <variableTypes>
+    <type name="real"  unit="1"  default="0.0"/>
+    <type name="force" unit="N"  default="0.0"/>
+    <type name="mass"  unit="kg" default="0.0"/>
+  </variableTypes>
+  <modelTypes>
+    <modelType name="A">
+      <ports><port name="p" portType="Pa"/></ports>
+      <variables><variable name="x" type="force"/></variables>
+      <equations><equation>x = p.F</equation></equations>
+    </modelType>
+    <modelType name="B">
+      <ports><port name="q" portType="Pb"/></ports>
+      <variables><variable name="x" type="mass"/></variables>
+      <equations><equation>x = q.F</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S">
+    <instances><instance name="a" type="A"/><instance name="b" type="B"/></instances>
+    <connections><connection from="a.p" to="b.q"/></connections>
+  </system></systems>
+</esml>

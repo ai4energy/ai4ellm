@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- 语法点 surrogate 任务：`<task kind="surrogate">`，载荷为 `<surrogate method degree/>`
+     与**内联** `<samples>`，由样本拟合多项式代理模型。
+     规范条文：§6.9（计算任务表）。
+     `tasks`（system S）⇒ SurrogateResult{coeffs = [1,2,3], r2 = 1.0}（复原 y = 1 + 2x + 3x²）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="T_Surrogate">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <modelTypes><modelType name="DecayModel" discipline="generic">
+    <parameters><parameter name="lambda" type="real" default="0.05"/></parameters>
+    <variables><variable name="N" type="real" role="state" initial="100.0"/></variables>
+    <equations><equation>Der(N) = -lambda * N</equation></equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="DecayModel"/></instances>
+    <schedule><sequence><continueFor time="60"/></sequence></schedule>
+  </system></systems>
+  <computeTasks name="t-dd" target="S">
+    <task name="dd" kind="surrogate">
+      <surrogate method="lsq" degree="2"/>
+      <samples>
+        <sample x="-1.0" y="2.0"/>
+        <sample x="0.0" y="1.0"/>
+        <sample x="1.0" y="6.0"/>
+      </samples>
+    </task>
+  </computeTasks>
+</esml>

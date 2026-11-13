@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="WaterSysComposite" version="0.1">
+  <use library="cn.ai4energy.esml.fluid:water-elements:0.1"/>
+  <systems name="esml-v1-systems">
+    <system name="PipeLeg" type="process">
+      <instances>
+        <instance name="L" type="PipeLeg"/>
+      </instances>
+      <sets>
+        <scope instance="L">
+          <set path="r1.H_res" value="120.0"/>
+          <set path="r2.H_res" value="90.0"/>
+          <set path="p.k"      value="100.0"/>
+        </scope>
+      </sets>
+    </system>
+  </systems>
+</esml>

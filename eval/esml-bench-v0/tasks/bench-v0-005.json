@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-005",
+  "category": "model-ref",
+  "difficulty": "medium",
+  "hidden": false,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 外部函数：`<function kind=\"external\">` 必须绑定 `<extern ffi library symbol threadSafe/>`。\n     导数契约三档：analytic（解析导数）、fd（有限差分）、opaque（不透明）；\n     本例用 fd 档：`<derivative mode=\"fd\"/>` 加 `<fd step relative/>` 给出步长契约。\n     库与符号在 install / solve 期解析，`check` 期只验声明。\n     规范条文：§14.3（C ABI 类型映射）。\n     外部函数文档须自带一个 `<system name=\"Demo\">` 用例。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L8_ExternCabi\">\n  <functions>\n    <function name=\"psatDemo\" kind=\"external\" returns=\"real\">\n      <inputs><input name=\"T\" type=\"real\" unit=\"K\"/></inputs>\n      <extern ffi=\"c\" library=\"libesml_extern_testlib.so\" symbol=\"demo_psat\" threadSafe=\"true\"/>\n      <derivative mode=\"fd\"/>\n      <fd step=\"1e-6\" relative=\"true\"/>\n    </function>\n  </functions>\n  <modelTypes><modelType name=\"MX\">\n    <parameters><parameter name=\"T\" type=\"real\" default=\"300.0\"/></parameters>\n    <variables><variable name=\"p\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>p = psatDemo(T)</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"Demo\"><instances><instance name=\"m\" type=\"M\"/></instances></system></systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 外部函数：`<function kind=\"external\">` 必须绑定 `<extern ffi library symbol threadSafe/>`。\n     导数契约三档：analytic（解析导数）、fd（有限差分）、opaque（不透明）；\n     本例用 fd 档：`<derivative mode=\"fd\"/>` 加 `<fd step relative/>` 给出步长契约。\n     库与符号在 install / solve 期解析，`check` 期只验声明。\n     规范条文：§14.3（C ABI 类型映射）。\n     外部函数文档须自带一个 `<system name=\"Demo\">` 用例。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L8_ExternCabi\">\n  <functions>\n    <function name=\"psatDemo\" kind=\"external\" returns=\"real\">\n      <inputs><input name=\"T\" type=\"real\" unit=\"K\"/></inputs>\n      <extern ffi=\"c\" library=\"libesml_extern_testlib.so\" symbol=\"demo_psat\" threadSafe=\"true\"/>\n      <derivative mode=\"fd\"/>\n      <fd step=\"1e-6\" relative=\"true\"/>\n    </function>\n  </functions>\n  <modelTypes><modelType name=\"MX\">\n    <parameters><parameter name=\"T\" type=\"real\" default=\"300.0\"/></parameters>\n    <variables><variable name=\"p\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>p = psatDemo(T)</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"Demo\"><instances><instance name=\"m\" type=\"M\"/></instances></system></systems>\n</esml>\n",
+  "model_filename": "extern-cabi.esml",
+  "fixture": "hidden/fixtures/bench-v0-005",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

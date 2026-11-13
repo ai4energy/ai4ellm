@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!-- batch2 G12: Modelica-style `<extends name="Base"/>` must be treated as
+     `<extendsFrom>` and merge the base parameters/variables/equations.
+     Base: K=2, x=K. Derived: y=x+1 -> x=2, y=3. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Extends">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="Base" discipline="generic">
+      <parameters><parameter name="K" type="real" default="2.0"/></parameters>
+      <variables><variable name="x" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>x = K</equation></equations>
+    </modelType>
+    <modelType name="Derived" discipline="generic">
+      <extends name="Base"/>
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = x + 1.0</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="Derived"/></instances></system></systems>
+</esml>

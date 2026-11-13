@@ -1,0 +1,14 @@
+{
+  "id": "bench-v0-023",
+  "tests": [
+    {
+      "name": "check",
+      "cmd": "check",
+      "args": [
+        "{model}",
+        "--json"
+      ],
+      "expect_errors": 0
+    }
+  ]
+}

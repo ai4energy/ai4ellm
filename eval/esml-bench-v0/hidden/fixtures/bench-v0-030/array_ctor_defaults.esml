@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- batch2 G45: array-constructor defaults `zeros(n)` / `ones(n)`.
+     sum(zeros)=0, sum(ones)=3 -> y = 3. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ArrayCtor">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="AC" discipline="generic">
+      <parameters>
+        <parameter name="z" type="real" array="3" default="zeros(3)"/>
+        <parameter name="o" type="real" array="3" default="ones(3)"/>
+      </parameters>
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = sum(z) + sum(o)</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="AC"/></instances></system></systems>
+</esml>

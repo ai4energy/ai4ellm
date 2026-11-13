@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-008",
+  "category": "model-ref",
+  "difficulty": "medium",
+  "hidden": false,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<locals><local name=/>` 声明函数内局部量，在 `<algorithm>` 内被内联展开：\n     `<assign name=\"t\" value=\"x*2\"/>` 之后 `<assign name=\"y\" value=\"t+1\"/>`。\n     规范条文：附录 I（用户函数与黑盒）。\n     `check` errors=0；`solve` 验证 f(3) = 3·2 + 1 = 7。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L8_Locals\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <functions>\n    <function name=\"f\" returns=\"real\">\n      <inputs><input name=\"x\" type=\"real\"/></inputs>\n      <outputs><output name=\"y\" type=\"real\"/></outputs>\n      <locals><local name=\"t\"/></locals>\n      <algorithm>\n        <assign name=\"t\" value=\"x * 2\"/>\n        <assign name=\"y\" value=\"t + 1\"/>\n      </algorithm>\n    </function>\n  </functions>\n  <modelTypes>\n    <modelType name=\"MX\" discipline=\"generic\">\n      <parameters><parameter name=\"x\" type=\"real\" default=\"3.0\"/></parameters>\n      <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/></variables>\n      <equations><equation>y = f(x)</equation></equations>\n    </modelType>\n  </modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"M\"/></instances>\n    <schedule><sequence><continueFor time=\"0\"/></sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<locals><local name=/>` 声明函数内局部量，在 `<algorithm>` 内被内联展开：\n     `<assign name=\"t\" value=\"x*2\"/>` 之后 `<assign name=\"y\" value=\"t+1\"/>`。\n     规范条文：附录 I（用户函数与黑盒）。\n     `check` errors=0；`solve` 验证 f(3) = 3·2 + 1 = 7。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L8_Locals\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <functions>\n    <function name=\"f\" returns=\"real\">\n      <inputs><input name=\"x\" type=\"real\"/></inputs>\n      <outputs><output name=\"y\" type=\"real\"/></outputs>\n      <locals><local name=\"t\"/></locals>\n      <algorithm>\n        <assign name=\"t\" value=\"x * 2\"/>\n        <assign name=\"y\" value=\"t + 1\"/>\n      </algorithm>\n    </function>\n  </functions>\n  <modelTypes>\n    <modelType name=\"MX\" discipline=\"generic\">\n      <parameters><parameter name=\"x\" type=\"real\" default=\"3.0\"/></parameters>\n      <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/></variables>\n      <equations><equation>y = f(x)</equation></equations>\n    </modelType>\n  </modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"M\"/></instances>\n    <schedule><sequence><continueFor time=\"0\"/></sequence></schedule>\n  </system></systems>\n</esml>\n",
+  "model_filename": "locals.esml",
+  "fixture": "hidden/fixtures/bench-v0-008",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

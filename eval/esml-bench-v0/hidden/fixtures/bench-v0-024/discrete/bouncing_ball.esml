@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/BouncingBall —— 经典弹球。ADR-71 后 reinit 值触发期求值：
+     <when h<0> reinit(v, -rest*v) 按当前速度×回弹系数回弹。无继承、显式导数式。
+     （参数名 rest 而非 mbe 的 e —— `e` 在 ESML 表达式中是保留数学常数，不做 namespace。） -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="BouncingBall">
+  <modelTypes><modelType name="BouncingBall">
+    <parameters><parameter name="rest" type="real" default="0.8"/></parameters>
+    <variables>
+      <variable name="h" type="real" role="state" initial="1.0"/>
+      <variable name="v" type="real" role="state" initial="0.0"/>
+    </variables>
+    <equations>
+      <equation>Der(h) = v</equation>
+      <equation>Der(v) = -9.81</equation>
+    </equations>
+    <events>
+      <when condition="h &lt; 0.0">
+        <!-- h⁺=1e-5：触地后把 h 抬到阈值正侧净空（从一侧逼近），避免一步内
+             上穿+下穿净符号不变被根检漏掉 → 极小振幅隧穿。 -->
+        <reinit path="h" value="1e-5"/>
+        <reinit path="v" value="-rest * v"/>
+      </when>
+    </events>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="BouncingBall"/></instances>
+    <schedule><sequence><continueFor time="5"/></sequence></schedule>
+  </system></systems>
+</esml>

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- gPROMS 式 DoF 静态检查：2 未知量（x,y）仅 1 方程 → 欠定。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="DofBad">
+  <modelTypes><modelType name="M">
+    <variables><variable name="x" type="real"/><variable name="y" type="real"/></variables>
+    <equations><equation>x = 1.0</equation></equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="m" type="M"/></instances></system></systems>
+</esml>

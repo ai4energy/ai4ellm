@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- Converter backlog #1: `if…then…else`, `not(x)`, elementwise `.+`.
+     u=5 → y=2, w=20 (not(false) then 10 else 20), q=y+u=7. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Dialect">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="Dialect" discipline="generic">
+      <parameters><parameter name="u" type="real" default="5.0"/></parameters>
+      <variables>
+        <variable name="y" type="real" initial="0.0" role="algebraic"/>
+        <variable name="w" type="real" initial="0.0" role="algebraic"/>
+        <variable name="q" type="real" initial="0.0" role="algebraic"/>
+        <variable name="r" type="real" initial="0.0" role="algebraic"/>
+        <variable name="s" type="real" initial="0.0" role="algebraic"/>
+        <variable name="tt" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>y = if u &gt; 1 then 2 else 3</equation>
+        <equation>w = if not(u &gt; 1) then 10 else 20</equation>
+        <equation>q = y .+ u</equation>
+        <equation>r = if (u &gt;= 1) &amp;&amp; (u &lt;= 10) then 1 elseif u &gt; 10 then 2 else 0</equation>
+        <equation>s = (u &lt; 1) || (u &gt; 4)</equation>
+        <equation>tt = (u &gt; 4) ? 100 : 200</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="Dialect"/></instances></system></systems>
+</esml>

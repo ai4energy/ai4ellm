@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="L2_var_types">
+  <use library="conformance:units:1.0"/>
+  <variableTypes>
+    <type name="real" unit="1" default="0.0"/>
+    <type name="temp" unit="K" default="300.0"/>
+    <type name="duty" unit="1" default="0.0"/>
+  </variableTypes>
+</esml>

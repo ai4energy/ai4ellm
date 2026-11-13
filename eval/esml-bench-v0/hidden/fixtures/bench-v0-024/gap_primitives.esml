@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Gap conformance fixture: F4 inverse-hyperbolic + F5 mod/sat/clamp/randn/integral.
+
+  Closed-form check:
+    `sat(sigma * randn() + 1.0, 0.0, 2.0)` is some value in [0, 2].
+    `integral(err)` reduces to `integral_err` declared via `Der(integral_err) = err`.
+    `mod(7.0, 3.0) = 1.0` and `clamp(2.5, 0.0, 1.0) = 1.0` are arithmetically true.
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="GapPrimitives">
+
+  <metadata>
+    <author>esml-impl gap-repro</author>
+    <license>MIT</license>
+    <description>Closes F4 (asinh/acosh/atanh) + F5 (mod/sat/clamp/randn/integral) primitives.</description>
+  </metadata>
+
+  <units name="esml-units">
+    <unitsBase>
+      <unit name="s" base="T" scale="1"/>
+      <unit name="1" base="1" scale="1"/>
+    </unitsBase>
+  </units>
+
+  <variableTypes name="esml-types">
+    <type name="signal"  unit="1"     lowerBound="-5" upperBound="5"/>
+    <type name="param"   unit="1" lowerBound="-2" upperBound="2"/>
+  </variableTypes>
+
+  <modelTypes name="esml-v1-components">
+
+    <!-- F4: asinh / acosh / atanh — algebraic identities only. -->
+    <modelType name="Hyperbolic" abstract="HYPERBOLIC_CHECK" discipline="signal">
+      <parameters/>
+      <variables>
+        <variable role="state" name="y1" type="signal" initial="0.0"/>
+        <variable role="state" name="y2" type="signal" initial="0.0"/>
+        <variable role="state" name="y3" type="signal" initial="0.0"/>
+      </variables>
+      <equations>
+        <equation>y1 = asinh(1.0) - ln(1.0 + sqrt(2.0))</equation>
+        <equation>y2 = acosh(2.0) - ln(2.0 + sqrt(3.0))</equation>
+        <equation>y3 = atanh(0.5) - 0.5 * ln(3.0)</equation>
+      </equations>
+    </modelType>
+
+    <!-- F5: mod / sat / clamp / randn — well-posed algebraic identities. -->
+    <modelType name="Arith" abstract="ARITHMETIC_CHECK" discipline="signal">
+      <parameters>
+        <parameter name="sigma" type="param" default="1.0"/>
+      </parameters>
+      <variables>
+        <variable role="state" name="a" type="signal" initial="0.0"/>
+        <variable role="state" name="b" type="signal" initial="0.0"/>
+        <variable role="state" name="c" type="signal" initial="0.0"/>
+        <variable role="state" name="n" type="signal" initial="0.0"/>
+      </variables>
+      <equations>
+        <equation>a = mod(7.0, 3.0) - 1.0</equation>
+        <equation>b = sat(2.5, 0.0, 1.0) - 1.0</equation>
+        <equation>c = clamp(-0.5, 0.0, 1.0) - 0.0</equation>
+        <equation>n = sigma * randn()</equation>
+      </equations>
+    </modelType>
+
+    <!-- F5: integral — user-named integrator state, `sp` provided as an
+         algebraic identity (so the model is well-posed). -->
+    <modelType name="PidIntegral" abstract="PID_V2" discipline="control">
+      <parameters/>
+      <variables>
+        <variable name="sp"  type="signal" initial="1.0"/>
+        <variable name="u"   type="signal" initial="0.0"/>
+      </variables>
+      <equations>
+        <equation>sp = 1.0</equation>
+        <equation>u = 0.5 * integral(sp)</equation>
+        <equation>Der(integral_sp) = sp</equation>
+      </equations>
+    </modelType>
+
+  </modelTypes>
+
+  <systems name="esml-v1-systems">
+    <system name="HyperbolicLoop">
+      <instances>
+        <instance name="hyp" type="Hyperbolic"/>
+      </instances>
+    </system>
+    <system name="ArithLoop">
+      <instances>
+        <instance name="a" type="Arith"/>
+      </instances>
+    </system>
+    <system name="PidLoop">
+      <instances>
+        <instance name="pid" type="PidIntegral"/>
+      </instances>
+    </system>
+  </systems>
+
+</esml>

@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!-- ADR-87 P4: stream connectors + inStream/actualStream.
+     Src pushes m_flow = -1 (out of the component) with specific enthalpy
+     h = 300; Snk pulls it in (m_flow = +1 via the connection KCL) and its
+     incoming enthalpy must be actualStream(a.h) = inStream = 300. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="StreamTransport">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <portTypes name="pt"><portType name="FluidPort" connectorFamily="fluid">
+    <variables>
+      <portVariable name="p" portRole="potential" type="real"/>
+      <portVariable name="m_flow" portRole="flow" type="real"/>
+      <portVariable name="h" portRole="stream" type="real"/>
+    </variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="Src" discipline="generic">
+      <ports><port name="a" portType="FluidPort"/></ports>
+      <parameters>
+        <parameter name="Pset" type="real" default="101325"/>
+        <parameter name="hset" type="real" default="300"/>
+        <parameter name="mdot" type="real" default="1"/>
+      </parameters>
+      <equations>
+        <equation>a.p = Pset</equation>
+        <equation>a.h = hset</equation>
+        <equation>a.m_flow = -mdot</equation>
+      </equations>
+    </modelType>
+    <modelType name="Snk" discipline="generic">
+      <ports><port name="a" portType="FluidPort"/></ports>
+      <variables><variable name="T" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations>
+        <equation>a.h = 999.0</equation>
+        <equation>T = actualStream(a.h)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys">
+    <instances><instance name="s" type="Src"/><instance name="k" type="Snk"/></instances>
+    <connections><connection from="s.a" to="k.a"/></connections>
+  </system></systems>
+</esml>

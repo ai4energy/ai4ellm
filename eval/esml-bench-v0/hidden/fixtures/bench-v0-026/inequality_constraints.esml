@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- batch2 G18: relational constraints (0 <= SOC, SOC <= 1.0) must NOT be
+     counted as equality equations; the equality system is just Der(SOC)=0. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="Ineq">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="M" discipline="generic">
+      <variables><variable name="SOC" type="real" initial="0.5" role="state"/></variables>
+      <equations>
+        <equation>Der(SOC) = 0.0</equation>
+        <equation>0 &lt;= SOC</equation>
+        <equation>SOC &lt;= 1.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="M"/></instances></system></systems>
+</esml>

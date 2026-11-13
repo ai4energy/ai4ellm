@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/Hysteresis HysteresisControl —— 滞回温控（不抖动）。
+     heat ∈ {0,1}（离散）；T > Tbar+1 关、T < Tbar-1 开（<when>+<assign> 字面量），
+     T 在 [Tbar-1, Tbar+1] 内锯齿。无继承。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="HysteresisControl">
+  <modelTypes><modelType name="HysteresisControl">
+    <parameters>
+      <parameter name="C"       type="real" default="1.0"/>
+      <parameter name="h"       type="real" default="2.0"/>
+      <parameter name="Qcapacity" type="real" default="25.0"/>
+      <parameter name="Tamb"    type="real" default="285.0"/>
+      <parameter name="Tbar"    type="real" default="295.0"/>
+    </parameters>
+    <variables>
+      <variable name="T" type="real" role="state" initial="300.0"/>
+    </variables>
+    <discrete>
+      <variable name="heat" default="0" values="0,1"/>
+    </discrete>
+    <equations>
+      <equation>Der(T) = (heat * Qcapacity - h * (T - Tamb)) / C</equation>
+    </equations>
+    <events>
+      <when condition="T &gt; Tbar + 1">
+        <assign path="heat" value="0"/>
+      </when>
+      <when condition="T &lt; Tbar - 1">
+        <assign path="heat" value="1"/>
+      </when>
+    </events>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="HysteresisControl"/></instances>
+    <schedule><sequence><continueFor time="100"/></sequence></schedule>
+  </system></systems>
+</esml>

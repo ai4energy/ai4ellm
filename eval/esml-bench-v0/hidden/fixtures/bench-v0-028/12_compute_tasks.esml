@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!-- 七类计算任务声明示例（canonical compute XSD）。目标系统 `S` 见
+    `12_decay.sys.esml`（该文档只声明一个 `<system name="S">`）。
+    仅声明面；引擎按 kind → SimTask → build_problem 生成对应问题类。 -->
+<computeTasks xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1"
+               name="decay-tasks" target="S" description="七类计算在衰减模型上的最小声明">
+
+  <task name="sim" kind="simulate" description="仿真（ODE）">
+    <tspan from="0" to="60"/>
+    <solver name="Tsit5" abstol="1e-8" reltol="1e-8"/>
+  </task>
+
+  <task name="sens" kind="sensitivity" description="λ ±10% 敏感性">
+    <tspan from="0" to="60"/>
+    <perturb name="g.lambda" fraction="0.1"/>
+  </task>
+
+  <task name="est" kind="estimation" description="拟合 λ（数据外部）">
+    <tspan from="0" to="60"/>
+    <estimate name="g.lambda" initial="0.05"/>
+    <data source="obs.csv" cols="t,N" format="csv"/>
+  </task>
+
+  <task name="opt" kind="optimize" description="极小化 (x-3)^2">
+    <solver name="hi"/>
+    <decision name="x" lower="0" upper="10"/>
+    <objective direction="min">(x-3)^2</objective>
+  </task>
+
+  <task name="mpc" kind="control" description="MPC（预测/控制时域）">
+    <data source="mpc_spec.csv"/>
+    <mpc N="10" dt="1"/>
+  </task>
+
+  <task name="dd" kind="surrogate" description="采样 → 代理拟合">
+    <data source="samples.csv" cols="x,y"/>
+    <surrogate method="lsq" degree="2"/>
+  </task>
+
+  <task name="val" kind="validation" description="仿真 vs 参考">
+    <data source="holdout.csv" cols="t,y"/>
+    <metrics>
+      <metric name="R2"/>
+      <metric name="RMSE"/>
+    </metrics>
+  </task>
+</computeTasks>

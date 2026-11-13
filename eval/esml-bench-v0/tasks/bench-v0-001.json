@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-001",
+  "category": "model-ref",
+  "difficulty": "medium",
+  "hidden": true,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 顶层序集声明用**单数** `<orderedSet>`。复数容器 `<orderedSets>` 无声明，\n     规范条文：附录 B（续）— ORDERED_SET 序集。\n     出现时会报错并提示改用单数写法。`check` errors=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L7_OrderedSets\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <orderedSet name=\"states\" static=\"true\">\n    <element>solid</element>\n    <element>liquid</element>\n  </orderedSet>\n  <modelTypes><modelType name=\"MX\" discipline=\"generic\">\n    <parameters><parameter name=\"x\" type=\"real\" default=\"3.0\"/></parameters>\n    <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>y = x</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"M\"/></instances>\n    <schedule><sequence><continueFor time=\"0\"/></sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 顶层序集声明用**单数** `<orderedSet>`。复数容器 `<orderedSets>` 无声明，\n     规范条文：附录 B（续）— ORDERED_SET 序集。\n     出现时会报错并提示改用单数写法。`check` errors=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L7_OrderedSets\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <orderedSet name=\"states\" static=\"true\">\n    <element>solid</element>\n    <element>liquid</element>\n  </orderedSet>\n  <modelTypes><modelType name=\"MX\" discipline=\"generic\">\n    <parameters><parameter name=\"x\" type=\"real\" default=\"3.0\"/></parameters>\n    <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>y = x</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"M\"/></instances>\n    <schedule><sequence><continueFor time=\"0\"/></sequence></schedule>\n  </system></systems>\n</esml>\n",
+  "model_filename": "orderedsets.esml",
+  "fixture": "hidden/fixtures/bench-v0-001",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

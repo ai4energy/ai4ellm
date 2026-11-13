@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §2.2 (P3): transition `reset`. Each state supplies its own Der(v):
+     Idle -> Der(v)=1 (v grows from 0 to ~1 by t=1); Run -> Der(v)=2. Entering Run
+     with reset=true reinitialises v to its start (0), so v restarts at 0 and
+     then grows with slope 2. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="SmReset">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="SmReset" discipline="generic">
+      <variables>
+        <variable name="v" type="real" initial="0.0" role="state"/>
+        <variable name="on" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations><equation>on = activeState(Run)</equation></equations>
+      <stateMachine name="fsm">
+        <state name="Idle" initialState="true">
+          <equations><equation>Der(v) = 1</equation></equations>
+        </state>
+        <state name="Run">
+          <equations><equation>Der(v) = 2</equation></equations>
+        </state>
+        <transition from="Idle" to="Run" condition="time &gt; 1" reset="true"/>
+      </stateMachine>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="SmReset"/></instances></system></systems>
+</esml>

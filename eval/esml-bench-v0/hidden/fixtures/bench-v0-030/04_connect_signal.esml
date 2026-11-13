@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="S">
+  <use library="conformance:var-types:1.0"/>
+  <portTypes><portType name="SigOut" connectorFamily="generic"><variables><portVariable name="s" causality="output" type="real"/></variables></portType><portType name="SigIn" connectorFamily="generic"><variables><portVariable name="s" causality="input" type="real"/></variables></portType></portTypes>
+  <modelTypes>
+  <modelType name="Src"><ports><port name="o" portType="SigOut" category="bi"/></ports><parameters><parameter name="A" type="real" default="5.0"/></parameters><variables><variable name="o.s" type="real" role="algebraic"/></variables><equations><equation>o.s = A</equation></equations></modelType>
+  <modelType name="Sink"><ports><port name="i" portType="SigIn" category="bi"/></ports><variables><variable name="i.s" type="real" role="algebraic"/><variable name="y" type="real" role="algebraic"/></variables><equations><equation>y = i.s</equation></equations></modelType>
+  </modelTypes>
+  <systems><system name="N"><instances><instance name="src" type="Src"/><instance name="snk" type="Sink"/></instances><connections><connection from="src.o" to="snk.i"/></connections></system></systems>
+</esml>

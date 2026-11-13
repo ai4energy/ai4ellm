@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<!-- mbe Architectures/SensorComparison/Implementation → ESML 复合 model-type（<members>）：
+     BasicPlant / IdealActuator / IdealSensor / ProportionalController
+     （对标 mbe subsystem，替代 replaceable 实现替换）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsSensorComparison" version="0.1">
+  <use library="cn.ai4energy.esml.components:rotational:0.1"/>
+  <use library="cn.ai4energy.esml.components:block-diagrams:0.1"/>
+  <modelTypes name="sensor-comparison">
+    <modelType name="BasicPlant">
+      <ports>
+        <port name="housing"  portType="Flange"/>
+        <port name="flange_a" portType="Flange"/>
+        <port name="flange_b" portType="Flange"/>
+      </ports>
+      <parameters>
+        <parameter name="J_a"     type="real" default="0.1"/>
+        <parameter name="J_b"     type="real" default="0.3"/>
+        <parameter name="c"       type="real" default="100.0"/>
+        <parameter name="d_shaft" type="real" default="3.0"/>
+        <parameter name="d_load"  type="real" default="4.0"/>
+      </parameters>
+      <members>
+        <instance name="fixed"        type="Fixed"/>
+        <instance name="inertia"      type="Inertia"><set path="J" value="J_a"/></instance>
+        <instance name="inertia1"     type="Inertia"><set path="J" value="J_b"/></instance>
+        <instance name="springDamper" type="SpringDamper"><set path="c" value="c"/><set path="d" value="d_shaft"/></instance>
+        <instance name="damper"       type="Damper"><set path="d" value="d_load"/></instance>
+      </members>
+      <connections>
+        <connection from="springDamper.flange_a" to="inertia.flange_b"/>
+        <connection from="springDamper.flange_b" to="inertia1.flange_a"/>
+        <connection from="damper.flange_b"       to="inertia1.flange_b"/>
+        <connection from="damper.flange_a"       to="fixed.flange"/>
+        <connection from="inertia1.flange_b"     to="flange_b"/>
+        <connection from="inertia.flange_a"      to="flange_a"/>
+        <connection from="fixed.flange"          to="housing"/>
+      </connections>
+    </modelType>
+    <modelType name="IdealActuator">
+      <ports>
+        <port name="shaft"   portType="Flange"/>
+        <port name="housing" portType="Flange"/>
+        <port name="tau"     portType="RealInput"/>
+      </ports>
+      <members>
+        <instance name="torque" type="Torque"/>
+      </members>
+      <connections>
+        <connection from="torque.flange"  to="shaft"/>
+        <connection from="torque.support" to="housing"/>
+        <connection from="torque.in"      to="tau"/>
+      </connections>
+    </modelType>
+    <modelType name="IdealSensor">
+      <ports>
+        <port name="shaft" portType="Flange"/>
+        <port name="w"     portType="RealOutput"/>
+      </ports>
+      <members>
+        <instance name="idealSpeedSensor" type="SpeedSensor"/>
+      </members>
+      <connections>
+        <connection from="idealSpeedSensor.flange" to="shaft"/>
+        <connection from="idealSpeedSensor.out"    to="w"/>
+      </connections>
+    </modelType>
+    <modelType name="ProportionalController">
+      <ports>
+        <port name="setpoint" portType="RealInput"/>
+        <port name="measured" portType="RealInput"/>
+        <port name="command"  portType="RealOutput"/>
+      </ports>
+      <parameters><parameter name="k" type="real" default="20.0"/></parameters>
+      <members>
+        <instance name="gain"     type="Gain"><set path="k" value="k"/></instance>
+        <instance name="feedback" type="Feedback"/>
+      </members>
+      <connections>
+        <connection from="feedback.out" to="gain.in"/>
+        <connection from="feedback.u1"  to="setpoint"/>
+        <connection from="gain.out"     to="command"/>
+        <connection from="measured"     to="feedback.u2"/>
+      </connections>
+    </modelType>
+  </modelTypes>
+</esml>

@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<!-- mbe Components/BlockDiagrams/Examples：NewtonCooling（纯信号）+ ControlledCooling（比例控制）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="CompBlockDiagrams">
+  <use library="cn.ai4energy.esml.components:block-diagrams:0.1"/>
+  <systems>
+    <system name="NewtonCooling">
+      <instances>
+        <instance name="T"       type="Integrator"/>
+        <instance name="gain"    type="Gain"/>
+        <instance name="ambient" type="Constant"/>
+        <instance name="sum"     type="Sum"/>
+        <instance name="gain1"   type="Gain"/>
+      </instances>
+      <connections>
+        <connection from="T.out"       to="gain.in"/>
+        <connection from="sum.out"     to="gain1.in"/>
+        <connection from="gain.out"    to="sum.u2"/>
+        <connection from="ambient.out" to="sum.u1"/>
+        <connection from="gain1.out"   to="T.in"/>
+      </connections>
+      <sets>
+        <scope instance="T"><set path="y0" value="363.15"/></scope>
+        <scope instance="gain"><set path="k" value="-1.0"/></scope>
+        <scope instance="ambient"><set path="k" value="298.15"/></scope>
+        <scope instance="gain1"><set path="k" value="5.833333333333333"/></scope>
+      </sets>
+      <initial><scope instance="T"><equation>out.y = y0</equation></scope></initial>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+    <system name="ControlledCooling">
+      <instances>
+        <instance name="T"           type="Integrator"/>
+        <instance name="ambient"     type="Constant"/>
+        <instance name="gain1"       type="Gain"/>
+        <instance name="convection"  type="Gain"/>
+        <instance name="total_heat"  type="Sum"/>
+        <instance name="setpoint"    type="Constant"/>
+        <instance name="feedback"    type="Feedback"/>
+        <instance name="feedback1"   type="Feedback"/>
+        <instance name="convection1" type="Gain"/>
+      </instances>
+      <connections>
+        <connection from="gain1.out"       to="T.in"/>
+        <connection from="total_heat.out"  to="gain1.in"/>
+        <connection from="convection.out"  to="total_heat.u1"/>
+        <connection from="setpoint.out"    to="feedback.u1"/>
+        <connection from="feedback1.out"   to="convection.in"/>
+        <connection from="ambient.out"     to="feedback1.u1"/>
+        <connection from="T.out"           to="feedback1.u2"/>
+        <connection from="T.out"           to="feedback.u2"/>
+        <connection from="feedback.out"    to="convection1.in"/>
+        <connection from="convection1.out" to="total_heat.u2"/>
+      </connections>
+      <sets>
+        <scope instance="T"><set path="y0" value="293.15"/></scope>
+        <scope instance="ambient"><set path="k" value="300.65"/></scope>
+        <scope instance="gain1"><set path="k" value="8.333333333333334"/></scope>
+        <scope instance="convection"><set path="k" value="0.7"/></scope>
+        <scope instance="setpoint"><set path="k" value="303.15"/></scope>
+        <scope instance="convection1"><set path="k" value="2.0"/></scope>
+      </sets>
+      <initial><scope instance="T"><equation>out.y = y0</equation></scope></initial>
+      <schedule><sequence><continueFor time="100"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!-- mbe Components/BlockDiagrams → ESML 信号块库。RealInput/RealOutput 信号口（role input/output）。
+     mbe Sum/Product 用数组输入口 u[nin]；此处 nin=2 → 展开为 u1/u2 两标量输入口（等价）。
+     抽象 SI/SO/SISO/MISO 经 ADR-76 extends 表达。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsBlockDiagrams" version="0.1">
+  <variableTypes name="bd-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="bd-ports">
+    <portType name="RealInput" connectorFamily="signal">
+      <variables><portVariable name="u" causality="input" type="real"/></variables>
+    </portType>
+    <portType name="RealOutput" connectorFamily="signal">
+      <variables><portVariable name="y" causality="output" type="real"/></variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="block-diagrams">
+    <modelType name="SO" abstract="true">
+      <ports><port name="out" portType="RealOutput"/></ports>
+    </modelType>
+    <modelType name="SI" abstract="true">
+      <ports><port name="in" portType="RealInput"/></ports>
+    </modelType>
+    <modelType name="SISO" abstract="true">
+      <extendsFrom>SI</extendsFrom>
+      <extendsFrom>SO</extendsFrom>
+    </modelType>
+
+    <modelType name="Constant">
+      <extendsFrom>SO</extendsFrom>
+      <parameters><parameter name="k" type="real" default="1.0"/></parameters>
+      <equations><equation>out.y = k</equation></equations>
+    </modelType>
+    <modelType name="Gain">
+      <extendsFrom>SISO</extendsFrom>
+      <parameters><parameter name="k" type="real" default="1.0"/></parameters>
+      <equations><equation>out.y = k * in.u</equation></equations>
+    </modelType>
+    <modelType name="Sum">
+      <extendsFrom>SO</extendsFrom>
+      <ports><port name="u1" portType="RealInput"/><port name="u2" portType="RealInput"/></ports>
+      <equations><equation>out.y = u1.u + u2.u</equation></equations>
+    </modelType>
+    <modelType name="Integrator">
+      <extendsFrom>SISO</extendsFrom>
+      <parameters><parameter name="y0" type="real" default="0.0"/></parameters>
+      <variables><variable name="out.y" type="real" role="state"/></variables>
+      <equations><equation>Der(out.y) = in.u</equation></equations>
+    </modelType>
+    <modelType name="Feedback">
+      <extendsFrom>SO</extendsFrom>
+      <ports><port name="u1" portType="RealInput"/><port name="u2" portType="RealInput"/></ports>
+      <equations><equation>out.y = u1.u - u2.u</equation></equations>
+    </modelType>
+    <modelType name="Trapezoid">
+      <extendsFrom>SO</extendsFrom>
+      <parameters>
+        <parameter name="amplitude" type="real" default="1.0"/>
+        <parameter name="offset"    type="real" default="0.0"/>
+        <parameter name="period"    type="real" default="1.0"/>
+        <parameter name="width"     type="real" default="0.5"/>
+      </parameters>
+      <equations>
+        <equation>out.y = offset + ifelse(t &lt; width * period, amplitude * t / (width * period), ifelse(t &lt; period, amplitude * (1.0 - (t - width * period) / ((1.0 - width) * period)), 0.0))</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+</esml>

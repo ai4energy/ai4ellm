@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="DAE67">
+  <modelTypes>
+    <modelType name="M" discipline="generic">
+      <parameters><parameter name="k" type="real" default="1.0"/></parameters>
+      <variables>
+        <variable name="x" type="real" initial="2.0" role="state"/>
+        <variable name="y" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(x) = -k*x</equation>
+        <equation>y = 2.0*x</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys">
+    <instances><instance name="m" type="M"/></instances>
+    <schedule><sequence><continueFor time="1"/><continueFor time="1"/></sequence></schedule>
+  </system></systems>
+</esml>

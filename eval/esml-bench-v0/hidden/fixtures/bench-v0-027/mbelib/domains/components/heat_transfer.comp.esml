@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<!-- mbe Components/HeatTransfer → ESML OO 组件库（自带 HeatPort 端口类型；ADR-75 点号）。
+     组件：ThermalCapacitance / Convection / ConvectionToAmbient / AmbientCondition。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsHeatTransfer" version="0.1">
+  <variableTypes name="ht-types">
+    <typesGeneric><type name="real" unit="1" default="0.0"/></typesGeneric>
+  </variableTypes>
+  <portTypes name="ht-ports">
+    <portType name="HeatPort" connectorFamily="thermal">
+      <variables>
+        <portVariable name="T" portRole="potential" type="real"/>
+        <portVariable name="Q_flow" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+    <portType name="RealInput" connectorFamily="signal">
+      <variables><portVariable name="u" causality="input" type="real"/></variables>
+    </portType>
+    <portType name="RealOutput" connectorFamily="signal">
+      <variables><portVariable name="y" causality="output" type="real"/></variables>
+    </portType>
+  </portTypes>
+  <modelTypes name="heat-transfer">
+    <modelType name="ThermalCapacitance">
+      <ports><port name="node" portType="HeatPort"/></ports>
+      <parameters>
+        <parameter name="C"  type="real" default="1.0"/>
+        <parameter name="T0" type="real" default="300.0"/>
+      </parameters>
+      <variables>
+        <variable name="node.T" type="real" role="state"/>
+      </variables>
+      <equations>
+        <equation>C * Der(node.T) = node.Q_flow</equation>
+      </equations>
+    </modelType>
+    <modelType name="Convection">
+      <ports><port name="port_a" portType="HeatPort"/><port name="port_b" portType="HeatPort"/></ports>
+      <parameters>
+        <parameter name="h" type="real" default="1.0"/>
+        <parameter name="A" type="real" default="1.0"/>
+      </parameters>
+      <equations>
+        <equation>port_a.Q_flow + port_b.Q_flow = 0.0</equation>
+        <equation>port_a.Q_flow = h * A * (port_a.T - port_b.T)</equation>
+      </equations>
+    </modelType>
+    <modelType name="ConvectionToAmbient">
+      <ports><port name="port_a" portType="HeatPort"/></ports>
+      <parameters>
+        <parameter name="h"     type="real" default="1.0"/>
+        <parameter name="A"     type="real" default="1.0"/>
+        <parameter name="T_amb" type="real" default="300.0"/>
+      </parameters>
+      <equations>
+        <equation>port_a.Q_flow = h * A * (port_a.T - T_amb)</equation>
+      </equations>
+    </modelType>
+    <modelType name="AmbientCondition">
+      <ports><port name="node" portType="HeatPort"/></ports>
+      <parameters><parameter name="T_amb" type="real" default="300.0"/></parameters>
+      <equations>
+        <equation>node.T = T_amb</equation>
+      </equations>
+    </modelType>
+    <modelType name="IdealTemperatureSensor">
+      <ports><port name="node" portType="HeatPort"/><port name="out" portType="RealOutput"/></ports>
+      <equations>
+        <equation>out.y = node.T</equation>
+        <equation>node.Q_flow = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="HeatSource">
+      <ports><port name="node" portType="HeatPort"/><port name="in" portType="RealInput"/></ports>
+      <equations>
+        <equation>node.Q_flow = -in.u</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+</esml>

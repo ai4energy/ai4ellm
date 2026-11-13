@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §10.4-2: single-clock `previous`.
+     Der(y) = -y, y(0)=1; yp = previous(y) with c ticking every 0.1 s.
+     yp is held one tick behind y: on [0, 0.1) it is the initial value 1,
+     and at tick k*0.1 it returns y((k-1)*0.1). -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ClockPrev">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="ClockPrev" discipline="generic">
+      <clock name="c" interval="0.1"/>
+      <variables>
+        <variable name="y" type="real" initial="1.0" role="state"/>
+        <variable name="yp" type="real" initial="1.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(y) = -y</equation>
+        <equation>yp = previous(y)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="ClockPrev"/></instances></system></systems>
+</esml>

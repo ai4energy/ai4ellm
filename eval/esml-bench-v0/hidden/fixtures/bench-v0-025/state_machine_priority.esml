@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §2.2 (P3): transition priority. Both transitions out of A have the
+     same condition (time>1); the larger priority (A->C, priority=2) must win,
+     so C becomes active and B stays inactive. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="SmPriority">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="SmPriority" discipline="generic">
+      <variables>
+        <variable name="b" type="real" initial="0.0" role="algebraic"/>
+        <variable name="c" type="real" initial="0.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>b = activeState(B)</equation>
+        <equation>c = activeState(C)</equation>
+      </equations>
+      <stateMachine name="fsm">
+        <state name="A" initialState="true"/>
+        <state name="B"/>
+        <state name="C"/>
+        <transition from="A" to="B" condition="time &gt; 1" priority="1"/>
+        <transition from="A" to="C" condition="time &gt; 1" priority="2"/>
+      </stateMachine>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="SmPriority"/></instances></system></systems>
+</esml>

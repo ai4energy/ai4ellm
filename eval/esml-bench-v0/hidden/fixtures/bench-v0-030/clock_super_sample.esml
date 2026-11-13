@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- ADR-87 §11: `superSample` refinement.
+     `sample(y, superSample(c, 2))` ticks twice as fast as `c` (period 0.05):
+     at 0, 0.05, 0.10, … -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ClockSuper">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="ClockSuper" discipline="generic">
+      <clock name="c" interval="0.1"/>
+      <variables>
+        <variable name="y" type="real" initial="1.0" role="state"/>
+        <variable name="ysup" type="real" initial="1.0" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(y) = -y</equation>
+        <equation>ysup = sample(y, superSample(c, 2))</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="ClockSuper"/></instances></system></systems>
+</esml>

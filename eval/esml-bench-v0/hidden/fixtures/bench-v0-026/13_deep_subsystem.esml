@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Deep">
+  <use library="conformance:var-types:1.0"/>
+  <modelTypes><modelType name="Gain"><parameters><parameter name="K" type="real" default="1.0"/></parameters>
+    <variables><variable name="y" type="real" role="algebraic" initial="0.0"/></variables>
+    <equations><equation>y = K</equation></equations></modelType></modelTypes>
+  <systems>
+    <system name="SubG"><instances><instance name="g" type="Gain"/></instances>
+      <sets><scope instance="g"><set path="K" value="3.0"/></scope></sets></system>
+    <system name="Mid"><instances><instance name="d" type="SubG"/></instances></system>
+    <system name="Root"><instances><instance name="r" type="Mid"/></instances></system>
+  </systems>
+</esml>

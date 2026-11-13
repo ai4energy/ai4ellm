@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!--
+  TCLab — Temperature Control Lab (2 heaters + 2 temperature sensors)
+  =================================================================
+  Owner: TCLab software-in-the-loop test agent (2026-08-25)
+  Source: APMonitor teaching model — ArduinoModeling2 (Hedengren, BYU)
+          https://apmonitor.com/pdc/index.php/Main/ArduinoModeling2
+          Park, Martin, Kelly, Hedengren, "Benchmark Temperature Microcontroller
+          for Process Dynamics and Control", Computers & Chemical Engineering,
+          Vol. 135, 2020 (DOI: 10.1016/j.compchemeng.2020.106736).
+
+  This XML captures a 2-capacitor lumped thermal model:
+    - 2 states: T1, T2 (K) — temperatures at heater 1 / heater 2 locations
+    - 2 heater inputs: Q1, Q2 (% heater, 0-100)
+    - 1 ambient temperature: Ta (K)
+    - 11 physical parameters: U, A, As, m, Cp, alpha1, alpha2, eps, sigma, Ta, T0
+
+  Energy balance (per thermal node):
+    m·Cp·dT1/dt = U·A·(Ta - T1) + ε·σ·A·(Ta⁴ - T1⁴)   [convective + radiative to ambient]
+                  + U·As·(T2 - T1) + ε·σ·As·(T2⁴ - T1⁴)  [convective + radiative to T2]
+                  + α1·Q1                                          [heater 1 input]
+
+    m·Cp·dT2/dt = U·A·(Ta - T2) + ε·σ·A·(Ta⁴ - T2⁴)
+                  - U·As·(T2 - T1) - ε·σ·As·(T2⁴ - T1⁴)
+                  + α2·Q2
+
+  Linear form (set σ = 0, eps = 0): first-order two-capacitor thermal system
+    τ dT1/dt = (T2 - T1)·k12 + (Ta - T1)·k1A + Q1·α1,  τ = m·Cp
+  → Identical to user's brief: dT/dt = (Q - UA·(T-Ta))/(m·Cp) when coupling off.
+
+  Stiffness: T⁴ radiative term makes the system stiff (Jacobian eigenvalue
+  proportional to d(σT⁴)/dT = 4σT³ ≈ 4·5.67e-8·(300)³ ≈ 6.1 W/m²/K → DAEs
+  benefit from IDA; Tsit5 with small dt also works for moderate transients.
+
+  Software-in-the-loop use case (this test):
+    - Heater inputs Q1, Q2 are software-driven (no Arduino), serving as the
+      "actuator commands" that the controller issues.
+    - Temperature outputs T1, T2 are virtual sensor readings, fed back to the
+      controller for closed-loop tracking.
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="TCLabComp" version="1.0"
+      description="TCLab 2-heater, 2-sensor lumped thermal model — software-in-the-loop test.">
+
+  <metadata>
+    <author>tclab-sil-test agent (2026-08-25)</author>
+    <license>MIT</license>
+    <description>
+      Two-capacitor lumped thermal model for the APMonitor TCLab (BYU).
+      Captures heater cross-coupling (convective + radiative) and ambient
+      heat loss. Used for software-in-the-loop testing of the seven ESML
+      calculation classes (simulation/sensitivity/estimation/optimization/
+      control/surrogate/validation).
+
+      Reference benchmark (step test, 100% Q1 at t=10 s, 100% Q2 at t=300 s,
+      600 s total):
+        T_ss1 ≈ Ta + (α1·100)·(m·Cp)/(U·A) ≈ Ta + 5 °C
+        T_ss2 ≈ Ta + (α2·100)·(m·Cp)/(U·A) ≈ Ta + 3.75 °C
+        τ = m·Cp/(U·A) ≈ 200 s
+    </description>
+  </metadata>
+
+  <!-- ============================ L1. units ============================ -->
+  <units name="esml-units">
+    <unitsBase>
+      <unit name="s"   base="T"  scale="1"   offset="0" description="second"/>
+      <unit name="K"   base="Theta"  scale="1"   offset="0" description="kelvin"/>
+      <unit name="kg"  base="M"  scale="1"   offset="0" description="kilogram"/>
+      <unit name="m"   base="L"  scale="1"   offset="0" description="metre"/>
+      <unit name="W"   base="P"  scale="1"   offset="0" description="watt"/>
+    </unitsBase>
+    <unitsDerived>
+      <group name="tclab">
+        <unit name="temperature_C"     base="K"            scale="1" offset="-273.15" description="°C"/>
+        <unit name="percent"           base="1"            scale="1" description="% (heater duty)"/>
+        <unit name="W_per_percent"     base="W"            scale="1" description="W per % heater"/>
+        <unit name="W_per_K"           base="W/K"          scale="1" description="W/K (UA product)"/>
+        <unit name="J_per_K"           base="J/K"          scale="1" description="J/K (thermal capacitance m·Cp)"/>
+        <unit name="m2"                base="m^2"          scale="1" description="square metre"/>
+        <unit name="W_per_m2_K4"       base="W/(m^2·K^4)"  scale="1" description="Stefan-Boltzmann form"/>
+      </group>
+    </unitsDerived>
+  </units>
+
+  <!-- ====================== L2. variable types ====================== -->
+  <variableTypes name="esml-types">
+    <typesDimensionless discipline="thermal">
+      <!-- States: temperatures -->
+      <type name="temperature"        unit="K"                default="296.15"
+            lowerBound="200"  upperBound="500"  description="temperature T (K)"/>
+
+      <!-- Inputs: heater duty (0-100%) -->
+      <type name="heater_duty"        unit="percent"          default="0.0"
+            lowerBound="0"    upperBound="100"  description="heater duty Q (%)"/>
+
+      <!-- Physical parameters -->
+      <type name="heat_xfer_coeff"    unit="W_per_K"          default="0.01"
+            lowerBound="0.001" upperBound="1.0"  description="UA (W/K) — overall conductance to ambient"/>
+      <type name="coupling_xfer"      unit="W_per_K"          default="0.002"
+            lowerBound="0.0"   upperBound="0.1"  description="U·As (W/K) — inter-heater conductance"/>
+      <type name="thermal_mass"       unit="J_per_K"          default="2.0"
+            lowerBound="0.01"  upperBound="100.0" description="m·Cp (J/K) — thermal capacitance"/>
+      <type name="heater_gain1"       unit="W_per_percent"    default="0.010"
+            lowerBound="0"     upperBound="0.1"   description="α1 (W/%) — heater 1 gain"/>
+      <type name="heater_gain2"       unit="W_per_percent"    default="0.0075"
+            lowerBound="0"     upperBound="0.1"   description="α2 (W/%) — heater 2 gain"/>
+      <type name="emissivity"         unit="1"                default="0.9"
+            lowerBound="0"     upperBound="1.0"   description="ε — surface emissivity"/>
+      <type name="stefan_boltzmann"   unit="W_per_m2_K4"      default="5.67e-8"
+            lowerBound="0"     upperBound="1e-6"   description="σ — Stefan-Boltzmann (W/m²·K⁴)"/>
+      <type name="surface_area"       unit="m2"               default="1.0e-3"
+            lowerBound="1e-5"  upperBound="1.0"   description="A (m²) — area to ambient"/>
+      <type name="coupling_area"      unit="m2"               default="2.0e-4"
+            lowerBound="1e-6"  upperBound="1.0"   description="As (m²) — area between heaters"/>
+      <type name="ambient_K"          unit="K"                default="296.15"
+            lowerBound="200"   upperBound="350"   description="Ta (K) — ambient temperature"/>
+    </typesDimensionless>
+  </variableTypes>
+
+  <!-- ========================== L4. model-type ========================== -->
+  <modelTypes>
+    <modelType name="TCLab2Lumped"
+                abstract="TCLAB_2_HEATER"
+                discipline="thermal"
+                description="2-capacitor lumped thermal model — nonlinear (radiative σT⁴)">
+
+      <description>
+        Two thermal nodes T1, T2 coupled by both convective and radiative heat
+        transfer, each losing heat to ambient and receiving power from a heater.
+
+        State form (per node):
+          m·Cp·dT/dt = (UA + εσA·4T̄³)·(Ta - T) + coupling·(T_neighbor - T) + α·Q
+
+        Setting σ = ε = 0 yields the simplified first-order linear form:
+          τ dT1/dt = -UA·(T1 - Ta) - UAs·(T1 - T2) + α1·Q1
+          τ dT2/dt = -UA·(T2 - Ta) - UAs·(T2 - T1) + α2·Q2
+
+        The full nonlinear form is stiff (eigenvalues scale with 4σT³),
+        so IDASolver is recommended for transients; Tsit5 works for moderate
+        inputs and small step sizes.
+      </description>
+
+      <parameters>
+        <!-- Geometric & material -->
+        <parameter name="U"     type="heat_xfer_coeff"  default="10.0"   description="U (W/m²·K)"/>
+        <parameter name="A"     type="surface_area"     default="1.0e-3" description="A (m²) to ambient"/>
+        <parameter name="As"    type="coupling_area"    default="2.0e-4" description="As (m²) between heaters"/>
+        <parameter name="mCp"   type="thermal_mass"     default="2.0"    description="m·Cp (J/K) thermal capacitance"/>
+        <parameter name="alpha1" type="heater_gain1"    default="0.010"  description="α1 (W/%) heater 1"/>
+        <parameter name="alpha2" type="heater_gain2"    default="0.0075" description="α2 (W/%) heater 2"/>
+        <parameter name="eps"   type="emissivity"       default="0.9"    description="emissivity"/>
+        <parameter name="sigma" type="stefan_boltzmann" default="5.67e-8" description="σ (W/m²·K⁴)"/>
+        <parameter name="Ta"    type="ambient_K"        default="296.15" description="Ta (K) ambient"/>
+
+        <!-- Heater inputs (driven by controller / open-loop profile) -->
+        <parameter name="Q1"    type="heater_duty"      default="0.0"    description="heater 1 duty (%)"/>
+        <parameter name="Q2"    type="heater_duty"      default="0.0"    description="heater 2 duty (%)"/>
+      </parameters>
+
+      <variables>
+        <!-- 2 thermal states -->
+        <variable role="state" name="T1" type="temperature" initial="296.15" description="temperature at heater 1 (K)"/>
+        <variable name="T2" type="temperature" initial="296.15" description="temperature at heater 2 (K)"/>
+      </variables>
+
+      <equations>
+        <!-- Energy balances (nonlinear, convective + radiative) -->
+        <equation>Der(T1) = (U*A*(Ta - T1) + eps*sigma*A*(Ta^4 - T1^4) + U*As*(T2 - T1) + eps*sigma*As*(T2^4 - T1^4) + alpha1*Q1) / mCp</equation>
+        <equation>Der(T2) = (U*A*(Ta - T2) + eps*sigma*A*(Ta^4 - T2^4) - U*As*(T2 - T1) - eps*sigma*As*(T2^4 - T1^4) + alpha2*Q2) / mCp</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <!-- ====================== L5. systems ====================== -->
+  
+</esml>

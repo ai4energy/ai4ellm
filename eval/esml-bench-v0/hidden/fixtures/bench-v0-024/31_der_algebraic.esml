@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="DamperSpike">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <portTypes><portType name="Flange" connectorFamily="rotational">
+    <variables>
+      <portVariable name="phi" portRole="potential" type="real"/>
+      <portVariable name="tau" portRole="flow" type="real"/>
+    </variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="TwoFlange" abstract="true">
+      <ports><port name="fa" portType="Flange"/><port name="fb" portType="Flange"/></ports>
+      <variables><variable name="phi_rel" type="real"/></variables>
+      <equations><equation>phi_rel = fa.phi - fb.phi</equation></equations>
+    </modelType>
+    <modelType name="Inertia">
+      <extendsFrom>TwoFlange</extendsFrom>
+      <parameters><parameter name="J" type="real" default="1.0"/></parameters>
+      <variables>
+        <variable name="fa.phi" type="real" role="state"/>
+        <variable name="w" type="real" role="state"/>
+      </variables>
+      <equations>
+        <equation>Der(fa.phi) = w</equation>
+        <equation>phi_rel = 0.0</equation>
+        <equation>J * Der(w) = fa.tau + fb.tau</equation>
+      </equations>
+    </modelType>
+    <modelType name="Damper">
+      <extendsFrom>TwoFlange</extendsFrom>
+      <parameters><parameter name="d" type="real" default="1.0"/></parameters>
+      <variables><variable name="tau" type="real"/></variables>
+      <equations>
+        <equation>tau = fa.tau</equation>
+        <equation>fa.tau + fb.tau = 0.0</equation>
+        <equation>tau = d * Der(phi_rel)</equation>
+      </equations>
+    </modelType>
+    <modelType name="Ground">
+      <ports><port name="fa" portType="Flange"/></ports>
+      <equations><equation>fa.phi = 0.0</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S">
+    <instances>
+      <instance name="inertia" type="Inertia"/>
+      <instance name="damper"  type="Damper"/>
+      <instance name="ground"  type="Ground"/>
+    </instances>
+    <connections>
+      <connection from="inertia.fa" to="damper.fa"/>
+      <connection from="damper.fb"  to="ground.fa"/>
+    </connections>
+    <sets>
+      <scope instance="inertia"><set path="J" value="1.0"/><set path="fa.phi" value="1.0"/><set path="w" value="1.0"/></scope>
+      <scope instance="damper"><set path="d" value="0.5"/></scope>
+    </sets>
+    <schedule><sequence><continueFor time="10"/></sequence></schedule>
+  </system></systems>
+</esml>

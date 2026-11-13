@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- ADR-97: gPROMS Initialisation Procedure. The standard problem (k=1) is
+     unreachable from the initial guess (x=100 makes exp(100) overflow, so the
+     plain solve's homotopy fallback fails). The START section simplifies it to
+     k=0 (linear, x_i=-10), then MOVE_TO gradually restores k=0->1 via parameter
+     continuation. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="IP">
+  <modelTypes><modelType name="Sys">
+    <parameters><parameter name="k" type="real" default="1.0"/></parameters>
+    <variables>
+      <variable name="x1" type="real" initial="100.0" role="algebraic"/>
+      <variable name="x2" type="real" initial="100.0" role="algebraic"/>
+      <variable name="x3" type="real" initial="100.0" role="algebraic"/>
+      <variable name="x4" type="real" initial="100.0" role="algebraic"/>
+    </variables>
+    <equations>
+      <equation>x1 - k*exp(x4) + 10.0 = 0</equation>
+      <equation>x2 - k*exp(x1) + 10.0 = 0</equation>
+      <equation>x3 - k*exp(x2) + 10.0 = 0</equation>
+      <equation>x4 - k*exp(x3) + 10.0 = 0</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="m" type="Sys"/></instances>
+    <initialisationProcedures><initialisationProcedure name="ip_relax" default="true">
+      <start><set path="m.k" value="0.0"/></start>
+      <next><moveTo><set path="m.k" value="1.0"/></moveTo></next>
+    </initialisationProcedure></initialisationProcedures>
+  </system></systems>
+</esml>

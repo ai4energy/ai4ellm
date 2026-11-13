@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- ADR-87 P3: `synchronize` is not implemented yet. A model using it must be
+     rejected at build time, not silently drop the attribute. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="SmSync">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="SmSync" discipline="generic">
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = activeState(B)</equation></equations>
+      <stateMachine name="fsm">
+        <state name="A" initialState="true"/>
+        <state name="B"/>
+        <transition from="A" to="B" condition="time &gt; 1" synchronize="true"/>
+      </stateMachine>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Sys"><instances><instance name="m" type="SmSync"/></instances></system></systems>
+</esml>

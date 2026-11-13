@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/Decay Decay1 —— 无分支的平方根衰减。
+     Der(x) = -sqrt(x)；x(0)=1。解析解 x(t)=(1-t/2)^2（t<2），x(2)=0。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Decay1">
+  <modelTypes><modelType name="Decay1">
+    <variables>
+      <variable name="x" type="real" role="state" initial="1.0"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = -sqrt(x)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="Decay1"/></instances>
+    <schedule><sequence><continueFor time="2"/></sequence></schedule>
+  </system></systems>
+</esml>

@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="L1_units">
+  <units><unitsBase>
+    <unit name="K" base="K" scale="1" offset="0"/>
+    <unit name="degC" base="K" scale="1" offset="273.15"/>
+  </unitsBase></units>
+</esml>

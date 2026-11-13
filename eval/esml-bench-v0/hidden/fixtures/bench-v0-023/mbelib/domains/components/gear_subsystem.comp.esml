@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!-- mbe Subsystems/GearSubsystemModel → ESML **复合 model-type（<members>，ADR-42）**：
+     GearWithBacklash = inertia_a + ElastoBacklash + IdealGear(ratio) + inertia_b，
+     暴露 flange_a/flange_b/support 端口（对标 mbe subsystem）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ComponentsGearSubsystem" version="0.1">
+  <use library="cn.ai4energy.esml.components:rotational:0.1"/>
+  <modelTypes name="gear-subsystem">
+    <modelType name="GearWithBacklash">
+      <ports>
+        <port name="flange_a" portType="Flange"/>
+        <port name="flange_b" portType="Flange"/>
+        <port name="support"  portType="Flange"/>
+      </ports>
+      <parameters>
+        <parameter name="J_a"   type="real" default="0.01"/>
+        <parameter name="J_b"   type="real" default="0.02"/>
+        <parameter name="c"     type="real" default="1000.0"/>
+        <parameter name="d"     type="real" default="2.0"/>
+        <parameter name="b"     type="real" default="0.0"/>
+        <parameter name="ratio" type="real" default="1.0"/>
+      </parameters>
+      <members>
+        <instance name="inertia_a" type="Inertia">
+          <set path="J" value="J_a"/>
+        </instance>
+        <instance name="inertia_b" type="Inertia">
+          <set path="J" value="J_b"/>
+        </instance>
+        <instance name="backlash" type="ElastoBacklash">
+          <set path="c" value="c"/>
+          <set path="d" value="d"/>
+          <set path="b" value="b"/>
+        </instance>
+        <instance name="idealGear" type="IdealGear">
+          <set path="ratio" value="ratio"/>
+        </instance>
+      </members>
+      <connections>
+        <connection from="inertia_a.flange_a" to="flange_a"/>
+        <connection from="inertia_a.flange_b" to="backlash.flange_a"/>
+        <connection from="backlash.flange_b"  to="idealGear.flange_a"/>
+        <connection from="idealGear.flange_b" to="inertia_b.flange_a"/>
+        <connection from="inertia_b.flange_b" to="flange_b"/>
+        <connection from="idealGear.support"  to="support"/>
+      </connections>
+    </modelType>
+  </modelTypes>
+</esml>

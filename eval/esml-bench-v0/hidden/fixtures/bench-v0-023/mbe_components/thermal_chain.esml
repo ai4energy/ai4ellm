@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!-- mbe: Components HeatTransfer（Connectors 章同构）—— 热链 FixedT–Conductor×2–FixedT。
+     端口 per-port 显式变量写法（<port>__<pvar>）；role=potential 相等 / role=flow 守恒
+     （引擎 connect 展开）。无 extends。验证：400−300，R=0.2+0.3 → Q=200，中温 360。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="ThermalChain">
+  <portTypes><portType name="HeatPort" connectorFamily="thermal">
+    <variables>
+      <portVariable name="T" portRole="potential" type="real"/>
+      <portVariable name="Q_flow" portRole="flow" type="real"/>
+    </variables>
+  </portType></portTypes>
+  <modelTypes>
+    <modelType name="FixedT"><ports><port name="port" portType="HeatPort"/></ports>
+      <parameters><parameter name="Tset" type="real" default="300.0"/></parameters>
+      <variables>
+        <variable name="port.T" type="real" role="algebraic"/>
+        <variable name="port.Q_flow" type="real" role="algebraic"/>
+      </variables>
+      <equations><equation>port.T = Tset</equation></equations>
+    </modelType>
+    <modelType name="Conductor">
+      <ports><port name="port_a" portType="HeatPort"/><port name="port_b" portType="HeatPort"/></ports>
+      <parameters><parameter name="R" type="real" default="0.1"/></parameters>
+      <variables>
+        <variable name="port_a.T" type="real" role="algebraic"/>
+        <variable name="port_a.Q_flow" type="real" role="algebraic"/>
+        <variable name="port_b.T" type="real" role="algebraic"/>
+        <variable name="port_b.Q_flow" type="real" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>port_a.T - port_b.T = R * port_a.Q_flow</equation>
+        <equation>port_a.Q_flow + port_b.Q_flow = 0.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="Min" domain="thermal">
+    <instances>
+      <instance name="hot" type="FixedT"/>
+      <instance name="c1" type="Conductor"/>
+      <instance name="c2" type="Conductor"/>
+      <instance name="cold" type="FixedT"/>
+    </instances>
+    <connections>
+      <connection from="hot.port" to="c1.port_a"/>
+      <connection from="c1.port_b" to="c2.port_a"/>
+      <connection from="c2.port_b" to="cold.port"/>
+    </connections>
+    <sets>
+      <scope instance="hot"><set path="Tset" value="400.0"/></scope>
+      <scope instance="cold"><set path="Tset" value="300.0"/></scope>
+      <scope instance="c1"><set path="R" value="0.2"/></scope>
+      <scope instance="c2"><set path="R" value="0.3"/></scope>
+    </sets>
+    <schedule><sequence><continueFor time="1"/></sequence></schedule>
+  </system></systems>
+</esml>

@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!-- mbe Subsystems/LotkaVolterra/Examples：
+     UnconnectedPopulations（A/B/C/D 四个 TwoSpecies）为基系统；
+     InitiallyDifferent 系统级 extends 覆盖 B/C/D 的初始种群；
+     WithMigration 再 extends InitiallyDifferent 并加 3 个 Migration 连接相邻区。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="LotkaMigration">
+  <use library="cn.ai4energy.esml.components:subsystems:0.1"/>
+  <use library="cn.ai4energy.esml.components:lotka-volterra:0.1"/>
+  <systems>
+    <system name="UnconnectedPopulations">
+      <instances>
+        <instance name="A" type="TwoSpecies"/>
+        <instance name="B" type="TwoSpecies"/>
+        <instance name="C" type="TwoSpecies"/>
+        <instance name="D" type="TwoSpecies"/>
+      </instances>
+      <schedule><sequence><continueFor time="40"/></sequence></schedule>
+    </system>
+
+    <system name="InitiallyDifferent">
+      <extendsFrom>UnconnectedPopulations(
+        B(initial_rabbit_population=5, initial_fox_population=12),
+        C(initial_rabbit_population=12, initial_fox_population=5),
+        D(initial_rabbit_population=7, initial_fox_population=7))</extendsFrom>
+    </system>
+
+    <system name="WithMigration">
+      <extendsFrom>InitiallyDifferent</extendsFrom>
+      <instances>
+        <instance name="migrate_AB" type="Migration"/>
+        <instance name="migrate_BC" type="Migration"/>
+        <instance name="migrate_CD" type="Migration"/>
+      </instances>
+      <connections>
+        <connection from="migrate_AB.rabbit_a" to="A.rabbits"/>
+        <connection from="migrate_AB.rabbit_b" to="B.rabbits"/>
+        <connection from="migrate_AB.fox_a"    to="A.foxes"/>
+        <connection from="migrate_AB.fox_b"    to="B.foxes"/>
+        <connection from="migrate_BC.rabbit_a" to="B.rabbits"/>
+        <connection from="migrate_BC.rabbit_b" to="C.rabbits"/>
+        <connection from="migrate_BC.fox_a"    to="B.foxes"/>
+        <connection from="migrate_BC.fox_b"    to="C.foxes"/>
+        <connection from="migrate_CD.rabbit_a" to="C.rabbits"/>
+        <connection from="migrate_CD.rabbit_b" to="D.rabbits"/>
+        <connection from="migrate_CD.fox_a"    to="C.foxes"/>
+        <connection from="migrate_CD.fox_b"    to="D.foxes"/>
+      </connections>
+    </system>
+  </systems>
+</esml>

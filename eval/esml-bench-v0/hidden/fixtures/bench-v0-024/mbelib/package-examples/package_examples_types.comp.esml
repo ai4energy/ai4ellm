@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- mbe PackageExamples/NestedPackages + MSL 物理类型 → ESML 变量类型库（library）。
+     mbe 用嵌套 package / `import Modelica.SIunits.*`；ESML 用 <variableTypes> 库 + <use>。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="PackageExamplesTypes" version="0.1">
+  <variableTypes name="pkg-types">
+    <typesGeneric>
+      <type name="real" unit="1" default="0.0"/>
+
+      <!-- NestedPackages.Types：Lotka-Volterra 物种量 -->
+      <type name="Rabbits"           unit="1" default="0.0"/>
+      <type name="Wolves"            unit="1" default="0.0"/>
+      <type name="RabbitReproduction" unit="1" default="0.0"/>
+      <type name="RabbitFatalities"  unit="1" default="0.0"/>
+      <type name="WolfReproduction"  unit="1" default="0.0"/>
+      <type name="WolfFatalities"    unit="1" default="0.0"/>
+
+      <!-- Modelica.SIunits 物理量（NewtonCooling / RLC / SecondOrderSystem） -->
+      <type name="Temperature"              unit="K"   default="300.0"/>
+      <type name="Mass"                     unit="kg"  default="0.0"/>
+      <type name="Area"                     unit="m2"  default="0.0"/>
+      <type name="ConvectionCoefficient"    unit="W/K" default="0.0"/>
+      <type name="SpecificHeat"             unit="J/(K.kg)" default="0.0"/>
+      <type name="Voltage"                  unit="V"   default="0.0"/>
+      <type name="Inductance"               unit="H"   default="0.0"/>
+      <type name="Resistance"               unit="ohm" default="0.0"/>
+      <type name="Capacitance"              unit="F"   default="0.0"/>
+      <type name="Current"                  unit="A"   default="0.0"/>
+      <type name="Angle"                    unit="rad" default="0.0"/>
+      <type name="AngularVelocity"          unit="rad/s" default="0.0"/>
+      <type name="Inertia"                  unit="kg.m2" default="0.0"/>
+      <type name="RotationalSpringConstant" unit="N.m/rad" default="0.0"/>
+      <type name="RotationalDampingConstant" unit="N.m.s/rad" default="0.0"/>
+    </typesGeneric>
+  </variableTypes>
+</esml>

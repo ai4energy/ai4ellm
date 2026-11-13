@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- batch4 G47: a bare-identifier `default=` cannot be parsed as a number, so
+     the engine silently read it as 0.0. The path must be loud (a note) and the
+     Flat-IR must classify it as `symbol` instead of a numeric value. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="BareIdentDefault">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <modelTypes>
+    <modelType name="M" discipline="generic">
+      <parameters><parameter name="p" type="real" default="someBareIdentifier"/></parameters>
+      <variables><variable name="y" type="real" initial="0.0" role="algebraic"/></variables>
+      <equations><equation>y = p</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S"><instances><instance name="m" type="M"/></instances></system></systems>
+</esml>

@@ -1,0 +1,16 @@
+{
+  "id": "bench-v0-015",
+  "category": "root-name",
+  "difficulty": "easy",
+  "hidden": false,
+  "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<schedule><sequence><continueFor time=/><call method=\"label\"/></sequence></schedule>`：\n     `<call method=\"ramp\"/>` 给**下一段**打标签（段名 ramp）；\n     规范条文：附录 K（METHOD × Schedule 编排）。\n     两个 5 s 段合起来是一次 10 s 运行。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes>\n    <type name=\"real\" unit=\"1\" default=\"0.0\"/>\n  </variableTypes>\n  <modelTypes><modelType name=\"Decay\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"Decay\"/></instances>\n    <schedule><sequence>\n      <continueFor time=\"5\"/>\n      <call method=\"ramp\"/>\n      <continueFor time=\"5\"/>\n    </sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+  "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<schedule><sequence><continueFor time=/><call method=\"label\"/></sequence></schedule>`：\n     `<call method=\"ramp\"/>` 给**下一段**打标签（段名 ramp）；\n     规范条文：附录 K（METHOD × Schedule 编排）。\n     两个 5 s 段合起来是一次 10 s 运行。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes>\n    <type name=\"real\" unit=\"1\" default=\"0.0\"/>\n  </variableTypes>\n  <modelTypes><modelType name=\"Decay\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"Decay\"/></instances>\n    <schedule><sequence>\n      <continueFor time=\"5\"/>\n      <call method=\"ramp\"/>\n      <continueFor time=\"5\"/>\n    </sequence></schedule>\n  </system></systems>\n</esml>\n",
+  "model_filename": "schedule-call.esml",
+  "fixture": "hidden/fixtures/bench-v0-015",
+  "visible_test": {
+    "cmd": "check",
+    "expect_errors": 0
+  },
+  "timeout_s": 120,
+  "max_turns": 1
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- mbe: DiscreteBehavior/Decay Decay2 —— 导数带符号分支的“平方根衰减到 0 停住”。
+     Der(x) = if x>=0 then -sqrt(x) else 0；x(0)=1。ESML 用 ifelse(x>=0,...)（无 noEvent 原语）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="DecaySqrtStop">
+  <modelTypes><modelType name="DecaySqrtStop">
+    <variables>
+      <variable name="x" type="real" role="state" initial="1.0"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = ifelse(x &gt;= 0.0, -sqrt(x), 0.0)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="DecaySqrtStop"/></instances>
+    <schedule><sequence><continueFor time="5"/></sequence></schedule>
+  </system></systems>
+</esml>

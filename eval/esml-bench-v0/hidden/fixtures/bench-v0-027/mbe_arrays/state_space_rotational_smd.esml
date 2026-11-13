@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!-- mbe: ArrayEquations/StateSpace/Examples RotationalSMD —— 4 状态 LTI 矩阵式（不拍平）。
+     A 4x4 弹簧-阻尼矩阵；B/C/D 空；u 空；x0={0,1,0,0}。无 extends → 拍平。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="RotationalSMDSS">
+  <modelTypes><modelType name="RotationalSMDSS">
+    <parameters>
+      <parameter name="nx" type="real" default="4"/>
+      <parameter name="nu" type="real" default="0"/>
+      <parameter name="ny" type="real" default="0"/>
+      <parameter name="J1" type="real" default="0.4"/>
+      <parameter name="J2" type="real" default="1.0"/>
+      <parameter name="c1" type="real" default="11.0"/>
+      <parameter name="c2" type="real" default="5.0"/>
+      <parameter name="d1" type="real" default="0.2"/>
+      <parameter name="d2" type="real" default="1.0"/>
+      <parameter name="A" type="real" array="nx,nx"
+        default="[0, 0, 1, 0; 0, 0, 0, 1; -c1/J1, c1/J1, -d1/J1, d1/J1; c1/J2, -c1/J2-c2/J2, d1/J2, -d1/J2-d2/J2]"/>
+      <parameter name="B" type="real" array="nx,nu" default="fill(0,4,0)"/>
+      <parameter name="C" type="real" array="ny,nx" default="fill(0,0,4)"/>
+      <parameter name="D" type="real" array="ny,nu" default="fill(0,0,0)"/>
+      <parameter name="x0" type="real" array="nx" default="{0,1,0,0}"/>
+    </parameters>
+    <variables>
+      <variable name="x" type="real" role="state" array="nx"/>
+      <variable name="u" type="real" role="algebraic" array="nu"/>
+      <variable name="y" type="real" role="algebraic" array="ny"/>
+    </variables>
+    <equations>
+      <equation>Der(x) = A*x+B*u</equation>
+      <equation>y = C*x+D*u</equation>
+      <equation>u = fill(0,0)</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S">
+    <instances><instance name="g" type="RotationalSMDSS"/></instances>
+    <initial><scope instance="g"><equation>x = x0</equation></scope></initial>
+    <schedule><sequence><continueFor time="50"/></sequence></schedule>
+  </system></systems>
+</esml>
