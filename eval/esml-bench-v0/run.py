@@ -48,10 +48,11 @@ def extract_model(text: str):
 
 def run_hidden(task, model_text, hidden_dir: Path, engine: Path):
     hid = json.loads((hidden_dir / f"{task['id']}.json").read_text(encoding="utf-8"))
-    fixture = ROOT / task.get("fixture", "")
+    fx = task.get("fixture") or ""
+    fixture = (ROOT / fx) if fx else None
     with tempfile.TemporaryDirectory(prefix="bench-v0-") as td:
         td = Path(td)
-        if fixture.is_dir():
+        if fixture is not None and fixture.is_dir():
             shutil.copytree(fixture, td, dirs_exist_ok=True)
         model_path = td / task.get("model_filename", "model.esml")
         model_path.write_text(model_text, encoding="utf-8")
@@ -69,6 +70,7 @@ def run_hidden(task, model_text, hidden_dir: Path, engine: Path):
             elapsed = round(time.perf_counter() - t0, 2)
             errors = warnings = None
             converged = None
+            values = {}
             try:
                 d = json.loads(out)
                 if isinstance(d, list) and d:
@@ -76,6 +78,8 @@ def run_hidden(task, model_text, hidden_dir: Path, engine: Path):
                     errors, warnings = su.get("errors"), su.get("warnings")
                 elif isinstance(d, dict):
                     converged = (d.get("meta") or {}).get("converged")
+                    for v in d.get("values") or []:
+                        values[v.get("path")] = v.get("value")
             except Exception:
                 pass
             ok = rc == 0
@@ -85,6 +89,14 @@ def run_hidden(task, model_text, hidden_dir: Path, engine: Path):
                 ok = ok and warnings == t["expect_warnings"]
             if "expect_converged" in t:
                 ok = ok and converged is t["expect_converged"]
+            if "expect_values" in t:
+                tol = float(t.get("value_tol", 0.005))
+                for path, exp in t["expect_values"].items():
+                    got = values.get(path)
+                    if not isinstance(got, (int, float)) or \
+                            abs(got - exp) > tol * max(1.0, abs(exp)):
+                        ok = False
+                        break
             tests.append({"name": t.get("name", t["cmd"]), "rc": rc, "elapsed_s": elapsed,
                           "errors": errors, "warnings": warnings, "converged": converged,
                           "passed": bool(ok), "stdout_head": out[:300],
@@ -102,12 +114,23 @@ def main():
     ap.add_argument("--base-url", default="")
     ap.add_argument("--model", default="")
     ap.add_argument("--api-key", default="not-needed")
+    ap.add_argument("--responses", default="",
+                    help="预生成的 responses JSONL（含 task_id/response），跳过 API 调用")
     ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--task", default="")
     args = ap.parse_args()
-    if not args.reference and not (args.base_url and args.model):
-        raise SystemExit("specify --reference or --base-url + --model")
+    if not args.reference and not args.responses and not (args.base_url and args.model):
+        raise SystemExit("specify --reference, --responses, or --base-url + --model")
+    responses = {}
+    if args.responses:
+        with open(args.responses, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                responses[r["task_id"]] = r.get("response") or ""
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -129,6 +152,12 @@ def main():
             tokens_in = len(t["prompt"]) // 4
             tokens_out = len(response) // 4
             err = None
+        elif args.responses:
+            response = responses.get(t["id"], "")
+            err = None if response else "missing response"
+            tokens_in = len(t["prompt"]) // 4
+            tokens_out = len(response) // 4
+            model_text = extract_model(response)
         else:
             try:
                 response, usage = chat(args.base_url, args.model, t["prompt"],

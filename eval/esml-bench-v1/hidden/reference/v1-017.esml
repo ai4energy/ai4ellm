@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  动态控制算例 4a：继电反馈实验
+  ==============================
+  把加热器接成双位继电器：Q1 = 20 % 或 0 %，切换带 T1 = 306.15 ± 1 K。
+  继电器在少数几个周期后进入极限环；极限环的周期 Pu 与半振幅 a 给出
+  临界增益 Ku = 4·d/(π·a)（d=20 % 是继电器输出的半幅）。
+
+  模型的继电器状态是离散变量 on，事件在越过上下门限时赋值；方程里用
+  pre(on) 取事件后的保持值。输出是 T1 的整段轨迹，周期/振幅由轨迹算出。
+
+  运行（单系统文件）：
+      esml tasks examples/dynamic-control/04-relay.esml
+      esml simulate examples/dynamic-control/04-relay.esml   （窗口与步数由任务给出）
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="DynCtl04Relay">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+
+  <modelTypes>
+    <modelType name="TCLabRelay" discipline="thermal">
+      <parameters>
+        <parameter name="U"      type="real" default="10.0"/>
+        <parameter name="A"      type="real" default="1.0e-3"/>
+        <parameter name="As"     type="real" default="2.0e-4"/>
+        <parameter name="mCp"    type="real" default="2.0"/>
+        <parameter name="alpha1" type="real" default="0.010"/>
+        <parameter name="alpha2" type="real" default="0.0075"/>
+        <parameter name="Ta"     type="real" default="296.15"/>
+      </parameters>
+      <discrete>
+        <variable name="on" type="real" default="1.0"/>
+      </discrete>
+      <variables>
+        <variable name="T1" type="real" role="state" initial="300.0"/>
+        <variable name="T2" type="real" role="state" initial="296.15"/>
+        <variable name="Q1" type="real" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Der(T1) = (U*A*(Ta - T1) + U*As*(T2 - T1) + alpha1*Q1) / mCp</equation>
+        <equation>Q1 = pre(on) * 20.0</equation>
+        <equation>Der(T2) = (U*A*(Ta - T2) - U*As*(T2 - T1) + alpha2*0.0) / mCp</equation>
+      </equations>
+      <events>
+        <when condition="T1 &gt; 307.15"><assign path="on" value="0.0"/></when>
+        <when condition="T1 &lt; 305.15"><assign path="on" value="1.0"/></when>
+      </events>
+    </modelType>
+  </modelTypes>
+
+  <systems>
+    <system name="S"><instances><instance name="g" type="TCLabRelay"/></instances></system>
+  </systems>
+
+  <computeTasks name="relay" target="S">
+    <task name="relay" kind="simulate">
+      <tspan from="0" to="2000"/>
+      <solver name="Tsit5" steps="4000"/>
+      <outputList><var name="g.T1"/><var name="g.T2"/></outputList>
+    </task>
+  </computeTasks>
+</esml>

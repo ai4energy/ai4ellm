@@ -1,0 +1,22 @@
+{
+ "id": "v1-003",
+ "category": "multi-syntax",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<schedule><sequence>…<reset path value/>…</sequence></schedule>`：\n     在该步的累计时刻（前面 `<continueFor time=>` 之和）把 path := value。\n     target 必须是状态或变量；指到参数时会显式告警且不改值，故本例指向状态 g.N。\n     canonical 拼法只有 `<reset>` 一个（同一语义不设别名；旧的 `<reassign>`\n     已被规范废弃，SPEC 附录 C 明写它被 `<reset>` 取代，本例即其收口点）。\n     `check` errors=0；`simulate`（system S，tspan 0–20）：N(9) = 63.86 →\n     N(10) = 50.000（reset 生效）→ N(20) = 30.37（= 50·e^−0.5）。\n     规范条文：附录 K（METHOD × Schedule 编排）。\n     simulate 的时长由 tspan 参数给定，不由 schedule 推导。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"DecayX\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"Decay\"/></instances>\n    <schedule><sequence>\n      <continueFor time=\"10\"/>\n      <reset path=\"g.N\" value=\"50.0\"/>\n      <continueFor time=\"10\"/>\n    </sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<schedule><sequence>…<reset path value/>…</sequence></schedule>`：\n     在该步的累计时刻（前面 `<continueFor time=>` 之和）把 path := value。\n     target 必须是状态或变量；指到参数时会显式告警且不改值，故本例指向状态 g.N。\n     canonical 拼法只有 `<reset>` 一个（同一语义不设别名；旧的 `<reassign>`\n     已被规范废弃，SPEC 附录 C 明写它被 `<reset>` 取代，本例即其收口点）。\n     `check` errors=0；`simulate`（system S，tspan 0–20）：N(9) = 63.86 →\n     N(10) = 50.000（reset 生效）→ N(20) = 30.37（= 50·e^−0.5）。\n     规范条文：附录 K（METHOD × Schedule 编排）。\n     simulate 的时长由 tspan 参数给定，不由 schedule 推导。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"DecayX\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"Decay\"/></instances>\n    <schedule><sequence>\n      <continueFor time=\"10\"/>\n      <reset path=\"g.N\" value=\"50.0\"/>\n      <continueFor time=\"10\"/>\n    </sequence></schedule>\n  </system></systems>\n</esml>\n",
+ "model_filename": "reset.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "check",
+  "cmd": "check",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_errors": 0
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-repos/esml-language/L9-method-schedule/reset.esml",
+ "source_sha256": "77c375ee6944118ddff8093e8822b91bfb28031d7bd4ffd558b2173d98fde365"
+}

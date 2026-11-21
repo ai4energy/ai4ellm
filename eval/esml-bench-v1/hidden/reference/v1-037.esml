@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!-- 显热储热罐（sensible-tank）声明式算例：单节点热容 + 恒功率注入 + 环境对流损失。
+     参考方程（自包含最小 pass）：
+       C * Der(T) = port.Q_flow + Q_fixed - UA * (T - T_amb)
+     解析解（QA）：
+       T_eq = T_amb + Q_fixed / UA,  τ = C / UA
+       T(t) = T_eq + (T0 - T_eq) * exp(-t / τ)
+     算例不依赖外部库件（自包含）—— 为落库版本抽 design 做 baseline。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SensibleTankExample">
+      <units name="minimal-units">
+    <unitsBase>
+      <unit name="K" base="Theta" scale="1" offset="0"/>
+    </unitsBase>
+  </units>
+
+  <variableTypes name="sensible-types">
+    <typesThermal>
+      <type name="temperature" unit="K" default="300"/>
+      <type name="heatflow"    unit="W" default="0"/>
+      <type name="tbound"      unit="K" default="300"/>
+      <type name="capacitance" unit="J/K" default="1000.0"/>
+      <type name="conductance" unit="W/K" default="0.5"/>
+    </typesThermal>
+  </variableTypes>
+
+  <portTypes name="sensible-ports">
+    <portType name="HeatPort" connectorFamily="thermal">
+      <variables>
+        <portVariable name="T"      portRole="potential" type="temperature"/>
+        <portVariable name="Q_flow" portRole="flow"      type="heatflow"/>
+      </variables>
+    </portType>
+  </portTypes>
+
+  <modelTypes name="sensible-models">
+    <modelType name="SensibleTank">
+      <description>显热储热罐：单节点 C 热容 + 端口 HeatPort + 恒功率注入 Q_fixed + 环境对流损失 UA。
+        方程：C * Der(T) = port.Q_flow + Q_fixed - UA * (T - T_amb)。</description>
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters>
+        <parameter name="C"      type="capacitance" default="1000.0"/>
+        <parameter name="UA"     type="conductance" default="0.5"/>
+        <parameter name="T_amb"  type="tbound"      default="298.15"/>
+        <parameter name="Q_fixed" type="heatflow"   default="50.0"/>
+      </parameters>
+      <variables>
+        <variable name="port.T" type="temperature" role="state" initial="300.0"/>
+      </variables>
+      <equations>
+        <equation>C * Der(port.T) = port.Q_flow + Q_fixed - UA * (port.T - T_amb)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <systems name="sensible-systems">
+    <system name="Demo" discipline="thermal">
+      <instances><instance name="tank" type="SensibleTank"/></instances>
+      <schedule><sequence><continueFor time="200"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

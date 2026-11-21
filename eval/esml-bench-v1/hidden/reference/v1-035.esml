@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!-- 热水缓冲罐（hot-water-buffer）声明式算例：
+     单节点 + 充热端口（in）+ 放热端口（out）+ 对流损失 UA。
+     端口流守恒：Q_in - Q_out - UA*(T - T_amb) = C * Der(T)
+     端口 in/out 等效于 port_bottom.Q_flow + port_top.Q_flow = 净热流。
+     参考方程（自包含最小 pass）：
+       C * Der(T) = port_in.Q_flow + port_out.Q_flow - UA * (T - T_amb)
+       port_in.T  = T     (potential 共享)
+       port_out.T = T
+     算例不依赖外部库件 —— 为落库版本抽 design 做 baseline。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="HotWaterBufferExample">
+  <units name="hwb-units">
+    <unitsBase>
+      <unit name="K" base="Theta" scale="1" offset="0"/>
+    </unitsBase>
+  </units>
+
+  <variableTypes name="hwb-types">
+    <typesThermal>
+      <type name="temperature" unit="K" default="300"/>
+      <type name="heatflow"    unit="W" default="0"/>
+      <type name="tbound"      unit="K" default="300"/>
+      <type name="capacitance" unit="J/K" default="1000.0"/>
+      <type name="conductance" unit="W/K" default="0.5"/>
+    </typesThermal>
+  </variableTypes>
+
+  <portTypes name="hwb-ports">
+    <portType name="HeatPort" connectorFamily="thermal">
+      <variables>
+        <portVariable name="T"      portRole="potential" type="temperature"/>
+        <portVariable name="Q_flow" portRole="flow"      type="heatflow"/>
+      </variables>
+    </portType>
+  </portTypes>
+
+  <modelTypes name="hwb-models">
+    <modelType name="HotWaterBuffer">
+      <description>热水缓冲罐：单节点 + 充热端口 port_in + 放热端口 port_out + 对流损失 UA。
+        方程：C * Der(T) = port_in.Q_flow + port_out.Q_flow - UA * (T - T_amb)。</description>
+      <ports>
+        <port name="port_in"  portType="HeatPort"/>
+        <port name="port_out" portType="HeatPort"/>
+      </ports>
+      <parameters>
+        <parameter name="C"     type="capacitance" default="1000.0"/>
+        <parameter name="UA"    type="conductance" default="0.5"/>
+        <parameter name="T_amb" type="tbound"      default="298.15"/>
+      </parameters>
+      <variables>
+        <variable name="port_in.T"  type="temperature" role="state" initial="300.0"/>
+        <variable name="port_out.T" type="temperature" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>C * Der(port_in.T) = port_in.Q_flow + port_out.Q_flow - UA * (port_in.T - T_amb)</equation>
+        <equation>port_out.T = port_in.T</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <systems name="hwb-systems">
+    <system name="Demo" discipline="thermal">
+      <instances><instance name="buf" type="HotWaterBuffer"/></instances>
+      <schedule><sequence><continueFor time="300"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

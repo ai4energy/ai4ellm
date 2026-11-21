@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!-- 显热储热罐（带内置热源开关）声明式算例：基 SensibleThermalStorage +
+     内置热源 Q_max * on_off（离散开关）+ 端口 HeatPort + 环境对流损失 UA。
+     参考方程（自包含最小 pass）：
+       C * Der(T) = port.Q_flow + Q_max * on_off - UA * (T - T_amb)
+     解析解（QA，分段常数源）：
+       on_off=1 时（T 上升段）：T_inf_sup = T_amb + Q_max / UA，τ = C / UA
+       on_off=0 时（T 衰减段）：以断开瞬间 T 为初值的指数衰减。
+     算例不依赖外部库件 —— 为落库版本抽 design 做 baseline。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="SensibleTankWithHeaterExample">
+  <units name="swheater-units">
+    <unitsBase>
+      <unit name="K" base="Theta" scale="1" offset="0"/>
+    </unitsBase>
+  </units>
+
+  <variableTypes name="swheater-types">
+    <typesThermal>
+      <type name="temperature" unit="K" default="300"/>
+      <type name="heatflow"    unit="W" default="0"/>
+      <type name="tbound"      unit="K" default="300"/>
+      <type name="capacitance" unit="J/K" default="1000.0"/>
+      <type name="conductance" unit="W/K" default="0.5"/>
+    </typesThermal>
+  </variableTypes>
+
+  <portTypes name="swheater-ports">
+    <portType name="HeatPort" connectorFamily="thermal">
+      <variables>
+        <portVariable name="T"      portRole="potential" type="temperature"/>
+        <portVariable name="Q_flow" portRole="flow"      type="heatflow"/>
+      </variables>
+    </portType>
+  </portTypes>
+
+  <modelTypes name="swheater-models">
+    <modelType name="SensibleTankWithHeater">
+      <description>显热储热罐 + 内置热源开关：单节点 + 端口 + on_off 离散开关驱动 Q_max 注入
+        + 环境对流损失 UA。方程：C * Der(T) = port.Q_flow + Q_max * on_off - UA * (T - T_amb)。</description>
+      <ports><port name="port" portType="HeatPort"/></ports>
+      <parameters>
+        <parameter name="C"     type="capacitance" default="1000.0"/>
+        <parameter name="UA"    type="conductance" default="0.5"/>
+        <parameter name="T_amb" type="tbound"      default="298.15"/>
+        <parameter name="Q_max" type="heatflow"    default="100.0"/>
+      </parameters>
+      <variables>
+        <variable name="port.T" type="temperature" role="state" initial="300.0"/>
+      </variables>
+      <discrete>
+        <variable name="on_off" default="1" values="0,1"/>
+      </discrete>
+      <equations>
+        <equation>C * Der(port.T) = port.Q_flow + Q_max * on_off - UA * (port.T - T_amb)</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <systems name="swheater-systems">
+    <system name="Demo" discipline="thermal">
+      <instances><instance name="tank" type="SensibleTankWithHeater"/></instances>
+      <schedule><sequence><continueFor time="600"/></sequence></schedule>
+    </system>
+  </systems>
+</esml>

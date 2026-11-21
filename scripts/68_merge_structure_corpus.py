@@ -34,13 +34,18 @@ OUT = Path("/home/ai4e-hermes/corpus/cpt-20261113")
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--src-struct", default=str(SRC_STRUCT),
+                    help="结构语料目录（HQ 版用 structured-corpus-hq-20261113）")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     dst = out / "pretrain.structure.jsonl"
 
-    struct_files = sorted(glob.glob(str(SRC_STRUCT / "*.jsonl")))
+    struct_files = sorted(glob.glob(str(Path(args.src_struct) / "*.jsonl")))
+    # 排除 HQ 版目录里的 per-book-stats.jsonl 等非书本文件
+    struct_files = [p for p in struct_files
+                    if not Path(p).name.startswith(("per-book-stats", "stats"))]
     struct_books = {Path(p).stem for p in struct_files}
     print(f"structure books: {len(struct_books)}", flush=True)
 
@@ -74,6 +79,9 @@ def main():
                 r = json.loads(line)
             except json.JSONDecodeError:
                 st["struct_bad_json"] += 1
+                continue
+            if "text" not in r:
+                st["struct_bad_record"] += 1
                 continue
             m = r.get("meta") or {}
             rec = {

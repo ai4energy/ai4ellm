@@ -1,0 +1,27 @@
+{
+ "id": "v1-010",
+ "category": "param-value",
+ "hidden": true,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- s.a.m_flow = -1\n- k.a.m_flow = 1\n- k.T = 300\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- ADR-87 P4: stream connectors + inStream/actualStream.\n     Src pushes m_flow = -1 (out of the component) with specific enthalpy\n     h = 300; Snk pulls it in (m_flow = +1 via the connection KCL) and its\n     incoming enthalpy must be actualStream(a.h) = inStream = 300. -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"StreamTransport\">\n  <variableTypes><typesDimensionless discipline=\"generic\">\n    <type name=\"real\" unit=\"1\" default=\"0.0\"/>\n  </typesDimensionless></variableTypes>\n  <portTypes name=\"pt\"><portType name=\"FluidPort\" connectorFamily=\"fluid\">\n    <variables>\n      <portVariable name=\"p\" portRole=\"potential\" type=\"real\"/>\n      <portVariable name=\"m_flow\" portRole=\"flow\" type=\"real\"/>\n      <portVariable name=\"h\" portRole=\"stream\" type=\"real\"/>\n    </variables>\n  </portType></portTypes>\n  <modelTypes>\n    <modelType name=\"Src\" discipline=\"generic\">\n      <ports><port name=\"a\" portType=\"FluidPort\"/></ports>\n      <parameters>\n        <parameter name=\"Pset\" type=\"real\" default=\"151987.5\"/>\n        <parameter name=\"hset\" type=\"real\" default=\"300\"/>\n        <parameter name=\"mdot\" type=\"real\" default=\"1\"/>\n      </parameters>\n      <equations>\n        <equation>a.p = Pset</equation>\n        <equation>a.h = hset</equation>\n        <equation>a.m_flow = -mdot</equation>\n      </equations>\n    </modelType>\n    <modelType name=\"Snk\" discipline=\"generic\">\n      <ports><port name=\"a\" portType=\"FluidPort\"/></ports>\n      <variables><variable name=\"T\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/></variables>\n      <equations>\n        <equation>a.h = 999.0</equation>\n        <equation>T = actualStream(a.h)</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems><system name=\"Sys\">\n    <instances><instance name=\"s\" type=\"Src\"/><instance name=\"k\" type=\"Snk\"/></instances>\n    <connections><connection from=\"s.a\" to=\"k.a\"/></connections>\n  </system></systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- ADR-87 P4: stream connectors + inStream/actualStream.\n     Src pushes m_flow = -1 (out of the component) with specific enthalpy\n     h = 300; Snk pulls it in (m_flow = +1 via the connection KCL) and its\n     incoming enthalpy must be actualStream(a.h) = inStream = 300. -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"StreamTransport\">\n  <variableTypes><typesDimensionless discipline=\"generic\">\n    <type name=\"real\" unit=\"1\" default=\"0.0\"/>\n  </typesDimensionless></variableTypes>\n  <portTypes name=\"pt\"><portType name=\"FluidPort\" connectorFamily=\"fluid\">\n    <variables>\n      <portVariable name=\"p\" portRole=\"potential\" type=\"real\"/>\n      <portVariable name=\"m_flow\" portRole=\"flow\" type=\"real\"/>\n      <portVariable name=\"h\" portRole=\"stream\" type=\"real\"/>\n    </variables>\n  </portType></portTypes>\n  <modelTypes>\n    <modelType name=\"Src\" discipline=\"generic\">\n      <ports><port name=\"a\" portType=\"FluidPort\"/></ports>\n      <parameters>\n        <parameter name=\"Pset\" type=\"real\" default=\"151987.5\"/>\n        <parameter name=\"hset\" type=\"real\" default=\"300\"/>\n        <parameter name=\"mdot\" type=\"real\" default=\"1\"/>\n      </parameters>\n      <equations>\n        <equation>a.p = Pset</equation>\n        <equation>a.h = hset</equation>\n        <equation>a.m_flow = -mdot</equation>\n      </equations>\n    </modelType>\n    <modelType name=\"Snk\" discipline=\"generic\">\n      <ports><port name=\"a\" portType=\"FluidPort\"/></ports>\n      <variables><variable name=\"T\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/></variables>\n      <equations>\n        <equation>a.h = 999.0</equation>\n        <equation>T = actualStream(a.h)</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems><system name=\"Sys\">\n    <instances><instance name=\"s\" type=\"Src\"/><instance name=\"k\" type=\"Snk\"/></instances>\n    <connections><connection from=\"s.a\" to=\"k.a\"/></connections>\n  </system></systems>\n</esml>\n",
+ "model_filename": "instream_transport.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "s.a.m_flow": -1.0,
+   "k.a.m_flow": 1.0,
+   "k.T": 299.9999997
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/crates/esml-engine/tests/conformance_fixtures/instream_transport.esml",
+ "source_sha256": "2622fd195c08aee7900e5376f0dc27a170b7da95690162fafe083c248de25c19"
+}

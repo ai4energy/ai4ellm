@@ -1,0 +1,25 @@
+{
+ "id": "v1-034",
+ "category": "eq-value",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- a.y = 1\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 负例（预期 XSD 失败）：调度序列用 legacy `<reassign>` 步。它是旧调度序列别名，\n     XSD 拒收（`<sequence>` 内容模型 choice 只声明 call/continueFor/continueUntil/reset/stop，\n     无 `reassign` ⇒ `Unexpected child with tag '…reassign'`（schema 级负例））。\n     【双向事实，务必分清】canonical 拼法是 `<reset>`（调度序列正例见 `L5-instance/`），\n     `<reassign>` 属附录 C 已删旧拼法；但引擎收它 `errors=0`——引擎残留旧拼写、未拒收，\n     这是**引擎债**（见 tools/engine-drift.tsv `child anon-child@esml-canonical-basic.xsd:sequence\n     reassign` 行，方向 lang-wins：语义已裁定 `<reset>` 唯一 canonical，引擎收=引擎债）。\n     读者注意：本例红在 XSD 这层，引擎不红。\n     规范条文：附录 C 修订史（删三个同义元素：`<reassign>` 留 `<reset>`；SPEC:1173）。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L5_ReassignProbe\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"M\" discipline=\"generic\">\n    <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>y = 2.0</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"a\" type=\"M\"/></instances>\n        <schedule><sequence><reassign path=\"a.y\" value=\"1.0\"/></sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 负例（预期 XSD 失败）：调度序列用 legacy `<reassign>` 步。它是旧调度序列别名，\n     XSD 拒收（`<sequence>` 内容模型 choice 只声明 call/continueFor/continueUntil/reset/stop，\n     无 `reassign` ⇒ `Unexpected child with tag '…reassign'`（schema 级负例））。\n     【双向事实，务必分清】canonical 拼法是 `<reset>`（调度序列正例见 `L5-instance/`），\n     `<reassign>` 属附录 C 已删旧拼法；但引擎收它 `errors=0`——引擎残留旧拼写、未拒收，\n     这是**引擎债**（见 tools/engine-drift.tsv `child anon-child@esml-canonical-basic.xsd:sequence\n     reassign` 行，方向 lang-wins：语义已裁定 `<reset>` 唯一 canonical，引擎收=引擎债）。\n     读者注意：本例红在 XSD 这层，引擎不红。\n     规范条文：附录 C 修订史（删三个同义元素：`<reassign>` 留 `<reset>`；SPEC:1173）。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"L5_ReassignProbe\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"M\" discipline=\"generic\">\n    <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>y = 2.0</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"a\" type=\"M\"/></instances>\n        <schedule><sequence><reassign path=\"a.y\" value=\"1.0\"/></sequence></schedule>\n  </system></systems>\n</esml>\n",
+ "model_filename": "reassign-probe.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "a.y": 1.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/examples/syntax/L5-instance/reassign-probe.esml",
+ "source_sha256": "9ea034932f58514bd1fbe8208a7c69aa9d371cafa67901b90fd23f562b6bfa3d"
+}

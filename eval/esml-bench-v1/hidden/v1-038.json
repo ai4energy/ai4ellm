@@ -1,0 +1,17 @@
+{
+ "id": "v1-038",
+ "tests": [
+  {
+   "name": "solve",
+   "cmd": "solve",
+   "args": [
+    "{model}",
+    "--json"
+   ],
+   "expect_values": {
+    "d.y": 0.0
+   },
+   "value_tol": 0.005
+  }
+ ]
+}

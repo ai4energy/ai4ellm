@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  坏例 1：源项符号写反（source sign flipped）
+  ==============================================
+  正例的源项是按制造解反推的
+      f(t) = e^{−t}·[ ω·cos(ω·t) + (λ − 1)·sin(ω·t) ]
+  这里把它整体取负：y' = −λ·y − f(t)。积分器照跑不误，但解不再收敛到
+  e^{−t}·sin(3t)：偏差 g.err 会远大于 oracle.tsv 里 steps=100 的误差预算
+  （3.5e−3），判据必须变红。
+
+  这是 MMS 夹具最常见的坏法：源项的符号写反，程序不报错，答案全错。
+
+  运行：
+      esml simulate examples/fixtures/ivp-mms/negative/source-sign-flipped.esml \
+          (tspan 0,2 / steps 100 / observe g.err)
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="IVP_MMS_Neg_SourceSign">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+
+  <modelTypes>
+    <modelType name="MMSNegSign" discipline="generic">
+      <description>
+        Deliberately broken variant of the MMS IVP: the manufactured source
+        term has the wrong sign, so the numerical solution does not match
+        the manufactured solution.
+      </description>
+
+      <parameters>
+        <parameter name="lambda" type="real" default="2.0" description="damping coefficient lambda (1/s)"/>
+        <parameter name="omega"  type="real" default="3.0" description="manufactured oscillation frequency omega (1/s)"/>
+      </parameters>
+
+      <variables>
+        <variable name="y"   type="real" role="state"    initial="0.0"/>
+        <variable name="ym"  type="real" role="algebraic" initial="0.0"/>
+        <variable name="err" type="real" role="algebraic" initial="0.0"/>
+      </variables>
+
+      <equations>
+        <!-- BUG: the source term is negated -->
+        <equation>Der(y) = -lambda*y - exp(-t)*(omega*cos(omega*t) + (lambda - 1.0)*sin(omega*t))</equation>
+        <equation>ym = exp(-t)*sin(omega*t)</equation>
+        <equation>err = y - ym</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <systems>
+    <system name="S"><instances><instance name="g" type="MMSNegSign"/></instances></system>
+  </systems>
+
+  <computeTasks name="ivp-mms-neg-sign" target="S">
+    <task name="s100" kind="simulate">
+      <tspan from="0" to="2"/>
+      <solver name="Tsit5" steps="100"/>
+    </task>
+  </computeTasks>
+</esml>

@@ -1,0 +1,25 @@
+{
+ "id": "v1-031",
+ "category": "eq-value",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- m.x = 1\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 ① 文档根 `<esml>` 的库坐标属性 `coordinate=`，形如\n     \"cn.ai4energy.esml.<域>:<文档>:<版本>\"。该属性是文档元数据，不参与求解；\n     语法点 ② `<continueFor>` 的段内求解器覆盖 `solver=`：本例调度为单段\n     `time=\"0\"` 稳态求解，该段覆盖求解器为 `fbdf`（显式欧拉，SPEC 列举值域之一：\n     tsit5 / rodas5p / fbdf / ida / dfbdf / qndf / nonlinear）；time=\"0\" 段实际\n     不产生求解工作量，`solver` 只声明该段若求解时用什么方法——语法展示用\n     （`<continueFor time=\"1\" solver=\"rodas5p\"/>` 为 SPEC 条文原例，本例取\n     fbdf 以示段内覆盖）。\n     规范条文：§1.1（文档骨架）＋ 附录 K（schedule：每段 solver 切换）。\n     `check` 通过，结果不受 `coordinate` 影响。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"D_Coordinate\"\n      coordinate=\"cn.ai4energy.esml.syntax:coordinate-demo:0.1\" version=\"1.0\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"M\">\n    <variables><variable name=\"x\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>x = 2.0</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"M\"/></instances>\n    <schedule><sequence><continueFor time=\"0\" solver=\"fbdf\"/></sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 ① 文档根 `<esml>` 的库坐标属性 `coordinate=`，形如\n     \"cn.ai4energy.esml.<域>:<文档>:<版本>\"。该属性是文档元数据，不参与求解；\n     语法点 ② `<continueFor>` 的段内求解器覆盖 `solver=`：本例调度为单段\n     `time=\"0\"` 稳态求解，该段覆盖求解器为 `fbdf`（显式欧拉，SPEC 列举值域之一：\n     tsit5 / rodas5p / fbdf / ida / dfbdf / qndf / nonlinear）；time=\"0\" 段实际\n     不产生求解工作量，`solver` 只声明该段若求解时用什么方法——语法展示用\n     （`<continueFor time=\"1\" solver=\"rodas5p\"/>` 为 SPEC 条文原例，本例取\n     fbdf 以示段内覆盖）。\n     规范条文：§1.1（文档骨架）＋ 附录 K（schedule：每段 solver 切换）。\n     `check` 通过，结果不受 `coordinate` 影响。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"D_Coordinate\"\n      coordinate=\"cn.ai4energy.esml.syntax:coordinate-demo:0.1\" version=\"1.0\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"M\">\n    <variables><variable name=\"x\" type=\"real\" role=\"algebraic\"/></variables>\n    <equations><equation>x = 2.0</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"M\"/></instances>\n    <schedule><sequence><continueFor time=\"0\" solver=\"fbdf\"/></sequence></schedule>\n  </system></systems>\n</esml>\n",
+ "model_filename": "esml-coordinate.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "m.x": 1.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/examples/syntax/D-skeleton/esml-coordinate.esml",
+ "source_sha256": "1ca785ed9317b634a96fe517a9045229be13ff888f2f276715ff02974470b224"
+}

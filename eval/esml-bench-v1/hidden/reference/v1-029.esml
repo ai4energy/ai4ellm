@@ -1,0 +1,48 @@
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->
+<!-- A2-11 复现件 FN-1：含未声明符号的方程被 UnknownUnit 整体 ABORT（假阴性）
+     （handoff-a2-11-i27.md §B.3；验收基线重建后的 FN 半边，见
+     units-rollout-ledger.md §勘误/验收重建）。构造：未声明量 c 与
+     "声明量真混量纲"（a:K 与 b:m）分居不同子树。
+     方程 0 `c + (a + b) = 1.0`：修前 c 未声明 ⇒ dim_of 命中 UnknownUnit
+     整体 ABORT ⇒ 静默（漏报，本件要暴露的缺陷）；修后"能判的项就判"
+     ⇒ 内层 a + b（K vs m，均声明）真混量纲必须报。
+     方程 1 `c = 5.0`：纯未声明式 ⇒ 修前修后都不报（无信息可判，不假报）。
+     方程 2 `b = p`：声明量同量纲（m vs m）⇒ 修前修后都静默（对照钉）。
+     修前基线（2026-09-28 实测，见提交信息原始行）：0 条 I27（漏报成立）。
+     修后期望：仅 eq 0 报 I27（K vs m）。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="I27Fn1" version="0.1">
+  <units name="u">
+    <unitsBase>
+      <unit name="K" base="Theta" scale="1" offset="0" description="kelvin"/>
+      <unit name="m" base="L" scale="1" offset="0" description="meter"/>
+    </unitsBase>
+  </units>
+  <variableTypes name="t">
+    <type name="real" default="0.0"/>
+    <type name="TEMP" unit="K" default="0.0"/>
+    <type name="LEN" unit="m" default="0.0"/>
+  </variableTypes>
+  <modelTypes name="m">
+    <modelType name="M">
+      <parameters>
+        <parameter name="p" type="LEN" default="1.0"/>
+      </parameters>
+      <variables>
+        <variable name="a" type="TEMP"/>
+        <variable name="b" type="LEN"/>
+        <variable name="c" type="real"/>
+      </variables>
+      <equations>
+        <equation>c + (a + b) = 1.0</equation>
+        <equation>c = 5.0</equation>
+        <equation>b = p</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems name="s">
+    <system name="Sys">
+      <instances><instance name="I" type="M"/></instances>
+    </system>
+  </systems>
+</esml>

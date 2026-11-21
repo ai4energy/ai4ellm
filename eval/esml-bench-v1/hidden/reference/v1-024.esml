@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  GFSSP v5 手册 Example 12（LOX 管快速关阀水击）的刚柱/Joukowsky 层
+  ==================================================================
+  L=400 ft、D=0.25 in、初始 500 psia/200 R、下游 450 psia、0.1 lbm/s，
+  阀 100 ms 关闭，声速 2462 ft/s，LOX 密度 1140 kg/m³。
+  刚柱模型：v0=ṁ/(ρA)，Δp=ρ a v0，p_surge=p_down+Δp。
+  手册 GFSSP 最大冲击 624 psia、MOC 636 psia；刚柱下界约 606 psia。
+  本文件不展开 MOC 波形，只锁定“密度×声速×速度”这一阶判据。
+
+  运行：esml solve examples/gfssp/ex12-water-hammer.esml
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="GFSSP_Ex12">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <modelTypes><modelType name="RigidColumnSurge" discipline="fluid">
+    <parameters>
+      <parameter name="p_down" type="real" default="3102643.4" description="downstream pressure (Pa)"/>
+      <parameter name="rho" type="real" default="1140.0" description="LOX density (kg/m3)"/>
+      <parameter name="a" type="real" default="750.4176" description="wave speed (m/s)"/>
+      <parameter name="mdot" type="real" default="0.045359237" description="initial mass flow (kg/s)"/>
+      <parameter name="D" type="real" default="0.00635" description="pipe diameter (m)"/>
+    </parameters>
+    <variables>
+      <variable name="A" type="real" role="algebraic" initial="3.167e-5"/>
+      <variable name="v0" type="real" role="algebraic" initial="1.257"/>
+      <variable name="dp" type="real" role="algebraic" initial="1075000.0"/>
+      <variable name="p_surge" type="real" role="algebraic" initial="4177600.0"/>
+      <variable name="p_surge_psia" type="real" role="algebraic" initial="606.0"/>
+    </variables>
+    <equations>
+      <equation>A = 3.141592653589793*D*D/4.0</equation>
+      <equation>v0 = mdot/(rho*A)</equation>
+      <equation>dp = rho*a*v0</equation>
+      <equation>p_surge = p_down + dp</equation>
+      <equation>p_surge_psia = p_surge/6894.757293168</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="g" type="RigidColumnSurge"/></instances></system></systems>
+  <computeTasks name="gfssp-ex12" target="S"><task name="solve" kind="simulate"><tspan from="0" to="1"/><solver name="Tsit5" steps="1"/></task></computeTasks>
+</esml>

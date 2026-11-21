@@ -1,0 +1,22 @@
+{
+ "id": "v1-006",
+ "category": "multi-syntax",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<controller>`：可执行的单回路 PID 声明。属性 `kind`（p/pi/pid）/\n     `sampleTime`，以及抗饱和 `antiWindup`（none/conditional/backcalc）与\n     无扰切换 `bumpless`（bool）；子元素 `<gains Kp Ki Kd>` 给出控制律；\n     控制目标由 `<controlled var setpoint>` 唯一给出。\n     规范条文：§6.9（计算任务表）。`check` errors=0，`tasks` exit=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"DecayModelX\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-ctrl\" target=\"S\">\n    <task name=\"mpc\" kind=\"control\">\n      <tspan from=\"0\" to=\"60\"/>\n      <mpc N=\"10\" dt=\"1\"/>\n      <estimate name=\"g.lambda\" initial=\"0.05\"/>\n      <controller kind=\"pid\" sampleTime=\"1\" antiWindup=\"conditional\" bumpless=\"true\">\n        <gains Kp=\"-0.1\" Ki=\"-0.005\" Kd=\"0.0\"/>\n      </controller>\n      <controlled var=\"g.N\" setpoint=\"0.0\"/>\n      <decision name=\"g.lambda\" lower=\"0\" upper=\"1\"/>\n    </task>\n  </computeTasks>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<controller>`：可执行的单回路 PID 声明。属性 `kind`（p/pi/pid）/\n     `sampleTime`，以及抗饱和 `antiWindup`（none/conditional/backcalc）与\n     无扰切换 `bumpless`（bool）；子元素 `<gains Kp Ki Kd>` 给出控制律；\n     控制目标由 `<controlled var setpoint>` 唯一给出。\n     规范条文：§6.9（计算任务表）。`check` errors=0，`tasks` exit=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"DecayModelX\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-ctrl\" target=\"S\">\n    <task name=\"mpc\" kind=\"control\">\n      <tspan from=\"0\" to=\"60\"/>\n      <mpc N=\"10\" dt=\"1\"/>\n      <estimate name=\"g.lambda\" initial=\"0.05\"/>\n      <controller kind=\"pid\" sampleTime=\"1\" antiWindup=\"conditional\" bumpless=\"true\">\n        <gains Kp=\"-0.1\" Ki=\"-0.005\" Kd=\"0.0\"/>\n      </controller>\n      <controlled var=\"g.N\" setpoint=\"0.0\"/>\n      <decision name=\"g.lambda\" lower=\"0\" upper=\"1\"/>\n    </task>\n  </computeTasks>\n</esml>\n",
+ "model_filename": "controller.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "check",
+  "cmd": "check",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_errors": 0
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-repos/esml-language/T-tasks/controller.esml",
+ "source_sha256": "b875df9e32689c130b2eaedd7cd4029bee55727b48d67dfb13e2ad801b45b891"
+}

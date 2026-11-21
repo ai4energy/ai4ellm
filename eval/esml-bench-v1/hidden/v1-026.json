@@ -1,0 +1,19 @@
+{
+ "id": "v1-026",
+ "tests": [
+  {
+   "name": "solve",
+   "cmd": "solve",
+   "args": [
+    "{model}",
+    "--json"
+   ],
+   "expect_values": {
+    "g.A": 3.1669217443593606e-05,
+    "g.v0": 1.2563873564868848,
+    "g.p_surge_psia": 450.0003797195882
+   },
+   "value_tol": 0.005
+  }
+ ]
+}

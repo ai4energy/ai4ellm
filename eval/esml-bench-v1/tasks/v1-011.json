@@ -1,0 +1,26 @@
+{
+ "id": "v1-011",
+ "category": "param-value",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- __mncp_arg_0 = -0.25\n- __mncp_arg_2 = -0.25\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- mbe: DiscreteBehavior/Backlash —— 用「刚度弹簧」实现间隙的 2-DOF 系统。\n     kb·sign(dphi)·max(|dphi|-b/2,0) + c1·dphi + d1·Der(dphi) 等；Der(dphi) 为 Der(代数)，\n     由 #4 tear 归约消到状态导数。4 状态（phi1,phi2,omega1,omega2）。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"BacklashStiffSpring\">\n  <modelTypes><modelType name=\"BacklashStiffSpring\">\n    <parameters>\n      <parameter name=\"b\"   type=\"real\" default=\"0.75\"/>\n      <parameter name=\"J1\"  type=\"real\" default=\"0.4\"/>\n      <parameter name=\"J2\"  type=\"real\" default=\"1.0\"/>\n      <parameter name=\"c1\"  type=\"real\" default=\"11.0\"/>\n      <parameter name=\"c2\"  type=\"real\" default=\"5.0\"/>\n      <parameter name=\"kb\"  type=\"real\" default=\"1000.0\"/>\n      <parameter name=\"d1\"  type=\"real\" default=\"0.2\"/>\n      <parameter name=\"d2\"  type=\"real\" default=\"1.0\"/>\n    </parameters>\n    <variables>\n      <variable name=\"phi1\"   type=\"real\" role=\"state\" initial=\"0.0\"/>\n      <variable name=\"phi2\"   type=\"real\" role=\"state\" initial=\"0.0\"/>\n      <variable name=\"omega1\" type=\"real\" role=\"state\" initial=\"5.0\"/>\n      <variable name=\"omega2\" type=\"real\" role=\"state\" initial=\"0.0\"/>\n      <variable name=\"dphi\"   type=\"real\"/>\n    </variables>\n    <equations>\n      <equation>dphi = phi2 - phi1</equation>\n      <equation>omega1 = Der(phi1)</equation>\n      <equation>omega2 = Der(phi2)</equation>\n      <equation>J1 * Der(omega1) = kb * sign(dphi) * max(abs(dphi) - b/2.0, 0.0) + c1 * dphi + d1 * Der(dphi)</equation>\n      <equation>J2 * Der(omega2) = kb * sign(-dphi) * max(abs(dphi) - b/2.0, 0.0) - c1 * dphi - d1 * Der(dphi) - c2 * phi2 - d2 * Der(phi2)</equation>\n    </equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"BacklashStiffSpring\"/></instances>\n    <schedule><sequence><continueFor time=\"5\"/></sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- mbe: DiscreteBehavior/Backlash —— 用「刚度弹簧」实现间隙的 2-DOF 系统。\n     kb·sign(dphi)·max(|dphi|-b/2,0) + c1·dphi + d1·Der(dphi) 等；Der(dphi) 为 Der(代数)，\n     由 #4 tear 归约消到状态导数。4 状态（phi1,phi2,omega1,omega2）。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"BacklashStiffSpring\">\n  <modelTypes><modelType name=\"BacklashStiffSpring\">\n    <parameters>\n      <parameter name=\"b\"   type=\"real\" default=\"0.75\"/>\n      <parameter name=\"J1\"  type=\"real\" default=\"0.4\"/>\n      <parameter name=\"J2\"  type=\"real\" default=\"1.0\"/>\n      <parameter name=\"c1\"  type=\"real\" default=\"11.0\"/>\n      <parameter name=\"c2\"  type=\"real\" default=\"5.0\"/>\n      <parameter name=\"kb\"  type=\"real\" default=\"1000.0\"/>\n      <parameter name=\"d1\"  type=\"real\" default=\"0.2\"/>\n      <parameter name=\"d2\"  type=\"real\" default=\"1.0\"/>\n    </parameters>\n    <variables>\n      <variable name=\"phi1\"   type=\"real\" role=\"state\" initial=\"0.0\"/>\n      <variable name=\"phi2\"   type=\"real\" role=\"state\" initial=\"0.0\"/>\n      <variable name=\"omega1\" type=\"real\" role=\"state\" initial=\"5.0\"/>\n      <variable name=\"omega2\" type=\"real\" role=\"state\" initial=\"0.0\"/>\n      <variable name=\"dphi\"   type=\"real\"/>\n    </variables>\n    <equations>\n      <equation>dphi = phi2 - phi1</equation>\n      <equation>omega1 = Der(phi1)</equation>\n      <equation>omega2 = Der(phi2)</equation>\n      <equation>J1 * Der(omega1) = kb * sign(dphi) * max(abs(dphi) - b/2.0, 0.0) + c1 * dphi + d1 * Der(dphi)</equation>\n      <equation>J2 * Der(omega2) = kb * sign(-dphi) * max(abs(dphi) - b/2.0, 0.0) - c1 * dphi - d1 * Der(dphi) - c2 * phi2 - d2 * Der(phi2)</equation>\n    </equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"BacklashStiffSpring\"/></instances>\n    <schedule><sequence><continueFor time=\"5\"/></sequence></schedule>\n  </system></systems>\n</esml>\n",
+ "model_filename": "backlash.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "__mncp_arg_0": -0.25,
+   "__mncp_arg_2": -0.25
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/crates/esml-engine/tests/conformance_fixtures/mbe_discrete/backlash.esml",
+ "source_sha256": "e61482de1e8547dbc8e806a750b060d3660008a1407787444002d0a0c6890c48"
+}

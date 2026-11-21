@@ -1,0 +1,17 @@
+{
+ "id": "v1-037",
+ "tests": [
+  {
+   "name": "solve",
+   "cmd": "solve",
+   "args": [
+    "{model}",
+    "--json"
+   ],
+   "expect_values": {
+    "tank.port.T": 398.15
+   },
+   "value_tol": 0.005
+  }
+ ]
+}

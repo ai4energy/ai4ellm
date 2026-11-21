@@ -1,0 +1,22 @@
+{
+ "id": "v1-001",
+ "category": "multi-syntax",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 文档引用 `<doc>`（DocRefType）：`ref` 必填（指向文档条目的唯一键），\n     `title` / `summary` 可省；`summary` 亦可写作元素文本（本例即用元素文本形态）。\n     三处同型：`<metadata>` 内（本例）、`<modelType>` 内、`<portType>` 内。\n     纯文档元数据，不参与编译与求解。\n     规范条文：待补（本属性仅 XSD 声明，SPEC 尚未成文；XSD 锚点 `esml-canonical-basic.xsd`\n     的 DocRefType，T-DOCREF）。\n     `check` errors=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <metadata>\n    <doc ref=\"esml-manual:thermal-chain\" title=\"热链文档条目\">\n      指数衰减热链的文档引用示例：doc 只做引用与摘要，不进求解。\n    </doc>\n  </metadata>\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes>\n    <modelType name=\"DecayX\" discipline=\"generic\">\n      <parameters><parameter name=\"k\" type=\"real\" default=\"0.05\"/></parameters>\n      <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n      <equations><equation>Der(N) = -k * N</equation></equations>\n    </modelType>\n  </modelTypes>\n  <systems>\n    <system name=\"S\">\n      <instances><instance name=\"g\" type=\"Decay\"/></instances>\n      <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n    </system>\n  </systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 文档引用 `<doc>`（DocRefType）：`ref` 必填（指向文档条目的唯一键），\n     `title` / `summary` 可省；`summary` 亦可写作元素文本（本例即用元素文本形态）。\n     三处同型：`<metadata>` 内（本例）、`<modelType>` 内、`<portType>` 内。\n     纯文档元数据，不参与编译与求解。\n     规范条文：待补（本属性仅 XSD 声明，SPEC 尚未成文；XSD 锚点 `esml-canonical-basic.xsd`\n     的 DocRefType，T-DOCREF）。\n     `check` errors=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <metadata>\n    <doc ref=\"esml-manual:thermal-chain\" title=\"热链文档条目\">\n      指数衰减热链的文档引用示例：doc 只做引用与摘要，不进求解。\n    </doc>\n  </metadata>\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes>\n    <modelType name=\"DecayX\" discipline=\"generic\">\n      <parameters><parameter name=\"k\" type=\"real\" default=\"0.05\"/></parameters>\n      <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n      <equations><equation>Der(N) = -k * N</equation></equations>\n    </modelType>\n  </modelTypes>\n  <systems>\n    <system name=\"S\">\n      <instances><instance name=\"g\" type=\"Decay\"/></instances>\n      <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n    </system>\n  </systems>\n</esml>\n",
+ "model_filename": "doc-ref.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "check",
+  "cmd": "check",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_errors": 0
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-repos/esml-language/D-skeleton/doc-ref.esml",
+ "source_sha256": "c4c016cc6d8f0f4ff85906156950fd1b8e97977c20ebf42bd8b99c00be5460a6"
+}

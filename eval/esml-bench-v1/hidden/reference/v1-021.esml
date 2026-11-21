@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  动态控制算例 9：超温联锁与离散事件
+  =====================================
+  连续方程只管热力学；“允许加热”是离散状态 heaterOn，由带滞环的事件切换：
+
+      T1 > 320 K  ⇒ heaterOn := 0（跳闸）
+      T1 < 310 K  ⇒ heaterOn := 1（复位）
+
+  加热器命令 Q1=100·pre(heaterOn)。初值 T1=296.15 K、heaterOn=1，于是对象
+  先升温、跳闸、自然冷却，再复位。事件之间的连续段仍由同一积分器推进；
+  离散赋值只发生在越过门限的时刻。
+
+  运行（单系统文件）：
+      esml tasks examples/dynamic-control/09-events-safety.esml
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="DynCtl09Events">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+
+  <modelTypes>
+    <modelType name="TCLabInterlock" discipline="thermal">
+      <parameters>
+        <parameter name="U"      type="real" default="10.0"/>
+        <parameter name="A"      type="real" default="1.0e-3"/>
+        <parameter name="As"     type="real" default="2.0e-4"/>
+        <parameter name="mCp"    type="real" default="2.0"/>
+        <parameter name="alpha1" type="real" default="0.010"/>
+        <parameter name="alpha2" type="real" default="0.0075"/>
+        <parameter name="Ta"     type="real" default="296.15"/>
+        <parameter name="Q2"     type="real" default="0.0"/>
+      </parameters>
+      <discrete>
+        <variable name="heaterOn" type="real" default="1.0"/>
+      </discrete>
+      <variables>
+        <variable name="T1" type="real" role="state" initial="296.15"/>
+        <variable name="T2" type="real" role="state" initial="296.15"/>
+        <variable name="Q1" type="real" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Q1 = pre(heaterOn) * 100.0</equation>
+        <equation>Der(T1) = (U*A*(Ta - T1) + U*As*(T2 - T1) + alpha1*Q1) / mCp</equation>
+        <equation>Der(T2) = (U*A*(Ta - T2) - U*As*(T2 - T1) + alpha2*Q2) / mCp</equation>
+      </equations>
+      <events>
+        <when condition="T1 &gt; 320.0"><assign path="heaterOn" value="0.0"/></when>
+        <when condition="T1 &lt; 310.0"><assign path="heaterOn" value="1.0"/></when>
+      </events>
+    </modelType>
+  </modelTypes>
+
+  <systems>
+    <system name="S"><instances><instance name="g" type="TCLabInterlock"/></instances></system>
+  </systems>
+
+  <computeTasks name="safety" target="S">
+    <task name="interlock" kind="simulate">
+      <tspan from="0" to="2000"/>
+      <solver name="Tsit5" steps="4000"/>
+      <outputList><var name="g.T1"/><var name="g.Q1"/></outputList>
+    </task>
+  </computeTasks>
+</esml>

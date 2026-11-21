@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!-- ADR-63 纯表达式函数（<functions>，宏语义内联）：用户声明函数可在方程直接调用，
+     天然可求导。  Der(H) = Fin - weir_flow(H, W)  平衡 H≈0.6434 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="FunctionsWeir">
+  <variableTypes><typesDimensionless discipline="generic">
+    <type name="real" unit="1" default="0.0"/>
+  </typesDimensionless></variableTypes>
+  <functions>
+    <function name="weir_flow">
+      <inputs><input name="H"/><input name="W"/></inputs>
+      <body>1.84 * max(H - W, 0.0)^1.5</body>
+    </function>
+    <function name="weir_half">
+      <inputs><input name="H"/><input name="W"/></inputs>
+      <body>0.5 * weir_flow(H, W)</body>
+    </function>
+    <!-- ADR-63 的宿主黑盒（`<partials>` + 无 `<extern>`）已由 ADR-0015 收敛：
+         `kind="external"` 必须绑定 `<extern>`（C ABI）。此处的等价实现改为纯表达式
+         （宏内联，行为不变）。真正的外部黑盒覆盖见 `tests/extern_ffi.rs`。 -->
+    <function name="weir_ext">
+      <inputs><input name="H"/><input name="W"/></inputs>
+      <body>1.84 * max(H - W, 0.0)^1.5</body>
+    </function>
+  </functions>
+  <modelTypes>
+    <modelType name="TankF" discipline="generic">
+      <parameters>
+        <parameter name="Fin" type="real" default="0.1"/>
+        <parameter name="W" type="real" default="0.5"/>
+      </parameters>
+      <variables><variable name="H" type="real" initial="0.2" role="state"/></variables>
+      <equations><equation>Der(H) = Fin - weir_flow(H, W)</equation></equations>
+    </modelType>
+    <modelType name="TankX" discipline="generic">
+      <parameters>
+        <parameter name="Fin" type="real" default="0.1"/>
+        <parameter name="W" type="real" default="0.5"/>
+      </parameters>
+      <variables><variable name="H" type="real" initial="0.2" role="state"/></variables>
+      <equations><equation>Der(H) = Fin - weir_ext(H, W)</equation></equations>
+    </modelType>
+    <modelType name="PairF" discipline="generic">
+      <parameters>
+        <parameter name="a" type="real" default="1.0"/>
+        <parameter name="b" type="real" default="0.0"/>
+      </parameters>
+      <variables><variable name="z" type="real" initial="0.0"/></variables>
+      <equations><equation>z = weir_half(a, b)</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems>
+    <system name="Sys"><instances><instance name="t" type="TankF"/></instances></system>
+    <system name="PairSys"><instances><instance name="p" type="PairF"/></instances></system>
+    <system name="XSys"><instances><instance name="x" type="TankX"/></instances></system>
+  </systems>
+</esml>

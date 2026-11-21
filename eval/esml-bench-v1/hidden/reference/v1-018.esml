@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  动态控制算例 5：用正弦试验取频域点
+  ====================================
+  在 T1 节点叠加小正弦：Q1(t) = 10 + sin(ωt)（%）。系统进入稳态后，
+  T1 的振幅与相位就是线性化对象在 ω 处的频率响应。四个系统分别取
+  ω = 0.005 rad/s（周期 1257 s）；输出是 T1 的整段轨迹。
+  其它频点可把 <set path="w"> 改成 0.001/0.002/0.01 后复跑。
+
+  注意：这是**试验数据**的频域点，不是解析 Bode 的替代品。第 5 章会把
+  这些点与线性化传函 G(s)=α1/(mCp·s+U·A) 的预测放在同一张表里比较。
+  运行（单系统文件）：
+      esml tasks examples/dynamic-control/05-frequency.esml
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="DynCtl05Frequency">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+
+  <modelTypes>
+    <modelType name="TCLabSine" discipline="thermal">
+      <parameters>
+        <parameter name="U"      type="real" default="10.0"/>
+        <parameter name="A"      type="real" default="1.0e-3"/>
+        <parameter name="As"     type="real" default="0.0"/>
+        <parameter name="mCp"    type="real" default="2.0"/>
+        <parameter name="alpha1" type="real" default="0.010"/>
+        <parameter name="alpha2" type="real" default="0.0075"/>
+        <parameter name="Ta"     type="real" default="296.15"/>
+        <parameter name="w"      type="real" default="0.005"/>
+      </parameters>
+      <variables>
+        <variable name="T1" type="real" role="state" initial="296.15"/>
+        <variable name="T2" type="real" role="state" initial="296.15"/>
+        <variable name="Q1" type="real" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>Q1 = 10.0 + sin(w*t)</equation>
+        <equation>Der(T1) = (U*A*(Ta - T1) + U*As*(T2 - T1) + alpha1*Q1) / mCp</equation>
+        <equation>Der(T2) = (U*A*(Ta - T2) - U*As*(T2 - T1) + alpha2*0.0) / mCp</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <systems>
+    <system name="W">
+      <instances><instance name="g" type="TCLabSine"/></instances>
+      <sets><scope instance="g"><set path="w" value="0.005"/></scope></sets>
+    </system>
+  </systems>
+
+  <computeTasks name="frequency" target="W">
+    <task name="sine" kind="simulate">
+      <tspan from="0" to="20000"/>
+      <solver name="Tsit5" steps="20000"/>
+      <outputList><var name="g.T1"/></outputList>
+    </task>
+  </computeTasks>
+</esml>

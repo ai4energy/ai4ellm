@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!--
+  T-FMU-INTEROP MVP 演示模型（模型级互操作工件）。
+
+  拓扑：Reservoir（定水头边界）— LinearPipe（线性摩阻）— SurgeTank（液位状态）。
+  稳态：Der(level) = 0 ⇒ 管流为 0 ⇒ 两端水头相等 ⇒ level = total_head - elevation
+        = 10.0 - 5.0 = 5.0（tests/fmu_modelica_roundtrip.rs 的数值 oracle）。
+
+  刻意只用 L1 方程类（四则 + Der）与简单连接（2 条 <connection>），
+  以匹配导出的 MVP 子集。
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="tank-demo">
+  <portTypes>
+    <portType name="Hyd" connectorFamily="hydraulic">
+      <variables>
+        <portVariable name="H" portRole="potential" type="real"/>
+        <portVariable name="Q" portRole="flow" type="real"/>
+      </variables>
+    </portType>
+  </portTypes>
+  <modelTypes>
+    <modelType name="Reservoir">
+      <ports><port name="p" portType="Hyd"/></ports>
+      <parameters><parameter name="total_head" type="real" default="10.0"/></parameters>
+      <equations><equation>p.H = total_head</equation></equations>
+    </modelType>
+    <modelType name="LinearPipe">
+      <ports><port name="a" portType="Hyd"/><port name="b" portType="Hyd"/></ports>
+      <parameters><parameter name="R" type="real" default="0.5"/></parameters>
+      <equations>
+        <equation>a.H - b.H = R * a.Q</equation>
+        <equation>a.Q + b.Q = 0.0</equation>
+      </equations>
+    </modelType>
+    <modelType name="SurgeTank">
+      <ports><port name="p" portType="Hyd"/></ports>
+      <parameters>
+        <parameter name="elevation" type="real" default="5.0"/>
+        <parameter name="area" type="real" default="2.0"/>
+      </parameters>
+      <variables><variable name="level" type="real" role="state" initial="0.0"/></variables>
+      <equations>
+        <equation>p.H = elevation + level</equation>
+        <equation>Der(level) = p.Q / area</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems>
+    <system name="S">
+      <instances>
+        <instance name="r" type="Reservoir"/>
+        <instance name="p1" type="LinearPipe"/>
+        <instance name="t" type="SurgeTank"/>
+      </instances>
+      <connections>
+        <connection from="r.p" to="p1.a"/>
+        <connection from="p1.b" to="t.p"/>
+      </connections>
+    </system>
+  </systems>
+</esml>

@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  动态控制算例 7：极点配置的状态反馈
+  ======================================
+  在 T2=297.8167 K 的工作点线性化，取目标极点 −0.010、−0.015 s⁻¹，
+  Ackermann 公式给出 K=[2.6, 7.4]（% / K）。前馈 Qbar=11.6667 % 恰好把
+  T1 稳在 306.15 K。控制律
+
+      u_raw = Qbar − K1·(T1 − T1sp) − K2·(T2 − T2sp)
+      Q1    = sat(u_raw; 0, 100)
+
+  只用到两个状态；T2 的平衡值由稳态方程给出，不是独立设定值。
+  运行（单系统文件）：
+      esml tasks examples/dynamic-control/07-state-feedback.esml
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="DynCtl07StateFeedback">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+
+  <modelTypes>
+    <modelType name="TCLabStateFeedback" discipline="thermal">
+      <parameters>
+        <parameter name="U"      type="real" default="10.0"/>
+        <parameter name="A"      type="real" default="1.0e-3"/>
+        <parameter name="As"     type="real" default="2.0e-4"/>
+        <parameter name="mCp"    type="real" default="2.0"/>
+        <parameter name="alpha1" type="real" default="0.010"/>
+        <parameter name="alpha2" type="real" default="0.0075"/>
+        <parameter name="Ta"     type="real" default="296.15"/>
+        <parameter name="Q2"     type="real" default="0.0"/>
+        <parameter name="Qbar"   type="real" default="11.6666666667"/>
+        <parameter name="K1"     type="real" default="2.6"/>
+        <parameter name="K2"     type="real" default="7.4"/>
+        <parameter name="T1sp"   type="real" default="306.15"/>
+        <parameter name="T2sp"   type="real" default="297.8166666667"/>
+      </parameters>
+      <variables>
+        <variable name="T1" type="real" role="state" initial="296.15"/>
+        <variable name="T2" type="real" role="state" initial="296.15"/>
+        <variable name="u_raw" type="real" role="algebraic"/>
+        <variable name="Q1" type="real" role="algebraic"/>
+      </variables>
+      <equations>
+        <equation>u_raw = Qbar - K1*(T1 - T1sp) - K2*(T2 - T2sp)</equation>
+        <equation>Q1 = ifelse(u_raw &gt; 100.0, 100.0, ifelse(u_raw &lt; 0.0, 0.0, u_raw))</equation>
+        <equation>Der(T1) = (U*A*(Ta - T1) + U*As*(T2 - T1) + alpha1*Q1) / mCp</equation>
+        <equation>Der(T2) = (U*A*(Ta - T2) - U*As*(T2 - T1) + alpha2*Q2) / mCp</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <systems>
+    <system name="S"><instances><instance name="g" type="TCLabStateFeedback"/></instances></system>
+  </systems>
+
+  <computeTasks name="state-feedback" target="S">
+    <task name="step" kind="simulate">
+      <tspan from="0" to="1200"/>
+      <solver name="Tsit5" steps="1200"/>
+      <outputList><var name="g.T1"/><var name="g.T2"/><var name="g.Q1"/></outputList>
+    </task>
+  </computeTasks>
+</esml>

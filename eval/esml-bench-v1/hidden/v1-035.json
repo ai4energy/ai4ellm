@@ -1,0 +1,18 @@
+{
+ "id": "v1-035",
+ "tests": [
+  {
+   "name": "solve",
+   "cmd": "solve",
+   "args": [
+    "{model}",
+    "--json"
+   ],
+   "expect_values": {
+    "buf.port_in.T": 298.15,
+    "buf.port_out.T": 298.15
+   },
+   "value_tol": 0.005
+  }
+ ]
+}

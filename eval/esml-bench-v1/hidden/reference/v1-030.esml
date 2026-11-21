@@ -1,0 +1,37 @@
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->
+<!-- A2-11（B#85）复现件 FP-1：`expr = 0` 尾随假阳性（handoff-a2-11-i27.md §B.3）。
+     差异（相对最小文档，只此一处缺陷类）：方程 0 守恒/透传式 `a - b = 0` ⇒
+     flat 残差 `((I.a - I.b) - 0)`，外层 Sub 把"量纲 vs 字面量 0（dimensionless）"
+     送进 Dim::consistent 严格相等 ⇒ 修前必报。
+     修前基线（2026-09-28 实测，见提交信息原始行）：eq 0 与 eq 1 都报 I27
+     （eq 1 = "有量纲量=非零裸数"，§B.1 口径③ ⇒ 修后保留可报，非本件验收对象）。
+     修后期望：eq 0 静默（假象清零），eq 1 保留。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="I27Fp1" version="0.1">
+  <units name="u">
+    <unitsBase>
+      <unit name="K" base="Theta" scale="1" offset="0" description="kelvin"/>
+    </unitsBase>
+  </units>
+  <variableTypes name="t">
+    <type name="real" default="0.0"/>
+    <type name="TEMP" unit="K" default="0.0"/>
+  </variableTypes>
+  <modelTypes name="m">
+    <modelType name="M">
+      <variables>
+        <variable name="a" type="TEMP"/>
+        <variable name="b" type="TEMP"/>
+      </variables>
+      <equations>
+        <equation>a - b = 0</equation>
+        <equation>a = 100.0</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+  <systems name="s">
+    <system name="Sys">
+      <instances><instance name="I" type="M"/></instances>
+    </system>
+  </systems>
+</esml>

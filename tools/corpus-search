@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""corpus-search：调用本地 RAG 检索服务（18113），返回书名/页码/原文片段。
+
+用法：
+  corpus-search "锅炉排烟温度一般控制在多少" --topk 5
+  corpus-search "海上风电基础形式" --json --topk 3 --page-context
+
+服务：scripts/87_serve_rag_local.py 在 http://127.0.0.1:18113 运行。
+"""
+import argparse
+import json
+import sys
+import urllib.error
+import urllib.request
+
+DEFAULT_URL = "http://127.0.0.1:18113"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("query")
+    ap.add_argument("--url", default=DEFAULT_URL)
+    ap.add_argument("--topk", type=int, default=5)
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--page-context", action="store_true")
+    args = ap.parse_args()
+
+    body = json.dumps({"query": args.query, "topk": args.topk,
+                       "page_context": args.page_context}).encode()
+    req = urllib.request.Request(args.url.rstrip("/") + "/search", data=body,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = json.loads(r.read())
+    except Exception as e:
+        print(f"RAG 服务不可用（{args.url}）：{e!r}", file=sys.stderr)
+        print("启动：CUDA_VISIBLE_DEVICES=3 ~/ai4ellm/.venv-rag/bin/python "
+              "~/ai4ellm/scripts/87_serve_rag_local.py --port 18113 &", file=sys.stderr)
+        return 2
+
+    results = data.get("results") or []
+    if args.json:
+        print(json.dumps({"query": args.query, "results": results}, ensure_ascii=False))
+    else:
+        for n, r in enumerate(results, 1):
+            print(f"[{n}] 《{r.get('title') or r['book_id']}》 p{r['page']}")
+            print("    " + (r.get("text") or "").replace("\n", " ")[:300])
+        print(f"\n({len(results)} results)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

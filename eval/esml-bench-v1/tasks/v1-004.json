@@ -1,0 +1,22 @@
+{
+ "id": "v1-004",
+ "category": "multi-syntax",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<algorithm>`：函数体的另一种写法，内含 `assign` / `if` / `for` / `return` 等语句。\n     实现将其降为单一纯表达式。本例函数 f = 1 + 2·x 以 `<algorithm><assign/></algorithm>` 书写，\n     规范条文：§7（算法段）。\n     并由派生模型验证等价。`check` 与 `simulate` 均通过。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes>\n    <modelType name=\"FX\" discipline=\"generic\">\n      <functions>\n        <function name=\"affine\" returns=\"real\">\n          <inputs><input name=\"x\" type=\"real\"/></inputs>\n          <outputs><output name=\"y\" type=\"real\"/></outputs>\n          <algorithm><assign name=\"y\" value=\"1 + 2*x\"/></algorithm>\n        </function>\n      </functions>\n    </modelType>\n    <modelType name=\"Lin\" discipline=\"generic\">\n      <parameters><parameter name=\"k\" type=\"real\" default=\"0.3\"/></parameters>\n      <variables><variable name=\"x\" type=\"real\" role=\"state\" initial=\"1.0\"/></variables>\n      <equations><equation>Der(x) = -k * x</equation></equations>\n    </modelType>\n  </modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"Lin\"/></instances>\n    <schedule><sequence><continueFor time=\"1\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-algo\" target=\"S\">\n    <task name=\"sim\" kind=\"simulate\">\n      <tspan from=\"0\" to=\"1\"/>\n      <solver name=\"Tsit5\"/>\n    </task>\n  </computeTasks>\n</esml>\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<algorithm>`：函数体的另一种写法，内含 `assign` / `if` / `for` / `return` 等语句。\n     实现将其降为单一纯表达式。本例函数 f = 1 + 2·x 以 `<algorithm><assign/></algorithm>` 书写，\n     规范条文：§7（算法段）。\n     并由派生模型验证等价。`check` 与 `simulate` 均通过。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes>\n    <modelType name=\"FX\" discipline=\"generic\">\n      <functions>\n        <function name=\"affine\" returns=\"real\">\n          <inputs><input name=\"x\" type=\"real\"/></inputs>\n          <outputs><output name=\"y\" type=\"real\"/></outputs>\n          <algorithm><assign name=\"y\" value=\"1 + 2*x\"/></algorithm>\n        </function>\n      </functions>\n    </modelType>\n    <modelType name=\"Lin\" discipline=\"generic\">\n      <parameters><parameter name=\"k\" type=\"real\" default=\"0.3\"/></parameters>\n      <variables><variable name=\"x\" type=\"real\" role=\"state\" initial=\"1.0\"/></variables>\n      <equations><equation>Der(x) = -k * x</equation></equations>\n    </modelType>\n  </modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"Lin\"/></instances>\n    <schedule><sequence><continueFor time=\"1\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-algo\" target=\"S\">\n    <task name=\"sim\" kind=\"simulate\">\n      <tspan from=\"0\" to=\"1\"/>\n      <solver name=\"Tsit5\"/>\n    </task>\n  </computeTasks>\n</esml>",
+ "model_filename": "algorithm.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "check",
+  "cmd": "check",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_errors": 0
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-repos/esml-language/T-tasks/algorithm.esml",
+ "source_sha256": "6cf4573ce4296db3d4d9ced37c7cc7dae5663488dc680d2ea512fba656fea2d3"
+}

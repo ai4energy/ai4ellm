@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  GFSSP v5 手册 Example 3（缩放喷管，蒸汽）的 ESML 喉部模型
+  ==========================================================
+  入口总压 161.6 psia（由 GFSSP 的 150 psia 静压 + 入口速度头换算），总温
+  1460 R；喉部面积 0.19012 in²；蒸汽 γ=1.2809、R=461.5 J/(kg·K)。
+  临界流公式给出喉部质量流量与喉部静温；GFSSP 第二定律模型给 0.337 lbm/s
+  与 819.9 °F，等熵手算给 0.327 lbm/s 与 820.5 °F。
+
+  本文件只做喉部/临界流层，不展开 16 节点面积分布与激波/摩擦；后者仍是 P1
+  的后续（见 docs/design/gfssp-absorption-2026-10-24.md）。
+
+  运行：esml solve examples/gfssp/ex3-nozzle-throat.esml
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="GFSSP_Ex3_Neg_WideThroat">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <modelTypes><modelType name="NozzleThroat" discipline="fluid">
+    <parameters>
+      <parameter name="p0" type="real" default="1114192.77857595" description="stagnation pressure (Pa)"/>
+      <parameter name="T0" type="real" default="811.111111111111" description="stagnation temperature (K)"/>
+      <parameter name="A"  type="real" default="0.0002453156384" description="throat area (m2)"/>
+      <parameter name="gamma" type="real" default="1.2809"/>
+      <parameter name="R"  type="real" default="461.5" description="steam gas constant (J/kg/K)"/>
+    </parameters>
+    <variables>
+      <variable name="pc" type="real" role="algebraic" initial="0.549"/>
+      <variable name="K"  type="real" role="algebraic" initial="0.58"/>
+      <variable name="mdot" type="real" role="algebraic" initial="0.148"/>
+      <variable name="Tthroat" type="real" role="algebraic" initial="711.2"/>
+      <variable name="Tthroat_F" type="real" role="algebraic" initial="820.5"/>
+    </variables>
+    <equations>
+      <equation>pc = (2.0/(gamma+1.0))^(gamma/(gamma-1.0))</equation>
+      <equation>K = (2.0/(gamma+1.0))^((gamma+1.0)/(2.0*(gamma-1.0)))</equation>
+      <equation>mdot = A*p0*sqrt(gamma/(R*T0))*K</equation>
+      <equation>Tthroat = T0*pc^((gamma-1.0)/gamma)</equation>
+      <equation>Tthroat_F = (Tthroat - 273.15)*9.0/5.0 + 32.0</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="g" type="NozzleThroat"/></instances></system></systems>
+  <computeTasks name="gfssp-ex3" target="S"><task name="solve" kind="simulate"><tspan from="0" to="1"/><solver name="Tsit5" steps="1"/></task></computeTasks>
+</esml>

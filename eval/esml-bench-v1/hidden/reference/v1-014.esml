@@ -1,0 +1,40 @@
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->
+<!--
+  ADR-99 PFO 端到端最小算例（`crates/esml-engine/tests/pfo_wire.rs` 用）。
+
+  目标不是测 PFO 的语义丰富度，而是测**接线**：`<foreignObjects>` 声明
+  `LevelSensor.readLevel`，模型方程里真调一次，`esml solve` 必须解出
+
+      u = 4,  v = 3        （readLevel() 返回 3.0）
+
+  两条方程：
+      3.0 + u = 7     →  u = 4
+      u - v = 1       →  v = 3
+
+  数值被刻意挑成**互相错开**的：接线断掉时两条可能的坏结果都跟期望值差得很远 ——
+  PFO 派发缺失 ⇒ `UnknownFunction` 响亮失败（绝不静默）；若哪天有人把它退化成
+  静默 `0.0`，则 u 会解成 7.0，而不是 4.0。
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="PfoLevelSensor">
+  <foreignObjects>
+    <foreignObject name="LevelSensor" class="sensor">
+      <method name="readLevel"><set path="y" value="3.0"/></method>
+    </foreignObject>
+  </foreignObjects>
+
+  <variableTypes><type name="real" unit="1" default="0"/></variableTypes>
+
+  <modelTypes><modelType name="SensorRig">
+    <variables>
+      <variable name="u" type="real" role="algebraic"/>
+      <variable name="v" type="real" role="algebraic"/>
+    </variables>
+    <equations>
+      <equation>LevelSensor.readLevel() + u = 7</equation>
+      <equation>u - v = 1</equation>
+    </equations>
+  </modelType></modelTypes>
+
+  <systems><system name="S"><instances><instance name="m" type="SensorRig"/></instances></system></systems>
+</esml>

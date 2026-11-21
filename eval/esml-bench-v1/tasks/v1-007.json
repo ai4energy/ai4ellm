@@ -1,0 +1,22 @@
+{
+ "id": "v1-007",
+ "category": "multi-syntax",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<gains>`：可执行 `<controller>` 的 PID 增益子元素（属性\n     `Kp` / `Ki` / `Kd`）。控制目标由 `<controlled>` 给出；对象增益为负，\n     增益取反向作用。规范条文：§6.9（计算任务表）。\n     `check` errors=0，`tasks` exit=0。完整控制器形见 `controller.esml`。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"DecayModelX\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-gains\" target=\"S\">\n    <task name=\"mpc\" kind=\"control\">\n      <tspan from=\"0\" to=\"60\"/>\n      <mpc N=\"10\" dt=\"1\"/>\n      <estimate name=\"g.lambda\" initial=\"0.05\"/>\n      <controller kind=\"pid\">\n        <gains Kp=\"-0.1\" Ki=\"-0.005\" Kd=\"0.0\"/>\n      </controller>\n      <controlled var=\"g.N\" setpoint=\"0.0\"/>\n      <decision name=\"g.lambda\" lower=\"0\" upper=\"1\"/>\n    </task>\n  </computeTasks>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 `<gains>`：可执行 `<controller>` 的 PID 增益子元素（属性\n     `Kp` / `Ki` / `Kd`）。控制目标由 `<controlled>` 给出；对象增益为负，\n     增益取反向作用。规范条文：§6.9（计算任务表）。\n     `check` errors=0，`tasks` exit=0。完整控制器形见 `controller.esml`。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"DecayModelX\" discipline=\"generic\">\n    <parameters><parameter name=\"lambda\" type=\"real\" default=\"0.05\"/></parameters>\n    <variables><variable name=\"N\" type=\"real\" role=\"state\" initial=\"100.0\"/></variables>\n    <equations><equation>Der(N) = -lambda * N</equation></equations>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"g\" type=\"DecayModel\"/></instances>\n    <schedule><sequence><continueFor time=\"60\"/></sequence></schedule>\n  </system></systems>\n  <computeTasks name=\"t-gains\" target=\"S\">\n    <task name=\"mpc\" kind=\"control\">\n      <tspan from=\"0\" to=\"60\"/>\n      <mpc N=\"10\" dt=\"1\"/>\n      <estimate name=\"g.lambda\" initial=\"0.05\"/>\n      <controller kind=\"pid\">\n        <gains Kp=\"-0.1\" Ki=\"-0.005\" Kd=\"0.0\"/>\n      </controller>\n      <controlled var=\"g.N\" setpoint=\"0.0\"/>\n      <decision name=\"g.lambda\" lower=\"0\" upper=\"1\"/>\n    </task>\n  </computeTasks>\n</esml>\n",
+ "model_filename": "gains.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "check",
+  "cmd": "check",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_errors": 0
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-repos/esml-language/T-tasks/gains.esml",
+ "source_sha256": "39a67c22f9957841c42f88dcd51984669c6b8c39dc8a10c0dd3f4e87dd34c521"
+}

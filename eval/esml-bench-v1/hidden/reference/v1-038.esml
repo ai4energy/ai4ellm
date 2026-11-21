@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 张畅 2023 硕士论文 4.4.2 负荷分配的 **单点复算**（论文配套数据
+     loadDistributionValue2.csv 的同一算例）：
+       p_out = 0.55 MPa，三台机初始流量 q = [2, 5, 2] kg/s（总 9 kg/s）。
+     功率模型来自论文 4.3 的二阶多项式（归一化后）：
+       P* = b0 + b1 qm* + b2 p* + b3 qm*² + b4 qm* p* + b5 p*²
+     系数取自配套代码 data/loadDistributionData/cp_{1,2,5}/data_curve_*.csv，
+     归一化特征取自 data_feature_*.csv。把 p* = 0.55/p_max 代入后，三台机的
+     功率都可写成 P = A + B q + C q²（kW）：
+       cp_1: A=3733.256455870081, B=-688.1724848988556, C=88.42495832721794
+       cp_2: A=3592.8572508797547, B=-498.38399820587915, C=57.69809268819358
+       cp_5: A=1871.9373165507052, B=-243.09301283161508, C=40.84494355038277
+     优化：min ΣP，s.t. q1+q2+q5=9，q_i ∈ [q_min, q_max]。
+     论文 Ipopt 结果：q=[3.225736, 3.298920, 2.475344]，P=6530.606532 kW，
+     相对初始 6803.131962 kW 节能 4.0059%（cp_5 的下界 2.475344 起作用）。
+     本文件交给 `esml tasks` 的内置优化器复算同一算例。 -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="Zhang2023LoadAllocation">
+  <units name="u">
+    <unitsBase><unit name="1" base="1" scale="1" offset="0" description="dimensionless"/></unitsBase>
+  </units>
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <modelTypes>
+    <modelType name="Dummy">
+      <variables><variable name="y" type="real" role="algebraic" initial="0.0"/></variables>
+      <equations><equation>y = 0.0</equation></equations>
+    </modelType>
+  </modelTypes>
+  <systems><system name="S">
+    <instances><instance name="d" type="Dummy"/></instances>
+    <schedule><sequence><continueFor time="1"/></sequence></schedule>
+  </system></systems>
+  <computeTasks name="alloc-tasks" target="S">
+    <task name="alloc" kind="optimize">
+      <tspan from="0" to="1"/>
+      <!-- 流量单位 kg/s；上下界 = data_feature_cp_*.csv 的 min/max qm。 -->
+      <decision name="q1" lower="2.475344009329242" upper="11.141699787279876"/>
+      <decision name="q2" lower="2.475344009329242" upper="11.141699787279876"/>
+      <decision name="q5" lower="2.475344009329242" upper="11.141699787279876"/>
+      <objective direction="min">(3733.256455870081 - 688.1724848988556*q1 + 88.42495832721794*q1^2) + (3592.8572508797547 - 498.38399820587915*q2 + 57.69809268819358*q2^2) + (1871.9373165507052 - 243.09301283161508*q5 + 40.84494355038277*q5^2)</objective>
+      <constraints><constraint>q1 + q2 + q5 == 9.0</constraint></constraints>
+    </task>
+  </computeTasks>
+</esml>

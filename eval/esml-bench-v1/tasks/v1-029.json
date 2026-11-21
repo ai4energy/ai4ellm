@@ -1,0 +1,27 @@
+{
+ "id": "v1-029",
+ "category": "eq-value",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- I.b = 1\n- I.a = -5\n- I.c = 5\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->\n<!-- A2-11 复现件 FN-1：含未声明符号的方程被 UnknownUnit 整体 ABORT（假阴性）\n     （handoff-a2-11-i27.md §B.3；验收基线重建后的 FN 半边，见\n     units-rollout-ledger.md §勘误/验收重建）。构造：未声明量 c 与\n     \"声明量真混量纲\"（a:K 与 b:m）分居不同子树。\n     方程 0 `c + (a + b) = 1.0`：修前 c 未声明 ⇒ dim_of 命中 UnknownUnit\n     整体 ABORT ⇒ 静默（漏报，本件要暴露的缺陷）；修后\"能判的项就判\"\n     ⇒ 内层 a + b（K vs m，均声明）真混量纲必须报。\n     方程 1 `c = 5.0`：纯未声明式 ⇒ 修前修后都不报（无信息可判，不假报）。\n     方程 2 `b = p`：声明量同量纲（m vs m）⇒ 修前修后都静默（对照钉）。\n     修前基线（2026-09-28 实测，见提交信息原始行）：0 条 I27（漏报成立）。\n     修后期望：仅 eq 0 报 I27（K vs m）。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"I27Fn1\" version=\"0.1\">\n  <units name=\"u\">\n    <unitsBase>\n      <unit name=\"K\" base=\"Theta\" scale=\"1\" offset=\"0\" description=\"kelvin\"/>\n      <unit name=\"m\" base=\"L\" scale=\"1\" offset=\"0\" description=\"meter\"/>\n    </unitsBase>\n  </units>\n  <variableTypes name=\"t\">\n    <type name=\"real\" default=\"0.0\"/>\n    <type name=\"TEMP\" unit=\"K\" default=\"0.0\"/>\n    <type name=\"LEN\" unit=\"m\" default=\"0.0\"/>\n  </variableTypes>\n  <modelTypes name=\"m\">\n    <modelType name=\"M\">\n      <parameters>\n        <parameter name=\"p\" type=\"LEN\" default=\"1.0\"/>\n      </parameters>\n      <variables>\n        <variable name=\"a\" type=\"TEMP\"/>\n        <variable name=\"b\" type=\"LEN\"/>\n        <variable name=\"c\" type=\"real\"/>\n      </variables>\n      <equations>\n        <equation>c + (a + b) = 2.0</equation>\n        <equation>c = 5.0</equation>\n        <equation>b = p</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems name=\"s\">\n    <system name=\"Sys\">\n      <instances><instance name=\"I\" type=\"M\"/></instances>\n    </system>\n  </systems>\n</esml>\n\n```",
+ "broken_model": "<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->\n<!-- A2-11 复现件 FN-1：含未声明符号的方程被 UnknownUnit 整体 ABORT（假阴性）\n     （handoff-a2-11-i27.md §B.3；验收基线重建后的 FN 半边，见\n     units-rollout-ledger.md §勘误/验收重建）。构造：未声明量 c 与\n     \"声明量真混量纲\"（a:K 与 b:m）分居不同子树。\n     方程 0 `c + (a + b) = 1.0`：修前 c 未声明 ⇒ dim_of 命中 UnknownUnit\n     整体 ABORT ⇒ 静默（漏报，本件要暴露的缺陷）；修后\"能判的项就判\"\n     ⇒ 内层 a + b（K vs m，均声明）真混量纲必须报。\n     方程 1 `c = 5.0`：纯未声明式 ⇒ 修前修后都不报（无信息可判，不假报）。\n     方程 2 `b = p`：声明量同量纲（m vs m）⇒ 修前修后都静默（对照钉）。\n     修前基线（2026-09-28 实测，见提交信息原始行）：0 条 I27（漏报成立）。\n     修后期望：仅 eq 0 报 I27（K vs m）。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"I27Fn1\" version=\"0.1\">\n  <units name=\"u\">\n    <unitsBase>\n      <unit name=\"K\" base=\"Theta\" scale=\"1\" offset=\"0\" description=\"kelvin\"/>\n      <unit name=\"m\" base=\"L\" scale=\"1\" offset=\"0\" description=\"meter\"/>\n    </unitsBase>\n  </units>\n  <variableTypes name=\"t\">\n    <type name=\"real\" default=\"0.0\"/>\n    <type name=\"TEMP\" unit=\"K\" default=\"0.0\"/>\n    <type name=\"LEN\" unit=\"m\" default=\"0.0\"/>\n  </variableTypes>\n  <modelTypes name=\"m\">\n    <modelType name=\"M\">\n      <parameters>\n        <parameter name=\"p\" type=\"LEN\" default=\"1.0\"/>\n      </parameters>\n      <variables>\n        <variable name=\"a\" type=\"TEMP\"/>\n        <variable name=\"b\" type=\"LEN\"/>\n        <variable name=\"c\" type=\"real\"/>\n      </variables>\n      <equations>\n        <equation>c + (a + b) = 2.0</equation>\n        <equation>c = 5.0</equation>\n        <equation>b = p</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems name=\"s\">\n    <system name=\"Sys\">\n      <instances><instance name=\"I\" type=\"M\"/></instances>\n    </system>\n  </systems>\n</esml>\n",
+ "model_filename": "i27-fn1.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "I.b": 1.0,
+   "I.a": -5.0,
+   "I.c": 5.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/examples/repro/i27-fn1.esml",
+ "source_sha256": "4436c3627d72cd6c3611f9a4c3f23440e8910be3049e4e4edd5892defd1bc72e"
+}

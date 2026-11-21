@@ -1,0 +1,19 @@
+{
+ "id": "v1-010",
+ "tests": [
+  {
+   "name": "solve",
+   "cmd": "solve",
+   "args": [
+    "{model}",
+    "--json"
+   ],
+   "expect_values": {
+    "s.a.m_flow": -1.0,
+    "k.a.m_flow": 1.0,
+    "k.T": 299.9999997
+   },
+   "value_tol": 0.005
+  }
+ ]
+}

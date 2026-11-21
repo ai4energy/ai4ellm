@@ -1,0 +1,25 @@
+{
+ "id": "v1-012",
+ "category": "param-value",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- src.y = 400\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- mbe: Subsystems 章（system=(子系统-link-子系统) 同构；无 extends）。\n     SubA=热源子系统（SrcOut y=400）→ <crosslink> → SubB=受热体子系统（BodyDyn，Der(T)=(s-T)/τ）。\n     link 把 A 的边界输出 y 并入 B 的边界输入 s（相等），monolith 动态解。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"HeatSubLink\">\n  <modelTypes>\n    <modelType name=\"SrcOut\"><parameters><parameter name=\"Tset\" type=\"real\" default=\"600.0\"/></parameters>\n      <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/></variables>\n      <equations><equation>y = Tset</equation></equations>\n    </modelType>\n    <modelType name=\"BodyDyn\"><parameters><parameter name=\"tau\" type=\"real\" default=\"30.0\"/></parameters>\n      <variables><variable name=\"s\" type=\"real\" role=\"algebraic\"/>\n        <variable name=\"T\" type=\"real\" role=\"state\" initial=\"300.0\"/></variables>\n      <equations><equation>Der(T) = (s - T) / tau</equation></equations>\n    </modelType>\n  </modelTypes>\n  <systems>\n    <system name=\"SubA\"><instances><instance name=\"src\" type=\"SrcOut\"/></instances></system>\n    <system name=\"SubB\"><instances><instance name=\"bd\" type=\"BodyDyn\"/></instances></system>\n    <system name=\"Root\"><instances><instance name=\"A\" type=\"SubA\"/><instance name=\"B\" type=\"SubB\"/></instances>\n      <links><crosslink from=\"A.src.y\" to=\"B.bd.s\"/></links>\n      <schedule><sequence><continueFor time=\"200\"/></sequence></schedule>\n    </system>\n  </systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- mbe: Subsystems 章（system=(子系统-link-子系统) 同构；无 extends）。\n     SubA=热源子系统（SrcOut y=400）→ <crosslink> → SubB=受热体子系统（BodyDyn，Der(T)=(s-T)/τ）。\n     link 把 A 的边界输出 y 并入 B 的边界输入 s（相等），monolith 动态解。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"HeatSubLink\">\n  <modelTypes>\n    <modelType name=\"SrcOut\"><parameters><parameter name=\"Tset\" type=\"real\" default=\"600.0\"/></parameters>\n      <variables><variable name=\"y\" type=\"real\" role=\"algebraic\"/></variables>\n      <equations><equation>y = Tset</equation></equations>\n    </modelType>\n    <modelType name=\"BodyDyn\"><parameters><parameter name=\"tau\" type=\"real\" default=\"30.0\"/></parameters>\n      <variables><variable name=\"s\" type=\"real\" role=\"algebraic\"/>\n        <variable name=\"T\" type=\"real\" role=\"state\" initial=\"300.0\"/></variables>\n      <equations><equation>Der(T) = (s - T) / tau</equation></equations>\n    </modelType>\n  </modelTypes>\n  <systems>\n    <system name=\"SubA\"><instances><instance name=\"src\" type=\"SrcOut\"/></instances></system>\n    <system name=\"SubB\"><instances><instance name=\"bd\" type=\"BodyDyn\"/></instances></system>\n    <system name=\"Root\"><instances><instance name=\"A\" type=\"SubA\"/><instance name=\"B\" type=\"SubB\"/></instances>\n      <links><crosslink from=\"A.src.y\" to=\"B.bd.s\"/></links>\n      <schedule><sequence><continueFor time=\"200\"/></sequence></schedule>\n    </system>\n  </systems>\n</esml>\n",
+ "model_filename": "heat_subsystem_link.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "src.y": 400.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/crates/esml-engine/tests/conformance_fixtures/mbe_subsystems/heat_subsystem_link.esml",
+ "source_sha256": "afdc0fabe52269490fcb068015e6654ffeb2da0ddde5e7a5082d25bb5d15692f"
+}

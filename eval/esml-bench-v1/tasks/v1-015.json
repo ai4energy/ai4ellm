@@ -1,0 +1,26 @@
+{
+ "id": "v1-015",
+ "category": "param-value",
+ "hidden": true,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- r.Q = 1\n- r.N = 2\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Minimal RESET test: decay with a forcing that switches at t=0.5.\n     Closed form:  Q(t) = 1 for 0 <= t <= 0.5, then 0 for t > 0.5.\n     dN/dt + 0.5 N = Q, N(0) = 1.\n     At t=0.5: N = (1-2)e^{-0.25} + 2 ≈ 1.7788.\n     At t=1.0: free decay from N(0.5), N(1.0) = 1.7788 e^{-0.25} ≈ 1.3853.\n     At t=1.5: N(1.5) = 1.3853 e^{-0.25} ≈ 1.0788. -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"ScheduleResetMin\">\n  <units name=\"decay-units\">\n    <unitsBase>\n      <unit name=\"kg\" base=\"kg\" scale=\"1\" offset=\"0\"/>\n      <unit name=\"s\"  base=\"s\"  scale=\"1\" offset=\"0\"/>\n    </unitsBase>\n    <unitsDerived>\n      <unit name=\"kg/s\" base=\"kg/s\" scale=\"1\" offset=\"0\"/>\n    </unitsDerived>\n  </units>\n\n  <variableTypes name=\"decay-types\">\n    <type name=\"real\" default=\"0.0\"/>\n    <type name=\"Mass\"          unit=\"kg\" default=\"1.0\"/>\n    <type name=\"Mass_flowrate\" unit=\"kg/s\" default=\"0.0\"/>\n  </variableTypes>\n\n  <modelTypes>\n    <modelType name=\"DecayWithSchedule\">\n      <parameters>\n        <parameter name=\"k\" type=\"real\" default=\"0.75\"/>\n      </parameters>\n      <variables>\n        <variable name=\"N\" type=\"Mass\"          role=\"state\" initial=\"1.0\"/>\n      </variables>\n      <discrete>\n        <variable name=\"Q\" type=\"Mass_flowrate\" initial=\"1.0\"/>\n      </discrete>\n      <equations>\n        <equation>Der(N) = -k * N + Q</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n\n  <systems>\n    <system name=\"D\">\n      <instances>\n        <instance name=\"r\" type=\"DecayWithSchedule\"/>\n      </instances>\n      <schedule><sequence>\n        <continueFor time=\"0.5\"/>\n        <reset path=\"r.Q\" value=\"0.0\"/>\n        <continueFor time=\"1.0\"/>\n      </sequence></schedule>\n    </system>\n  </systems>\n</esml>\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Minimal RESET test: decay with a forcing that switches at t=0.5.\n     Closed form:  Q(t) = 1 for 0 <= t <= 0.5, then 0 for t > 0.5.\n     dN/dt + 0.5 N = Q, N(0) = 1.\n     At t=0.5: N = (1-2)e^{-0.25} + 2 ≈ 1.7788.\n     At t=1.0: free decay from N(0.5), N(1.0) = 1.7788 e^{-0.25} ≈ 1.3853.\n     At t=1.5: N(1.5) = 1.3853 e^{-0.25} ≈ 1.0788. -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"ScheduleResetMin\">\n  <units name=\"decay-units\">\n    <unitsBase>\n      <unit name=\"kg\" base=\"kg\" scale=\"1\" offset=\"0\"/>\n      <unit name=\"s\"  base=\"s\"  scale=\"1\" offset=\"0\"/>\n    </unitsBase>\n    <unitsDerived>\n      <unit name=\"kg/s\" base=\"kg/s\" scale=\"1\" offset=\"0\"/>\n    </unitsDerived>\n  </units>\n\n  <variableTypes name=\"decay-types\">\n    <type name=\"real\" default=\"0.0\"/>\n    <type name=\"Mass\"          unit=\"kg\" default=\"1.0\"/>\n    <type name=\"Mass_flowrate\" unit=\"kg/s\" default=\"0.0\"/>\n  </variableTypes>\n\n  <modelTypes>\n    <modelType name=\"DecayWithSchedule\">\n      <parameters>\n        <parameter name=\"k\" type=\"real\" default=\"0.75\"/>\n      </parameters>\n      <variables>\n        <variable name=\"N\" type=\"Mass\"          role=\"state\" initial=\"1.0\"/>\n      </variables>\n      <discrete>\n        <variable name=\"Q\" type=\"Mass_flowrate\" initial=\"1.0\"/>\n      </discrete>\n      <equations>\n        <equation>Der(N) = -k * N + Q</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n\n  <systems>\n    <system name=\"D\">\n      <instances>\n        <instance name=\"r\" type=\"DecayWithSchedule\"/>\n      </instances>\n      <schedule><sequence>\n        <continueFor time=\"0.5\"/>\n        <reset path=\"r.Q\" value=\"0.0\"/>\n        <continueFor time=\"1.0\"/>\n      </sequence></schedule>\n    </system>\n  </systems>\n</esml>",
+ "model_filename": "schedule_reset_min.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "r.Q": 1.0,
+   "r.N": 2.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/crates/esml-engine/tests/fixtures/schedule_reset_min.esml",
+ "source_sha256": "185e27628d37a1c7adc6ec70cc1b71919c472631421344f4ef0d1c0546bf8623"
+}

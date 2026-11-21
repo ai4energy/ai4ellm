@@ -1,0 +1,27 @@
+{
+ "id": "v1-008",
+ "category": "param-value",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- m.r = 1\n- m.s = 1\n- m.y = 2\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Converter backlog #1: `if…then…else`, `not(x)`, elementwise `.+`.\n     u=5 → y=2, w=20 (not(false) then 10 else 20), q=y+u=7. -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"Dialect\">\n  <variableTypes><typesDimensionless discipline=\"generic\">\n    <type name=\"real\" unit=\"1\" default=\"0.0\"/>\n  </typesDimensionless></variableTypes>\n  <modelTypes>\n    <modelType name=\"Dialect\" discipline=\"generic\">\n      <parameters><parameter name=\"u\" type=\"real\" default=\"7.5\"/></parameters>\n      <variables>\n        <variable name=\"y\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"w\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"q\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"r\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"s\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"tt\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n      </variables>\n      <equations>\n        <equation>y = if u &gt; 1 then 2 else 3</equation>\n        <equation>w = if not(u &gt; 1) then 10 else 20</equation>\n        <equation>q = y .+ u</equation>\n        <equation>r = if (u &gt;= 1) &amp;&amp; (u &lt;= 10) then 1 elseif u &gt; 10 then 2 else 0</equation>\n        <equation>s = (u &lt; 1) || (u &gt; 4)</equation>\n        <equation>tt = (u &gt; 4) ? 100 : 200</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems><system name=\"Sys\"><instances><instance name=\"m\" type=\"Dialect\"/></instances></system></systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Converter backlog #1: `if…then…else`, `not(x)`, elementwise `.+`.\n     u=5 → y=2, w=20 (not(false) then 10 else 20), q=y+u=7. -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"Dialect\">\n  <variableTypes><typesDimensionless discipline=\"generic\">\n    <type name=\"real\" unit=\"1\" default=\"0.0\"/>\n  </typesDimensionless></variableTypes>\n  <modelTypes>\n    <modelType name=\"Dialect\" discipline=\"generic\">\n      <parameters><parameter name=\"u\" type=\"real\" default=\"7.5\"/></parameters>\n      <variables>\n        <variable name=\"y\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"w\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"q\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"r\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"s\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n        <variable name=\"tt\" type=\"real\" initial=\"0.0\" role=\"algebraic\"/>\n      </variables>\n      <equations>\n        <equation>y = if u &gt; 1 then 2 else 3</equation>\n        <equation>w = if not(u &gt; 1) then 10 else 20</equation>\n        <equation>q = y .+ u</equation>\n        <equation>r = if (u &gt;= 1) &amp;&amp; (u &lt;= 10) then 1 elseif u &gt; 10 then 2 else 0</equation>\n        <equation>s = (u &lt; 1) || (u &gt; 4)</equation>\n        <equation>tt = (u &gt; 4) ? 100 : 200</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems><system name=\"Sys\"><instances><instance name=\"m\" type=\"Dialect\"/></instances></system></systems>\n</esml>\n",
+ "model_filename": "dialect_normalization.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "m.r": 1.0,
+   "m.s": 1.0,
+   "m.y": 2.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/crates/esml-engine/tests/conformance_fixtures/dialect_normalization.esml",
+ "source_sha256": "b2e7d37394a87195f72c5a3a55625ce2264c2b71e0639c39a21d9181da907f1d"
+}

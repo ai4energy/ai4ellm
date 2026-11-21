@@ -1,0 +1,26 @@
+{
+ "id": "v1-030",
+ "category": "eq-value",
+ "hidden": true,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- I.a = 100\n- I.b = 100\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->\n<!-- A2-11（B#85）复现件 FP-1：`expr = 0` 尾随假阳性（handoff-a2-11-i27.md §B.3）。\n     差异（相对最小文档，只此一处缺陷类）：方程 0 守恒/透传式 `a - b = 0` ⇒\n     flat 残差 `((I.a - I.b) - 0)`，外层 Sub 把\"量纲 vs 字面量 0（dimensionless）\"\n     送进 Dim::consistent 严格相等 ⇒ 修前必报。\n     修前基线（2026-09-28 实测，见提交信息原始行）：eq 0 与 eq 1 都报 I27\n     （eq 1 = \"有量纲量=非零裸数\"，§B.1 口径③ ⇒ 修后保留可报，非本件验收对象）。\n     修后期望：eq 0 静默（假象清零），eq 1 保留。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"I27Fp1\" version=\"0.1\">\n  <units name=\"u\">\n    <unitsBase>\n      <unit name=\"K\" base=\"Theta\" scale=\"1\" offset=\"0\" description=\"kelvin\"/>\n    </unitsBase>\n  </units>\n  <variableTypes name=\"t\">\n    <type name=\"real\" default=\"0.0\"/>\n    <type name=\"TEMP\" unit=\"K\" default=\"0.0\"/>\n  </variableTypes>\n  <modelTypes name=\"m\">\n    <modelType name=\"M\">\n      <variables>\n        <variable name=\"a\" type=\"TEMP\"/>\n        <variable name=\"b\" type=\"TEMP\"/>\n      </variables>\n      <equations>\n        <equation>a - b = 1.0</equation>\n        <equation>a = 100.0</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems name=\"s\">\n    <system name=\"Sys\">\n      <instances><instance name=\"I\" type=\"M\"/></instances>\n    </system>\n  </systems>\n</esml>\n\n```",
+ "broken_model": "<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->\n<!-- A2-11（B#85）复现件 FP-1：`expr = 0` 尾随假阳性（handoff-a2-11-i27.md §B.3）。\n     差异（相对最小文档，只此一处缺陷类）：方程 0 守恒/透传式 `a - b = 0` ⇒\n     flat 残差 `((I.a - I.b) - 0)`，外层 Sub 把\"量纲 vs 字面量 0（dimensionless）\"\n     送进 Dim::consistent 严格相等 ⇒ 修前必报。\n     修前基线（2026-09-28 实测，见提交信息原始行）：eq 0 与 eq 1 都报 I27\n     （eq 1 = \"有量纲量=非零裸数\"，§B.1 口径③ ⇒ 修后保留可报，非本件验收对象）。\n     修后期望：eq 0 静默（假象清零），eq 1 保留。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\" name=\"I27Fp1\" version=\"0.1\">\n  <units name=\"u\">\n    <unitsBase>\n      <unit name=\"K\" base=\"Theta\" scale=\"1\" offset=\"0\" description=\"kelvin\"/>\n    </unitsBase>\n  </units>\n  <variableTypes name=\"t\">\n    <type name=\"real\" default=\"0.0\"/>\n    <type name=\"TEMP\" unit=\"K\" default=\"0.0\"/>\n  </variableTypes>\n  <modelTypes name=\"m\">\n    <modelType name=\"M\">\n      <variables>\n        <variable name=\"a\" type=\"TEMP\"/>\n        <variable name=\"b\" type=\"TEMP\"/>\n      </variables>\n      <equations>\n        <equation>a - b = 1.0</equation>\n        <equation>a = 100.0</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems name=\"s\">\n    <system name=\"Sys\">\n      <instances><instance name=\"I\" type=\"M\"/></instances>\n    </system>\n  </systems>\n</esml>\n",
+ "model_filename": "i27-fp1.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "I.a": 100.0,
+   "I.b": 100.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/examples/repro/i27-fp1.esml",
+ "source_sha256": "cc4cc5698f6af8255919df303a0606a6724ec82c58c79e12eadf2859b70b09f0"
+}

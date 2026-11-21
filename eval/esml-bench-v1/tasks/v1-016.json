@@ -1,0 +1,27 @@
+{
+ "id": "v1-016",
+ "category": "param-value",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- t.level = 5\n- r.p.H = 10\n- p1.a.H = 10\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!--\n  T-FMU-INTEROP MVP 演示模型（模型级互操作工件）。\n\n  拓扑：Reservoir（定水头边界）— LinearPipe（线性摩阻）— SurgeTank（液位状态）。\n  稳态：Der(level) = 0 ⇒ 管流为 0 ⇒ 两端水头相等 ⇒ level = total_head - elevation\n        = 10.0 - 5.0 = 5.0（tests/fmu_modelica_roundtrip.rs 的数值 oracle）。\n\n  刻意只用 L1 方程类（四则 + Der）与简单连接（2 条 <connection>），\n  以匹配导出的 MVP 子集。\n-->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"tank-demo\">\n  <portTypes>\n    <portType name=\"Hyd\" connectorFamily=\"hydraulic\">\n      <variables>\n        <portVariable name=\"H\" portRole=\"potential\" type=\"real\"/>\n        <portVariable name=\"Q\" portRole=\"flow\" type=\"real\"/>\n      </variables>\n    </portType>\n  </portTypes>\n  <modelTypes>\n    <modelType name=\"Reservoir\">\n      <ports><port name=\"p\" portType=\"Hyd\"/></ports>\n      <parameters><parameter name=\"total_head\" type=\"real\" default=\"15.0\"/></parameters>\n      <equations><equation>p.H = total_head</equation></equations>\n    </modelType>\n    <modelType name=\"LinearPipe\">\n      <ports><port name=\"a\" portType=\"Hyd\"/><port name=\"b\" portType=\"Hyd\"/></ports>\n      <parameters><parameter name=\"R\" type=\"real\" default=\"0.5\"/></parameters>\n      <equations>\n        <equation>a.H - b.H = R * a.Q</equation>\n        <equation>a.Q + b.Q = 0.0</equation>\n      </equations>\n    </modelType>\n    <modelType name=\"SurgeTank\">\n      <ports><port name=\"p\" portType=\"Hyd\"/></ports>\n      <parameters>\n        <parameter name=\"elevation\" type=\"real\" default=\"5.0\"/>\n        <parameter name=\"area\" type=\"real\" default=\"2.0\"/>\n      </parameters>\n      <variables><variable name=\"level\" type=\"real\" role=\"state\" initial=\"0.0\"/></variables>\n      <equations>\n        <equation>p.H = elevation + level</equation>\n        <equation>Der(level) = p.Q / area</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems>\n    <system name=\"S\">\n      <instances>\n        <instance name=\"r\" type=\"Reservoir\"/>\n        <instance name=\"p1\" type=\"LinearPipe\"/>\n        <instance name=\"t\" type=\"SurgeTank\"/>\n      </instances>\n      <connections>\n        <connection from=\"r.p\" to=\"p1.a\"/>\n        <connection from=\"p1.b\" to=\"t.p\"/>\n      </connections>\n    </system>\n  </systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!--\n  T-FMU-INTEROP MVP 演示模型（模型级互操作工件）。\n\n  拓扑：Reservoir（定水头边界）— LinearPipe（线性摩阻）— SurgeTank（液位状态）。\n  稳态：Der(level) = 0 ⇒ 管流为 0 ⇒ 两端水头相等 ⇒ level = total_head - elevation\n        = 10.0 - 5.0 = 5.0（tests/fmu_modelica_roundtrip.rs 的数值 oracle）。\n\n  刻意只用 L1 方程类（四则 + Der）与简单连接（2 条 <connection>），\n  以匹配导出的 MVP 子集。\n-->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"tank-demo\">\n  <portTypes>\n    <portType name=\"Hyd\" connectorFamily=\"hydraulic\">\n      <variables>\n        <portVariable name=\"H\" portRole=\"potential\" type=\"real\"/>\n        <portVariable name=\"Q\" portRole=\"flow\" type=\"real\"/>\n      </variables>\n    </portType>\n  </portTypes>\n  <modelTypes>\n    <modelType name=\"Reservoir\">\n      <ports><port name=\"p\" portType=\"Hyd\"/></ports>\n      <parameters><parameter name=\"total_head\" type=\"real\" default=\"15.0\"/></parameters>\n      <equations><equation>p.H = total_head</equation></equations>\n    </modelType>\n    <modelType name=\"LinearPipe\">\n      <ports><port name=\"a\" portType=\"Hyd\"/><port name=\"b\" portType=\"Hyd\"/></ports>\n      <parameters><parameter name=\"R\" type=\"real\" default=\"0.5\"/></parameters>\n      <equations>\n        <equation>a.H - b.H = R * a.Q</equation>\n        <equation>a.Q + b.Q = 0.0</equation>\n      </equations>\n    </modelType>\n    <modelType name=\"SurgeTank\">\n      <ports><port name=\"p\" portType=\"Hyd\"/></ports>\n      <parameters>\n        <parameter name=\"elevation\" type=\"real\" default=\"5.0\"/>\n        <parameter name=\"area\" type=\"real\" default=\"2.0\"/>\n      </parameters>\n      <variables><variable name=\"level\" type=\"real\" role=\"state\" initial=\"0.0\"/></variables>\n      <equations>\n        <equation>p.H = elevation + level</equation>\n        <equation>Der(level) = p.Q / area</equation>\n      </equations>\n    </modelType>\n  </modelTypes>\n  <systems>\n    <system name=\"S\">\n      <instances>\n        <instance name=\"r\" type=\"Reservoir\"/>\n        <instance name=\"p1\" type=\"LinearPipe\"/>\n        <instance name=\"t\" type=\"SurgeTank\"/>\n      </instances>\n      <connections>\n        <connection from=\"r.p\" to=\"p1.a\"/>\n        <connection from=\"p1.b\" to=\"t.p\"/>\n      </connections>\n    </system>\n  </systems>\n</esml>\n",
+ "model_filename": "tank-demo.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "t.level": 5.0,
+   "r.p.H": 10.0,
+   "p1.a.H": 10.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/crates/esml-io/tests/fixtures/modelica_export/tank-demo.esml",
+ "source_sha256": "b20d2c740f56ee32a9b82681a2f08f0d61b1f38d0a0e967964ee895fcacf49d9"
+}

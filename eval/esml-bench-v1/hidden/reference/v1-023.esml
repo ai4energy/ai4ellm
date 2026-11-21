@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  坏例 3：源项里的频率写错（wrong omega in the source term）
+  ========================================================
+  制造解是 e^{−t}·sin(3t)（ω = 3），源项 f(t) = e^{−t}·[ω·cos(ω·t) + (λ−1)·sin(ω·t)]
+  里的 ω 也必须是 3。这里源项误写成 2（两处：cos 与 sin 的系数与自变量），
+  方程变成
+      y' = −λ·y + e^{−t}·[ 2·cos(2·t) + (λ−1)·sin(2·t) ]
+  解不再是 e^{−t}·sin(3t)，g.err 远大于 oracle.tsv 里 steps=100 的误差预算
+  （3.5e−3），判据必须变红。
+
+  这是第三个常见坏法：源项里的频率与制造解对不上（换个频率就以为能改问题）。
+
+  运行：
+      esml simulate examples/fixtures/ivp-mms/negative/wrong-omega.esml \
+          (tspan 0,2 / steps 100 / observe g.err)
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="IVP_MMS_Neg_WrongOmega">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+
+  <modelTypes>
+    <modelType name="MMSNegOmega" discipline="generic">
+      <description>
+        Deliberately broken variant of the MMS IVP: the source term oscillates
+        at the wrong frequency, so the numerical solution does not match the
+        manufactured solution.
+      </description>
+
+      <parameters>
+        <parameter name="lambda" type="real" default="2.0" description="damping coefficient lambda (1/s)"/>
+        <parameter name="omega"  type="real" default="3.0" description="manufactured oscillation frequency omega (1/s)"/>
+      </parameters>
+
+      <variables>
+        <variable name="y"   type="real" role="state"    initial="0.0"/>
+        <variable name="ym"  type="real" role="algebraic" initial="0.0"/>
+        <variable name="err" type="real" role="algebraic" initial="0.0"/>
+      </variables>
+
+      <equations>
+        <!-- BUG: the source term uses 2.0 where the manufactured solution uses omega = 3.0 -->
+        <equation>Der(y) = -lambda*y + exp(-t)*(2.0*cos(2.0*t) + (lambda - 1.0)*sin(2.0*t))</equation>
+        <equation>ym = exp(-t)*sin(omega*t)</equation>
+        <equation>err = y - ym</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <systems>
+    <system name="S"><instances><instance name="g" type="MMSNegOmega"/></instances></system>
+  </systems>
+
+  <computeTasks name="ivp-mms-neg-omega" target="S">
+    <task name="s100" kind="simulate">
+      <tspan from="0" to="2"/>
+      <solver name="Tsit5" steps="100"/>
+    </task>
+  </computeTasks>
+</esml>

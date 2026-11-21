@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""esml-fix：调用本地 SFT 模型修复 ESML 模型，并用 esml check/solve 校验。
+
+供 Claude Code / 脚本调用：
+  esml-fix model.esml --json
+  esml-fix model.esml --write          # 原地写回（留 .bak）
+  esml-fix model.esml --out fixed.esml
+
+流程：check → 模型修复 → 提取 ```esml``` → check → 失败则带报错重试（最多 --rounds 轮）。
+依赖：本地服务 scripts/86_serve_peft_local.py 在 --url 上运行。
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+ENGINE = Path.home() / "ai4ellm/tools/esml-rust/esml"
+SYSTEM = ("你是 ESML 能源系统建模助手。只使用真实 ESML 语法；"
+          "修复模型后必须能通过 esml check，不要编造 API。只输出一个完整的 ```esml 代码块。")
+DEFAULT_URL = "http://127.0.0.1:18112"
+
+
+def engine(cmd, path):
+    p = subprocess.run([str(ENGINE), cmd, str(path), "--json"],
+                       capture_output=True, text=True, timeout=180)
+    try:
+        d = json.loads(p.stdout)
+    except Exception:
+        d = None
+    return p.returncode, d
+
+
+def summarize(d):
+    if isinstance(d, list) and d:
+        findings = d[0].get("findings") or []
+        return "; ".join(f.get("message", "") for f in findings[:3])
+    if isinstance(d, dict):
+        return str((d.get("meta") or {}).get("converged"))
+    return "unknown error"
+
+
+def extract(text):
+    blocks = re.findall(r"```(?:esml|xml)?\s*\n(.*?)```", text or "", re.S)
+    for b in blocks:
+        if "<esml" in b:
+            return b.strip()
+    return text.strip() if "<esml" in (text or "") else ""
+
+
+def chat(url, model, messages, max_tokens=4096):
+    body = json.dumps({"model": model, "temperature": 0, "max_tokens": max_tokens,
+                       "messages": messages}).encode()
+    req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions",
+                                 data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return json.loads(r.read())["choices"][0]["message"]["content"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file")
+    ap.add_argument("--url", default=DEFAULT_URL)
+    ap.add_argument("--model", default="qwen3.8-27b-sft-local")
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--out", default="")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--verbose", action="store_true")
+    args = ap.parse_args()
+
+    src = Path(args.file)
+    original = src.read_text(encoding="utf-8", errors="replace")
+    t0 = time.perf_counter()
+
+    with tempfile.TemporaryDirectory(prefix="esml-fix-") as td:
+        cur = Path(td) / src.name
+        cur.write_text(original, encoding="utf-8")
+        rc, d = engine("check", cur)
+        before = summarize(d)
+        if rc == 0:
+            rc_s, ds = engine("solve", cur)
+            converged = (ds or {}).get("meta", {}).get("converged") if isinstance(ds, dict) else None
+            out = {"ok": True, "rounds": 0, "changed": False,
+                   "message": "check already passes",
+                   "converged": converged,
+                   "elapsed_s": round(time.perf_counter() - t0, 1)}
+            if args.json:
+                print(json.dumps(out, ensure_ascii=False))
+            else:
+                print(f"OK: check passes (converged={converged})")
+            return 0
+
+        messages = [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": (
+                "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，"
+                "只输出一个完整的 ```esml 代码块。\n\n```esml\n" + original + "\n```")},
+        ]
+        fixed = original
+        rounds = 0
+        last_err = before
+        for rounds in range(1, args.rounds + 1):
+            if args.verbose:
+                print(f"[round {rounds}] calling model...", file=sys.stderr)
+            try:
+                resp = chat(args.url, args.model, messages)
+            except Exception as e:
+                print(json.dumps({"ok": False, "error": f"model call failed: {e!r}",
+                                  "rounds": rounds - 1}), file=sys.stderr)
+                return 2
+            candidate = extract(resp)
+            if not candidate:
+                messages.append({"role": "user", "content":
+                                 "没有提取到 ```esml 代码块。请只输出一个完整代码块。"})
+                continue
+            cur.write_text(candidate, encoding="utf-8")
+            rc, d = engine("check", cur)
+            if rc == 0:
+                fixed = candidate
+                break
+            last_err = summarize(d)
+            fixed = candidate
+            messages = [
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": (
+                    "下面这个 ESML 模型 `esml check` 失败。\n\n```esml\n" + original + "\n```\n\n"
+                    f"上一次修复后 check 仍报错：{last_err}\n"
+                    "请重新定位并修复，只输出一个完整的 ```esml 代码块。")},
+            ]
+        else:
+            rc = 1
+
+        converged = None
+        if rc == 0:
+            rc_s, ds = engine("solve", cur)
+            converged = (ds or {}).get("meta", {}).get("converged") if isinstance(ds, dict) else None
+
+        changed = fixed.strip() != original.strip()
+        if rc == 0 and changed:
+            if args.out:
+                Path(args.out).write_text(fixed, encoding="utf-8")
+            elif args.write:
+                shutil.copy2(src, str(src) + ".bak")
+                src.write_text(fixed, encoding="utf-8")
+
+        result = {"ok": rc == 0, "rounds": rounds, "changed": changed,
+                  "check_before": before, "check_after": summarize(d) if rc != 0 else "ok",
+                  "converged": converged,
+                  "out": args.out or (str(src) if args.write else ""),
+                  "elapsed_s": round(time.perf_counter() - t0, 1)}
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False))
+        else:
+            print(("FIXED" if rc == 0 else "FAILED") +
+                  f" rounds={rounds} elapsed={result['elapsed_s']}s converged={converged}")
+            if rc != 0:
+                print("last error:", last_err)
+            elif not args.write and not args.out:
+                print(fixed)
+        return 0 if rc == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

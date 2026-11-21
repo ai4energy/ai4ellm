@@ -1,0 +1,7 @@
+{
+  "mode": "api",
+  "model": "sft-v5-276",
+  "tasks": 30,
+  "passed": 30,
+  "engine": "/home/ai4e-hermes/ai4ellm/tools/esml-rust/esml"
+}

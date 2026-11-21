@@ -1,0 +1,22 @@
+{
+ "id": "v1-002",
+ "category": "multi-syntax",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，只输出一个完整的 ```esml 代码块。\n\n```esml\n<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 <transition> 的 priority 与 immediate 属性：priority 控制多迁移竞争时的优先级，\n     immediate=true 表示迁移在当前时刻立即生效（不等下个采样点）。\n     本例 A→B 带 priority=2 immediate=true。\n     规范条文：§7.1（状态机与时钟）。\n     引擎债：synchronize 属性由引擎 IE8 SynchronizeUnsupported 响亮拒收，本例不写。\n     check errors=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"FsmX\">\n    <variables>\n      <variable name=\"a\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/>\n      <variable name=\"b\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/>\n    </variables>\n    <equations>\n      <equation>a = activeState(A)</equation>\n      <equation>b = activeState(B)</equation>\n    </equations>\n    <stateMachine name=\"fsm\">\n      <state name=\"A\" initialState=\"true\"/>\n      <state name=\"B\"/>\n      <transition from=\"A\" to=\"B\" condition=\"time &gt; 1\" priority=\"2\" immediate=\"true\"/>\n      <transition from=\"B\" to=\"A\" condition=\"time &gt; 2\"/>\n    </stateMachine>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"Fsm\"/></instances>\n    <schedule><sequence><continueFor time=\"3\"/></sequence></schedule>\n  </system></systems>\n</esml>\n\n```",
+ "broken_model": "<?xml version=\"1.0\"?>\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- 语法点 <transition> 的 priority 与 immediate 属性：priority 控制多迁移竞争时的优先级，\n     immediate=true 表示迁移在当前时刻立即生效（不等下个采样点）。\n     本例 A→B 带 priority=2 immediate=true。\n     规范条文：§7.1（状态机与时钟）。\n     引擎债：synchronize 属性由引擎 IE8 SynchronizeUnsupported 响亮拒收，本例不写。\n     check errors=0。 -->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" schema=\"esml/v1\">\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0.0\"/></variableTypes>\n  <modelTypes><modelType name=\"FsmX\">\n    <variables>\n      <variable name=\"a\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/>\n      <variable name=\"b\" type=\"real\" role=\"algebraic\" initial=\"0.0\"/>\n    </variables>\n    <equations>\n      <equation>a = activeState(A)</equation>\n      <equation>b = activeState(B)</equation>\n    </equations>\n    <stateMachine name=\"fsm\">\n      <state name=\"A\" initialState=\"true\"/>\n      <state name=\"B\"/>\n      <transition from=\"A\" to=\"B\" condition=\"time &gt; 1\" priority=\"2\" immediate=\"true\"/>\n      <transition from=\"B\" to=\"A\" condition=\"time &gt; 2\"/>\n    </stateMachine>\n  </modelType></modelTypes>\n  <systems><system name=\"S\">\n    <instances><instance name=\"m\" type=\"Fsm\"/></instances>\n    <schedule><sequence><continueFor time=\"3\"/></sequence></schedule>\n  </system></systems>\n</esml>\n",
+ "model_filename": "transition-attrs.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "check",
+  "cmd": "check",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_errors": 0
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-repos/esml-language/L2-discrete/transition-attrs.esml",
+ "source_sha256": "33a0ef0515c6635d0aea6039cb3bdfeb48422a4660119b61b7b53bf0a8b1bde1"
+}

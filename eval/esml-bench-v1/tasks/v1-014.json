@@ -1,0 +1,26 @@
+{
+ "id": "v1-014",
+ "category": "eq-value",
+ "hidden": false,
+ "prompt": "下面这个 ESML 模型 `esml check` 通过，但 `esml solve` 的结果与预期不符。\n\n预期输出（部分）：\n- m.v = 3\n- m.u = 4\n\n请定位并修复模型，使求解结果与预期一致。只输出一个完整的 ```esml 代码块。\n\n```esml\n<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->\n<!--\n  ADR-99 PFO 端到端最小算例（`crates/esml-engine/tests/pfo_wire.rs` 用）。\n\n  目标不是测 PFO 的语义丰富度，而是测**接线**：`<foreignObjects>` 声明\n  `LevelSensor.readLevel`，模型方程里真调一次，`esml solve` 必须解出\n\n      u = 4,  v = 3        （readLevel() 返回 3.0）\n\n  两条方程：\n      3.0 + u = 7     →  u = 4\n      u - v = 1       →  v = 3\n\n  数值被刻意挑成**互相错开**的：接线断掉时两条可能的坏结果都跟期望值差得很远 ——\n  PFO 派发缺失 ⇒ `UnknownFunction` 响亮失败（绝不静默）；若哪天有人把它退化成\n  静默 `0.0`，则 u 会解成 7.0，而不是 4.0。\n-->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"PfoLevelSensor\">\n  <foreignObjects>\n    <foreignObject name=\"LevelSensor\" class=\"sensor\">\n      <method name=\"readLevel\"><set path=\"y\" value=\"3.0\"/></method>\n    </foreignObject>\n  </foreignObjects>\n\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0\"/></variableTypes>\n\n  <modelTypes><modelType name=\"SensorRig\">\n    <variables>\n      <variable name=\"u\" type=\"real\" role=\"algebraic\"/>\n      <variable name=\"v\" type=\"real\" role=\"algebraic\"/>\n    </variables>\n    <equations>\n      <equation>LevelSensor.readLevel() + u = 8.0</equation>\n      <equation>u - v = 1</equation>\n    </equations>\n  </modelType></modelTypes>\n\n  <systems><system name=\"S\"><instances><instance name=\"m\" type=\"SensorRig\"/></instances></system></systems>\n</esml>\n\n```",
+ "broken_model": "<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->\n<!-- Copyright (c) 2026 深圳鼎拓智控科技有限公司. All rights reserved. Proprietary and confidential. -->\n<!--\n  ADR-99 PFO 端到端最小算例（`crates/esml-engine/tests/pfo_wire.rs` 用）。\n\n  目标不是测 PFO 的语义丰富度，而是测**接线**：`<foreignObjects>` 声明\n  `LevelSensor.readLevel`，模型方程里真调一次，`esml solve` 必须解出\n\n      u = 4,  v = 3        （readLevel() 返回 3.0）\n\n  两条方程：\n      3.0 + u = 7     →  u = 4\n      u - v = 1       →  v = 3\n\n  数值被刻意挑成**互相错开**的：接线断掉时两条可能的坏结果都跟期望值差得很远 ——\n  PFO 派发缺失 ⇒ `UnknownFunction` 响亮失败（绝不静默）；若哪天有人把它退化成\n  静默 `0.0`，则 u 会解成 7.0，而不是 4.0。\n-->\n<esml xmlns=\"https://www.ai4energy.cn/esml/v1\" name=\"PfoLevelSensor\">\n  <foreignObjects>\n    <foreignObject name=\"LevelSensor\" class=\"sensor\">\n      <method name=\"readLevel\"><set path=\"y\" value=\"3.0\"/></method>\n    </foreignObject>\n  </foreignObjects>\n\n  <variableTypes><type name=\"real\" unit=\"1\" default=\"0\"/></variableTypes>\n\n  <modelTypes><modelType name=\"SensorRig\">\n    <variables>\n      <variable name=\"u\" type=\"real\" role=\"algebraic\"/>\n      <variable name=\"v\" type=\"real\" role=\"algebraic\"/>\n    </variables>\n    <equations>\n      <equation>LevelSensor.readLevel() + u = 8.0</equation>\n      <equation>u - v = 1</equation>\n    </equations>\n  </modelType></modelTypes>\n\n  <systems><system name=\"S\"><instances><instance name=\"m\" type=\"SensorRig\"/></instances></system></systems>\n</esml>\n",
+ "model_filename": "pfo_level_sensor.esml",
+ "fixture": "",
+ "visible_test": {
+  "name": "solve",
+  "cmd": "solve",
+  "args": [
+   "{model}",
+   "--json"
+  ],
+  "expect_values": {
+   "m.v": 3.0,
+   "m.u": 4.0
+  },
+  "value_tol": 0.005
+ },
+ "timeout_s": 120,
+ "max_turns": 1,
+ "source_file": "/home/ai4e-hermes/esml-engine-user3/crates/esml-engine/tests/fixtures/pfo_level_sensor.esml",
+ "source_sha256": "6a624afecd4b43d20c96177a93121bd0bade86f537b16f5a8eb0a8048fad22a2"
+}

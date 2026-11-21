@@ -34,10 +34,10 @@ SOURCES = [
     (C / "books-merged/manifest.jsonl", "source/books-manifest.jsonl", "public"),
     (C / "books-merged/summary.json", "source/books-summary.json", "public"),
     # --- CPT 语料正文（内部）---
-    (C / "cpt-20261113/pretrain.structure.jsonl", "text/cpt-v1/pretrain.structure.jsonl", "internal"),
-    (C / "cpt-20261113/merge-stats.json", "text/cpt-v1/merge-stats.json", "public"),
+    (C / "cpt-hq-20261113/pretrain.structure.jsonl", "text/cpt-v1/pretrain.structure.jsonl", "internal"),
+    (C / "cpt-hq-20261113/merge-stats.json", "text/cpt-v1/merge-stats.json", "public"),
     # --- 结构语料（内部：正文；public 只给 stats）---
-    (C / "structured-corpus-20261111/stats.json", "structure/chunks-stats.json", "public"),
+    (C / "structured-corpus-hq-20261113/stats.json", "structure/chunks-stats.json", "public"),
     # --- 结构索引 ---
     # pages.jsonl 只有块计数，不含正文 → public
     (C / "structured-index-20261112/pages.jsonl", "structure/index/pages.jsonl", "public"),
@@ -50,6 +50,9 @@ SOURCES = [
     (C / "structured-table-qc-20261112/qc-summary.json", "structure/qc/table-qc-summary.json", "public"),
     (C / "structured-table-qc-20261112/top-books.json", "structure/qc/table-qc-top-books.json", "public"),
     (C / "structured-pairs-20261113/pair-summary.json", "structure/qc/pair-summary.json", "public"),
+    (C / "structured-repair-qc-20261113/report.json", "structure/qc/repair-qc-report.json", "public"),
+    # --- 语料质量体检（纯统计，无正文）---
+    (C / "quality-20261113/report.json", "quality/corpus-quality-report.json", "public"),
     # --- SFT（自有数据，可外发）---
     (A / "data/sft-20261111/train.jsonl", "sft/sft-v1/train.jsonl", "public"),
     (A / "data/sft-20261111/val.jsonl", "sft/sft-v1/val.jsonl", "public"),
@@ -58,7 +61,7 @@ SOURCES = [
 
 DIR_SOURCES = [
     # (源目录, 包内相对路径, 许可档位, 通配)
-    (C / "structured-corpus-20261111", "structure/chunks", "internal", "*.jsonl"),
+    (C / "structured-corpus-hq-20261113", "structure/chunks", "internal", "*.jsonl"),
     (A / "eval/esml-bench-v0", "eval/esml-bench-v0", "public", "**/*"),
 ]
 
@@ -137,6 +140,8 @@ def main():
             rel_parts = p.relative_to(src_dir).parts
             if "__pycache__" in rel_parts or p.suffix == ".pyc":
                 continue
+            if p.name.startswith(("per-book-stats", "stats")):
+                continue  # 侧车统计，不是书本正文
             add(p, str(Path(rel_dir) / p.relative_to(src_dir)), tier)
 
     # 工具与文档
@@ -157,7 +162,7 @@ def main():
     total_chars = sum(e.get("chars_in_text_field", 0) for e in entries)
 
     manifest = {
-        "release": "corpus-20261113",
+        "release": "corpus-20261113-hq",
         "tier": args.tier,
         "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "generator": "ai4ellm/scripts/69_pack_corpus.py",
@@ -171,10 +176,10 @@ def main():
             "records": total_records,
             "chars_in_text_field": total_chars,
             "token_estimate": {
-                "tokens": 1080000000 if internal else None,
+                "tokens": 1051000000 if internal else None,
                 "tokenizer": "Qwen3.8-27B (Qwen/Qwen3.8-27B tokenizer.json)",
-                "method": ("分层抽样（每 5000 行抽 1）：直接提取文本 0.2653 tok/char、"
-                           "结构 chunk 0.4938 tok/char"),
+                "method": ("1/100 抽样：整体 0.3161 tok/char；分层口径：保留文本 0.2653 tok/char、"
+                           "结构 chunk 0.4938 tok/char；中文纯文本约 196M token（18.7%）"),
                 "note": "换 tokenizer（如 Qwen4）后必须用 tools/tokenize_corpus.py 重算",
             },
         },
@@ -195,6 +200,10 @@ def main():
                 "scripts/66_table_qc.py",
                 "scripts/67_pair_blocks.py",
                 "scripts/68_merge_structure_corpus.py",
+                "scripts/71_rebuild_corpus_hq.py  # 掩 severe 表 + 回填公式编号",
+                "scripts/68_merge_structure_corpus.py --src-struct structured-corpus-hq-20261113",
+                "scripts/72_table_repair.py       # 300 DPI 返修（未并回）",
+                "scripts/73_corpus_quality_report.py",
             ],
         },
         "files": sorted(entries, key=lambda e: e["path"]),

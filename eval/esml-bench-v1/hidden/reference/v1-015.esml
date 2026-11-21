@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<!-- Minimal RESET test: decay with a forcing that switches at t=0.5.
+     Closed form:  Q(t) = 1 for 0 <= t <= 0.5, then 0 for t > 0.5.
+     dN/dt + 0.5 N = Q, N(0) = 1.
+     At t=0.5: N = (1-2)e^{-0.25} + 2 ≈ 1.7788.
+     At t=1.0: free decay from N(0.5), N(1.0) = 1.7788 e^{-0.25} ≈ 1.3853.
+     At t=1.5: N(1.5) = 1.3853 e^{-0.25} ≈ 1.0788. -->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" name="ScheduleResetMin">
+  <units name="decay-units">
+    <unitsBase>
+      <unit name="kg" base="kg" scale="1" offset="0"/>
+      <unit name="s"  base="s"  scale="1" offset="0"/>
+    </unitsBase>
+    <unitsDerived>
+      <unit name="kg/s" base="kg/s" scale="1" offset="0"/>
+    </unitsDerived>
+  </units>
+
+  <variableTypes name="decay-types">
+    <type name="real" default="0.0"/>
+    <type name="Mass"          unit="kg" default="1.0"/>
+    <type name="Mass_flowrate" unit="kg/s" default="0.0"/>
+  </variableTypes>
+
+  <modelTypes>
+    <modelType name="DecayWithSchedule">
+      <parameters>
+        <parameter name="k" type="real" default="0.5"/>
+      </parameters>
+      <variables>
+        <variable name="N" type="Mass"          role="state" initial="1.0"/>
+      </variables>
+      <discrete>
+        <variable name="Q" type="Mass_flowrate" initial="1.0"/>
+      </discrete>
+      <equations>
+        <equation>Der(N) = -k * N + Q</equation>
+      </equations>
+    </modelType>
+  </modelTypes>
+
+  <systems>
+    <system name="D">
+      <instances>
+        <instance name="r" type="DecayWithSchedule"/>
+      </instances>
+      <schedule><sequence>
+        <continueFor time="0.5"/>
+        <reset path="r.Q" value="0.0"/>
+        <continueFor time="1.0"/>
+      </sequence></schedule>
+    </system>
+  </systems>
+</esml>

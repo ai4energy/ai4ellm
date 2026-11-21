@@ -1,0 +1,14 @@
+{
+ "id": "v1-002",
+ "tests": [
+  {
+   "name": "check",
+   "cmd": "check",
+   "args": [
+    "{model}",
+    "--json"
+   ],
+   "expect_errors": 0
+  }
+ ]
+}

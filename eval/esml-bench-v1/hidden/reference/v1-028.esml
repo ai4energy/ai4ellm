@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!-- Author: Mingtao Li <mingtao@xjtu.edu.cn> -->
+<!-- SPDX-License-Identifier: LicenseRef-Proprietary -->
+<!--
+  GFSSP v5 手册 Example 9（往复活塞-气缸，移动边界）的 ESML 重写
+  =================================================================
+  直径 3 in，L(t)=4+3cos(ωt) in，ω=1200 rpm，氮气初态 14.7 psia / 75 F；
+  等熵 p=p0(V0/V)^γ、T=T0(V0/V)^(γ−1)。t=0.025 s 时 L=1 in，解析值为
+  p=224.107 psia、T=704.79 F，与手册的等熵对照同型。
+
+  运行：esml simulate examples/gfssp/ex9-piston.esml
+-->
+<esml xmlns="https://www.ai4energy.cn/esml/v1" schema="esml/v1" name="GFSSP_Ex9_Neg_Isothermal">
+  <variableTypes><type name="real" unit="1" default="0.0"/></variableTypes>
+  <modelTypes><modelType name="PistonCylinder" discipline="fluid">
+    <parameters>
+      <parameter name="D" type="real" default="0.0762" description="bore (m)"/>
+      <parameter name="Lin" type="real" default="0.0254" description="inch to m"/>
+      <parameter name="omega" type="real" default="125.6637061436" description="rad/s"/>
+      <parameter name="p0" type="real" default="101352.932" description="initial pressure (Pa)"/>
+      <parameter name="T0" type="real" default="297.0388888889" description="initial temperature (K)"/>
+      <parameter name="gamma" type="real" default="1.4"/>
+    </parameters>
+    <variables>
+      <variable name="L" type="real" role="algebraic" initial="0.1778"/>
+      <variable name="V" type="real" role="algebraic" initial="0.000762"/>
+      <variable name="V0" type="real" role="algebraic" initial="0.000762"/>
+      <variable name="p" type="real" role="algebraic" initial="101352.9"/>
+      <variable name="T" type="real" role="algebraic" initial="297.04"/>
+      <variable name="p_psia" type="real" role="algebraic" initial="14.7"/>
+      <variable name="T_F" type="real" role="algebraic" initial="75.0"/>
+    </variables>
+    <equations>
+      <equation>L = Lin*(4.0 + 3.0*cos(omega*t))</equation>
+      <equation>V = 3.141592653589793*D*D/4.0*L</equation>
+      <equation>V0 = 3.141592653589793*D*D/4.0*(7.0*Lin)</equation>
+      <equation>p = p0*(V0/V)</equation>
+      <equation>T = T0</equation>
+      <equation>p_psia = p/6894.757293168</equation>
+      <equation>T_F = (T - 273.15)*9.0/5.0 + 32.0</equation>
+    </equations>
+  </modelType></modelTypes>
+  <systems><system name="S"><instances><instance name="g" type="PistonCylinder"/></instances></system></systems>
+  <computeTasks name="gfssp-ex9" target="S"><task name="piston" kind="simulate"><tspan from="0" to="0.05"/><solver name="Tsit5" steps="1000"/></task></computeTasks>
+</esml>
