@@ -58,7 +58,10 @@ def chat(url, model, messages, max_tokens=4096):
                        "messages": messages}).encode()
     req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions",
                                  data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
+    opener = (urllib.request.build_opener(urllib.request.ProxyHandler({}))
+              if ("127.0.0.1" in url or "localhost" in url)
+              else urllib.request.build_opener())
+    with opener.open(req, timeout=600) as r:
         return json.loads(r.read())["choices"][0]["message"]["content"]
 
 

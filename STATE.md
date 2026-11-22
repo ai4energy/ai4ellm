@@ -27,7 +27,7 @@
 - **混合检索索引**（`scripts/76`..`106`）：
   - 中文与跨语言合并索引（**1,056,824 passages**，覆盖 2,317 本教材）：`Qwen3-Embedding-0.6B` + `BM25` → RRF 融合 → `bge-reranker-v2-m3` 页级去重重排；
   - 318 题分层页级评测：**R@1 65.7% / R@5 79.6% / R@10 81.5%**（详见 `notes/rag-expansion-20261115.md`）；
-  - 中英双库切分架构（中文 70.9 万 + 英文去重 422.0 万 passages，双路 RRF 服务 `scripts/105_serve_rag_dual.py`，详见 `notes/rag-split-20261116.md`）。
+  - 中英双库全量向量化已完成（中文 **728,118** + 英文去重 **4,220,207** = **4,948,325 passages**，扩容 4.68× 后 318 题页级召回仍保持 R@10 80.82%、旧库中文 R@10 达 90.08%、单题均耗 687ms；双路跨语种服务 `scripts/105_serve_rag_dual.py`，详见 `notes/rag-bilingual-complete-20261122.md`）。
 - **命令行工具（`tools/`）**：
   - `tools/corpus-search`：毫秒/秒级检索教材原文、书名与页码（对接 `scripts/87_serve_rag_local.py`）；
   - `tools/esml-fix`：调用本地 SFT 模型自动修复 ESML 模型并执行多轮 `esml check / solve` 闭环验证（对接 `scripts/86_serve_peft_local.py`）。

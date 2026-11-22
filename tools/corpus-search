@@ -29,9 +29,20 @@ def main():
                        "page_context": args.page_context}).encode()
     req = urllib.request.Request(args.url.rstrip("/") + "/search", data=body,
                                  headers={"Content-Type": "application/json"})
+    opener = (urllib.request.build_opener(urllib.request.ProxyHandler({}))
+              if ("127.0.0.1" in args.url or "localhost" in args.url)
+              else urllib.request.build_opener())
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with opener.open(req, timeout=120) as r:
             data = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        detail = ""
+        try:
+            detail = " " + e.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            pass
+        print(f"RAG 服务报错（{args.url}）：{e!r}{detail}", file=sys.stderr)
+        return 2
     except Exception as e:
         print(f"RAG 服务不可用（{args.url}）：{e!r}", file=sys.stderr)
         print("启动：CUDA_VISIBLE_DEVICES=3 ~/ai4ellm/.venv-rag/bin/python "
