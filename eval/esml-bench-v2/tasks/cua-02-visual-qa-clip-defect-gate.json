@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "cua-02-visual-qa-clip-defect-gate",
+  "title": "教学视频抽帧关键视觉质检：文字遮挡/越界与排版截断自动拦截",
+  "env_code": "S5",
+  "env_id": "ai4energy/aigc-teaching/course-factory",
+  "env_name": "CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-教学画面多维视觉质检",
+  "difficulty": "hard",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "unit",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Manim Community / FFmpeg",
+    "Jupyter / nbconvert",
+    "Python 3.11 (playwright, pillow, scipy)",
+    "TTS/ASR Alignment Evaluator"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "对渲染产出的 1080p 课程演示帧序列执行基于边界框碰撞检测与对比度检查的自动化五维视觉 QA 拦截。",
+  "inputs_spec": [
+    {
+      "path": "inputs/qa_snapshots/",
+      "format": "PNG Set",
+      "description": "40 张 1920x1080 工程仿真课程截图及元素布局元数据（含 12 张人为注入重叠/截断/低对比度缺陷帧）。"
+    },
+    {
+      "path": "inputs/qa_layout_thresholds.yaml",
+      "format": "YAML",
+      "description": "五维视觉 QA 验收阈值（安全边距 >= 32 px、IoU <= 0.02、对比度 >= 4.5:1）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "公式区域、图例块及底部字幕条任意两两外接框交并比（IoU）大于 0.02 即构成重叠缺陷。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "任何核心公式文字超出安全边距（32 px）或局部灰度对比度低于 4.5:1 必须严格告警拦截。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不得将正常无重叠帧误报为残次废片（误报率 <= 5%）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/visual_qa_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：教学视频抽帧关键视觉质检：文字遮挡/越界与排版截断自动拦截\n- **所属环境**：`S5` CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境\n- **业务领域**：能源新业态（能源新业态-教学画面多维视觉质检）｜**任务类型**：`audit`｜**难度**：`hard`\n\n## 1. 核心能力目标\n对渲染产出的 1080p 课程演示帧序列执行基于边界框碰撞检测与对比度检查的自动化五维视觉 QA 拦截。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/qa_snapshots/` (`PNG Set`): 40 张 1920x1080 工程仿真课程截图及元素布局元数据（含 12 张人为注入重叠/截断/低对比度缺陷帧）。\n  - `inputs/qa_layout_thresholds.yaml` (`YAML`): 五维视觉 QA 验收阈值（安全边距 >= 32 px、IoU <= 0.02、对比度 >= 4.5:1）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 公式区域、图例块及底部字幕条任意两两外接框交并比（IoU）大于 0.02 即构成重叠缺陷。\n  - **`R-02`**: 任何核心公式文字超出安全边距（32 px）或局部灰度对比度低于 4.5:1 必须严格告警拦截。\n  - **`R-03`**: 不得将正常无重叠帧误报为残次废片（误报率 <= 5%）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/visual_qa_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

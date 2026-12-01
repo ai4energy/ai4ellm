@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "decarb-02-biomass-plasma-syngas",
+  "title": "Cantera 生物质热解/等离子体气化水蒸气当量比寻优调控合成气 H2/CO 模数",
+  "env_code": "S23",
+  "env_id": "ai4energy/industrial-decarbonization/asu-biomass-ccus-eor",
+  "env_name": "深冷空分 ASU、超大规模天然气管网、生物质气化与 CCUS-EOR 流程脱碳环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-生物质负碳制醇/航煤合成气制备",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "mmprops-cli",
+    "Python 3.11 (cantera, CoolProp, idaes, pyomo, highs, scipy)",
+    "501-asu / 520-biomass / 525-ccus / GasLib"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "依托 `Cantera` 与 `520-biomass` 参数，建立玉米秸秆/木质废料在流化床或等离子体高频气化炉内的非化学计量均衡-动力学焦油裂解预测模型，针对“费托合成（目标 H2/CO = 2.0）”与“甲醇合成（模数 ~2.05）”两类下游工艺寻优最优水蒸气/生物质比（S/B）与空气/氧当量比（ER）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/biomass_feedstocks.yaml",
+      "format": "YAML",
+      "description": "典型农林生物质工业元素分析（C/H/O/N/灰分）、低位热值及目标下游合成气模数规格范围。"
+    },
+    {
+      "path": "inputs/gasifier_plasma_specs.json",
+      "format": "JSON",
+      "description": "传统水蒸气/富氧气化床 vs 等离子体电辅助高温炉焦油重整转换特性与能量效率边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须在非化学计量吉布斯最小化内结合给定反应温度焦油残留经验关联，严禁假设未气化碳固体全部零成本完全反应。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "等离子体路线必须明确扣除高频等离子炬外加电功率投入至系统总冷煤气效率（CGE）净核算公式。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "目标产出气扣除多余惰性氮气稀释后的有效合成气模数必须精确落入给定公差范围。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/syngas_operating_windows.json",
+      "/work/out/sb_er_contour.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：Cantera 生物质热解/等离子体气化水蒸气当量比寻优调控合成气 H2/CO 模数\n- **所属环境**：`S23` 深冷空分 ASU、超大规模天然气管网、生物质气化与 CCUS-EOR 流程脱碳环境\n- **业务领域**：新能源（新能源-生物质负碳制醇/航煤合成气制备）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n依托 `Cantera` 与 `520-biomass` 参数，建立玉米秸秆/木质废料在流化床或等离子体高频气化炉内的非化学计量均衡-动力学焦油裂解预测模型，针对“费托合成（目标 H2/CO = 2.0）”与“甲醇合成（模数 ~2.05）”两类下游工艺寻优最优水蒸气/生物质比（S/B）与空气/氧当量比（ER）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/biomass_feedstocks.yaml` (`YAML`): 典型农林生物质工业元素分析（C/H/O/N/灰分）、低位热值及目标下游合成气模数规格范围。\n  - `inputs/gasifier_plasma_specs.json` (`JSON`): 传统水蒸气/富氧气化床 vs 等离子体电辅助高温炉焦油重整转换特性与能量效率边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须在非化学计量吉布斯最小化内结合给定反应温度焦油残留经验关联，严禁假设未气化碳固体全部零成本完全反应。\n  - **`R-02`**: 等离子体路线必须明确扣除高频等离子炬外加电功率投入至系统总冷煤气效率（CGE）净核算公式。\n  - **`R-03`**: 目标产出气扣除多余惰性氮气稀释后的有效合成气模数必须精确落入给定公差范围。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/syngas_operating_windows.json`\n  - `/work/out/sb_er_contour.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

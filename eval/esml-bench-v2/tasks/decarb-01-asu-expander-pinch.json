@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "decarb-01-asu-expander-pinch",
+  "title": "深冷空分（ASU）透平膨胀机分流比与主换热端差优化制氧降耗",
+  "env_code": "S23",
+  "env_id": "ai4energy/industrial-decarbonization/asu-biomass-ccus-eor",
+  "env_name": "深冷空分 ASU、超大规模天然气管网、生物质气化与 CCUS-EOR 流程脱碳环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-空分深冷工艺降能耗",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "mmprops-cli",
+    "Python 3.11 (cantera, CoolProp, idaes, pyomo, highs, scipy)",
+    "501-asu / 520-biomass / 525-ccus / GasLib"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "基于 `501-air-separation-book` 搭建含空压机、中抽膨胀机、多股流板翅式主换热器（-170 ℃ 级）与高低压双精馏塔的深冷空分系统模型，综合调节膨胀机进气分流比与热冷端温差降低单位产品氧电耗（kWh/Nm3 O2）并避免上塔精馏液泛。",
+  "inputs_spec": [
+    {
+      "path": "inputs/asu_501_plant.esml",
+      "format": "ESML/JSON",
+      "description": "60,000 Nm3/h 空分流程核心设备几何与氧-氮-氩三元低温相平衡参数。"
+    },
+    {
+      "path": "inputs/expander_product_limits.yaml",
+      "format": "YAML",
+      "description": "产品氧气纯度（>= 99.6% O2）、污氮返流压降限制、主换热器温区冻结夹点最小裕度与气液负荷液泛极限。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "板翅式主换热器冷热物流复合温差沿着全温度轴分布不能发生负温差交错（温差 >= 2.0 K）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须保证全装置冷量平衡（环境漏热与复热端差冷损严格由透平膨胀做功补充）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "产品氧纯度绝对不得跌落 99.6% 且总收率与精馏气相因子严格处于液泛安全线下。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/asu_optimal_op.json",
+      "/work/out/exergy_and_hx_profiles.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：深冷空分（ASU）透平膨胀机分流比与主换热端差优化制氧降耗\n- **所属环境**：`S23` 深冷空分 ASU、超大规模天然气管网、生物质气化与 CCUS-EOR 流程脱碳环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-空分深冷工艺降能耗）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n基于 `501-air-separation-book` 搭建含空压机、中抽膨胀机、多股流板翅式主换热器（-170 ℃ 级）与高低压双精馏塔的深冷空分系统模型，综合调节膨胀机进气分流比与热冷端温差降低单位产品氧电耗（kWh/Nm3 O2）并避免上塔精馏液泛。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/asu_501_plant.esml` (`ESML/JSON`): 60,000 Nm3/h 空分流程核心设备几何与氧-氮-氩三元低温相平衡参数。\n  - `inputs/expander_product_limits.yaml` (`YAML`): 产品氧气纯度（>= 99.6% O2）、污氮返流压降限制、主换热器温区冻结夹点最小裕度与气液负荷液泛极限。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 板翅式主换热器冷热物流复合温差沿着全温度轴分布不能发生负温差交错（温差 >= 2.0 K）。\n  - **`R-02`**: 必须保证全装置冷量平衡（环境漏热与复热端差冷损严格由透平膨胀做功补充）。\n  - **`R-03`**: 产品氧纯度绝对不得跌落 99.6% 且总收率与精馏气相因子严格处于液泛安全线下。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/asu_optimal_op.json`\n  - `/work/out/exergy_and_hx_profiles.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

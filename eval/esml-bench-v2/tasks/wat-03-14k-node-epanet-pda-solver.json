@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "wat-03-14k-node-epanet-pda-solver",
+  "title": "万节点级大型市政管网（~15k 节点 / ~467 阀）PDA 稀疏 GGA 收敛修复与脆弱评估",
+  "env_code": "S19",
+  "env_id": "ai4energy/water-geothermal-ldes/wastewater-geothermal-caes-ccus",
+  "env_name": "水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-大规模供水管网高稳健求解",
+  "difficulty": "hard",
+  "task_type": "debugging",
+  "task_stage": "commissioning",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (wntr, cantera, scipy, numpy)",
+    "532-water / 510-geo / 535-caes"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "面向含 ~14,991 个节点及 ~467 个减压止回阀门的超大真实规模市政给水管网（`epanet-cases`），解决传统基于需求驱动（DDA）在局部断水期爆出 -500 m 负压假解崩溃的故障，修复基于压力驱动分析（PDA）稀疏 GGA 矩阵奇异问题并输出脆弱度排序。",
+  "inputs_spec": [
+    {
+      "path": "inputs/mega_water_15k.inp",
+      "format": "EPANET-INP",
+      "description": "超大规模高环状与大量控制阀共存的实际市政供水管网（含 2 处水厂减产与 3 处干管停水孤岛测试场景）。"
+    },
+    {
+      "path": "inputs/pda_pressure_rules.yaml",
+      "format": "YAML",
+      "description": "PDA Wagner 分段平滑需水释放曲线边界（P_min=0 m, P_req=18 m）与计算耗时上限（<= 60 s）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "采用 PDA 模式核算实际可供水量，严禁再把实际严重缺水低压节点水压硬算成极深负压（-100 m 级伪解）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "出现拓扑孤立无水连接分量必须通过先期图遍历隔离剔除或合规正则化处理（不可丢弃有效连通节点数据）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全网全部 14,991 节点求解与阀门逻辑重估单步需在 60 秒内高精度收敛完成。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/sparse_pda_solver.py",
+      "/work/out/vulnerability_ranking.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：万节点级大型市政管网（~15k 节点 / ~467 阀）PDA 稀疏 GGA 收敛修复与脆弱评估\n- **所属环境**：`S19` 水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境\n- **业务领域**：水电领域（水电领域-大规模供水管网高稳健求解）｜**任务类型**：`debugging`｜**难度**：`hard`\n\n## 1. 核心能力目标\n面向含 ~14,991 个节点及 ~467 个减压止回阀门的超大真实规模市政给水管网（`epanet-cases`），解决传统基于需求驱动（DDA）在局部断水期爆出 -500 m 负压假解崩溃的故障，修复基于压力驱动分析（PDA）稀疏 GGA 矩阵奇异问题并输出脆弱度排序。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/mega_water_15k.inp` (`EPANET-INP`): 超大规模高环状与大量控制阀共存的实际市政供水管网（含 2 处水厂减产与 3 处干管停水孤岛测试场景）。\n  - `inputs/pda_pressure_rules.yaml` (`YAML`): PDA Wagner 分段平滑需水释放曲线边界（P_min=0 m, P_req=18 m）与计算耗时上限（<= 60 s）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 采用 PDA 模式核算实际可供水量，严禁再把实际严重缺水低压节点水压硬算成极深负压（-100 m 级伪解）。\n  - **`R-02`**: 出现拓扑孤立无水连接分量必须通过先期图遍历隔离剔除或合规正则化处理（不可丢弃有效连通节点数据）。\n  - **`R-03`**: 全网全部 14,991 节点求解与阀门逻辑重估单步需在 60 秒内高精度收敛完成。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/sparse_pda_solver.py`\n  - `/work/out/vulnerability_ranking.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```python``` 围栏并确保完整闭合）。"
+}

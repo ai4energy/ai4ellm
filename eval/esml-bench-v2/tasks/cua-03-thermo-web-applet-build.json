@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "cua-03-thermo-web-applet-build",
+  "title": "工程热力学朗肯/布雷顿循环交互式教学网页工具代码构建与测试",
+  "env_code": "S5",
+  "env_id": "ai4energy/aigc-teaching/course-factory",
+  "env_name": "CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-热力学互动仿真应用开发",
+  "difficulty": "easy",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Manim Community / FFmpeg",
+    "Jupyter / nbconvert",
+    "Python 3.11 (playwright, pillow, scipy)",
+    "TTS/ASR Alignment Evaluator"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "基于科学后端水蒸气/理想气体物性引擎与前端交互框架构建静态脱机可运行的工程热力学循环教学微应用并通过无头浏览器 E2E 测试。",
+  "inputs_spec": [
+    {
+      "path": "inputs/thermo_ui_spec.json",
+      "format": "JSON",
+      "description": "教学应用所需的参数调节范围（主汽压力 5-25 MPa、温度 400-600 ℃）、T-s 图输出点与测试验证套件。"
+    },
+    {
+      "path": "inputs/steam_reference_table.csv",
+      "format": "CSV",
+      "description": "用于校验浏览器前端计算与卡诺/朗肯理论一致性的基准饱和水蒸气物性采样表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "朗肯循环净热效率与净输出比功计算必须与 CoolProp/标准水蒸气物性表一致（误差 <= 0.5%）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "前端 Playwright 无头测试必须零 Console Error 且在任意边界滑块极值下正确绘出完整闭环 T-s 多边形。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不依赖外网 CDN 资源，完全离线单包本地可打开运行。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/thermo_app/",
+      "/work/out/e2e_test_results.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：工程热力学朗肯/布雷顿循环交互式教学网页工具代码构建与测试\n- **所属环境**：`S5` CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境\n- **业务领域**：火电领域（火电领域-热力学互动仿真应用开发）｜**任务类型**：`modeling`｜**难度**：`easy`\n\n## 1. 核心能力目标\n基于科学后端水蒸气/理想气体物性引擎与前端交互框架构建静态脱机可运行的工程热力学循环教学微应用并通过无头浏览器 E2E 测试。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/thermo_ui_spec.json` (`JSON`): 教学应用所需的参数调节范围（主汽压力 5-25 MPa、温度 400-600 ℃）、T-s 图输出点与测试验证套件。\n  - `inputs/steam_reference_table.csv` (`CSV`): 用于校验浏览器前端计算与卡诺/朗肯理论一致性的基准饱和水蒸气物性采样表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 朗肯循环净热效率与净输出比功计算必须与 CoolProp/标准水蒸气物性表一致（误差 <= 0.5%）。\n  - **`R-02`**: 前端 Playwright 无头测试必须零 Console Error 且在任意边界滑块极值下正确绘出完整闭环 T-s 多边形。\n  - **`R-03`**: 不依赖外网 CDN 资源，完全离线单包本地可打开运行。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/thermo_app/`\n  - `/work/out/e2e_test_results.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

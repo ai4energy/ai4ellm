@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mkt-04-csp-incremental-lstm-dict",
+  "title": "高辐照园区聚光光热（CSP）增量学习预测与光伏字典误差修正",
+  "env_code": "S9",
+  "env_id": "ai4energy/power-market/vpp-lmp-forecast",
+  "env_name": "VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-光热电站漂移增量在线预测",
+  "difficulty": "easy",
+  "task_type": "modeling",
+  "task_stage": "commissioning",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lightgbm, torch, scikit-learn, scipy, pyomo)",
+    "NATS / Timescale Mock Harness",
+    "HiGHS"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "采用 AP 聚类样本精选与增量在线更新算法消除传感器老化和镜场积灰造成的光热/光伏功率预测系统性漂移，目标测试准确率 > 91%。",
+  "inputs_spec": [
+    {
+      "path": "inputs/csp_soiling_drift.csv",
+      "format": "CSV",
+      "description": "经历 3 次沙尘暴积灰与定期清洗周期的 6 个月直接法向辐照（DNI）与光热/光伏集热发电功率序列。"
+    },
+    {
+      "path": "inputs/collector_optical_bounds.yaml",
+      "format": "YAML",
+      "description": "聚光集热场几何截光面积、理论光学转换效率上限及镜面清洗维护时间戳窗口。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "增量权重更新和字典误差查表不得越权读取未来时段观测功率标签。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "光热储热系统热功率转化预测结果不得超过给定集热场最大聚光面积乘以 DNI 与理论上限光学效率。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "测试集均方根准确率 1 - RMSE/P_cap 需达到 >= 91.0%（相对静态基线显著修正漂移）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/incremental_predictions.csv",
+      "/work/out/drift_correction_stats.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：高辐照园区聚光光热（CSP）增量学习预测与光伏字典误差修正\n- **所属环境**：`S9` VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境\n- **业务领域**：电网领域（电网领域-光热电站漂移增量在线预测）｜**任务类型**：`modeling`｜**难度**：`easy`\n\n## 1. 核心能力目标\n采用 AP 聚类样本精选与增量在线更新算法消除传感器老化和镜场积灰造成的光热/光伏功率预测系统性漂移，目标测试准确率 > 91%。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/csp_soiling_drift.csv` (`CSV`): 经历 3 次沙尘暴积灰与定期清洗周期的 6 个月直接法向辐照（DNI）与光热/光伏集热发电功率序列。\n  - `inputs/collector_optical_bounds.yaml` (`YAML`): 聚光集热场几何截光面积、理论光学转换效率上限及镜面清洗维护时间戳窗口。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 增量权重更新和字典误差查表不得越权读取未来时段观测功率标签。\n  - **`R-02`**: 光热储热系统热功率转化预测结果不得超过给定集热场最大聚光面积乘以 DNI 与理论上限光学效率。\n  - **`R-03`**: 测试集均方根准确率 1 - RMSE/P_cap 需达到 >= 91.0%（相对静态基线显著修正漂移）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/incremental_predictions.csv`\n  - `/work/out/drift_correction_stats.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

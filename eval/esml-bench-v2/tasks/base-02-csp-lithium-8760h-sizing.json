@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "base-02-csp-lithium-8760h-sizing",
+  "title": "700 MW 风光热储大基地“区域收缩-内层退化”双层定容与 8760h 保证率优化",
+  "env_code": "S17",
+  "env_id": "ai4energy/large-base-renewables/base-storage-wake-polysilicon",
+  "env_name": "沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-沙戈荒风光热氢氨协同规划",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "grid",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (scipy.optimize, pyomo, highs, torch)",
+    "Julia 1.11 (JuMP, Plasmo.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1800,
+  "capability_target": "对接受端直流送电曲线与资本金 IRR 红线，结合“外层区域收缩 + 内层考虑退化/老化约束的 MINLP”求解 GWh 级熔盐储热+锂电+氢氨协同定容（使 8760h 保证率提升 >= 5%）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/base_700mw_profile_8760.csv",
+      "format": "CSV",
+      "description": "代表 8 种气候模态的 8760h 光照/DNI/风资源序列与受端特高压直流送电目标通道边界。"
+    },
+    {
+      "path": "inputs/tech_econ_lcoe_params.yaml",
+      "format": "YAML",
+      "description": "200 MW PV + 400 MW Wind + 100 MW 光热（25,300 t 熔盐基础基准）与锂电/制氢/绿氨外送全生命周期折旧及 IRR 红线。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "严格计及 >= 20% 基地内自消纳指标及 80–85% 综合新能源消纳下限，通道不可突破送出最大物理限额。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "对比仅配置单一类型储能基准，协同“熔盐光热储热+电化学储能（或绿氢氨化学外送）”必须实测提升 8760h 送电保证率 >= 5%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "外层规划方案必须严格保障项目全生命周期资本金 IRR 不低于基准收益红线。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/bilevel_optimal_config.json",
+      "/work/out/dispatch_guarantee_8760.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：700 MW 风光热储大基地“区域收缩-内层退化”双层定容与 8760h 保证率优化\n- **所属环境**：`S17` 沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境\n- **业务领域**：新能源（新能源-沙戈荒风光热氢氨协同规划）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n对接受端直流送电曲线与资本金 IRR 红线，结合“外层区域收缩 + 内层考虑退化/老化约束的 MINLP”求解 GWh 级熔盐储热+锂电+氢氨协同定容（使 8760h 保证率提升 >= 5%）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/base_700mw_profile_8760.csv` (`CSV`): 代表 8 种气候模态的 8760h 光照/DNI/风资源序列与受端特高压直流送电目标通道边界。\n  - `inputs/tech_econ_lcoe_params.yaml` (`YAML`): 200 MW PV + 400 MW Wind + 100 MW 光热（25,300 t 熔盐基础基准）与锂电/制氢/绿氨外送全生命周期折旧及 IRR 红线。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 严格计及 >= 20% 基地内自消纳指标及 80–85% 综合新能源消纳下限，通道不可突破送出最大物理限额。\n  - **`R-02`**: 对比仅配置单一类型储能基准，协同“熔盐光热储热+电化学储能（或绿氢氨化学外送）”必须实测提升 8760h 送电保证率 >= 5%。\n  - **`R-03`**: 外层规划方案必须严格保障项目全生命周期资本金 IRR 不低于基准收益红线。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/bilevel_optimal_config.json`\n  - `/work/out/dispatch_guarantee_8760.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

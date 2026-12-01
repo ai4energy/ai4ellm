@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "conv-05-fenc-mea-catalyst-polfit",
+  "title": "非贵金属 Fe-N-C 膜电极极化损耗三相分解与铁溶出电压衰退诊断",
+  "env_code": "S20",
+  "env_id": "ai4energy/advanced-conversion/sofc-fenc-ammonia-calypso",
+  "env_name": "SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-无铂氢燃料电池老化审计",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "component",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (ASE, pymatgen, cantera, scipy, numpy)",
+    "Quantum ESPRESSO (pw.x)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "解析质子膜燃料电池用非贵金属 `Fe-N-C` 催化剂膜电极（MEA）老化前后极化曲线与高频阻抗（EIS），定量拆分活化、欧姆与浓差传质三项过电位演化，定位衰减主因及残余寿命拐点。",
+  "inputs_spec": [
+    {
+      "path": "inputs/fenc_mea_polarization_500h.csv",
+      "format": "CSV",
+      "description": "0h / 100h / 300h / 500h 连续运行时序 V-I 极化采样与对应高频欧姆内阻（HFR）实测列表。"
+    },
+    {
+      "path": "inputs/catalyst_degradation_bounds.yaml",
+      "format": "YAML",
+      "description": "理论可逆电动势（O2/H2）、Tafel 斜率合理边界及水淹 vs Fenton 氧化溶铁衰减判定特征阈值。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "极化分解模型必须同时基于真实半对数 Tafel 活化项、HFR 扣除欧姆压降及指数极限电流浓差阻滞项。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "禁止得出随老化推进活性交换电流密度上升或极限扩散电流增加的逆退化物理反常拟合结果。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "清晰区分“不可逆铁溶出活性损失（主导低电密段压降）”与“碳微孔水淹氧传质恶化（主导大电密跌落）”。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/overpotential_decomposition.json",
+      "/work/out/degradation_root_cause.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：非贵金属 Fe-N-C 膜电极极化损耗三相分解与铁溶出电压衰退诊断\n- **所属环境**：`S20` SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境\n- **业务领域**：能源新业态（能源新业态-无铂氢燃料电池老化审计）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n解析质子膜燃料电池用非贵金属 `Fe-N-C` 催化剂膜电极（MEA）老化前后极化曲线与高频阻抗（EIS），定量拆分活化、欧姆与浓差传质三项过电位演化，定位衰减主因及残余寿命拐点。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/fenc_mea_polarization_500h.csv` (`CSV`): 0h / 100h / 300h / 500h 连续运行时序 V-I 极化采样与对应高频欧姆内阻（HFR）实测列表。\n  - `inputs/catalyst_degradation_bounds.yaml` (`YAML`): 理论可逆电动势（O2/H2）、Tafel 斜率合理边界及水淹 vs Fenton 氧化溶铁衰减判定特征阈值。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 极化分解模型必须同时基于真实半对数 Tafel 活化项、HFR 扣除欧姆压降及指数极限电流浓差阻滞项。\n  - **`R-02`**: 禁止得出随老化推进活性交换电流密度上升或极限扩散电流增加的逆退化物理反常拟合结果。\n  - **`R-03`**: 清晰区分“不可逆铁溶出活性损失（主导低电密段压降）”与“碳微孔水淹氧传质恶化（主导大电密跌落）”。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/overpotential_decomposition.json`\n  - `/work/out/degradation_root_cause.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

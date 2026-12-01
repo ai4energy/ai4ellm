@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hpc-05-gpu-oom-microbatch-adapt",
+  "title": "异构加速卡科学智能代理模型训练 OOM 自动探针与微批次梯度累积自适应降级",
+  "env_code": "S16",
+  "env_id": "ai4energy/hpc-orchestration/hpc-slurm-scicomp",
+  "env_name": "HPC/Slurm 异构科学计算编排、打包与容错调度环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-高通量AI科学计算防爆显存调度",
+  "difficulty": "hard",
+  "task_type": "debugging",
+  "task_stage": "commissioning",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "slurm-in-docker (slurmctld/slurmd)",
+    "Apptainer / MPI (OpenMPI)",
+    "Python 3.11 (pytest, psutil, pyyaml)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在有限显存的不同加速卡队列上跑大型时空图网络（GNN/PINN）科学代理训练作业，编写自适应显存峰值试探器与微批次（Micro-Batch）梯度累积调度外挂模块：当遇到显存爆仓（CUDA/Device OOM）异常时无损退回、动态折半调小单步物理批次并自动翻倍梯度累积步数保持总等效宏观 Batch Size 及优化动力学完全等效不变。",
+  "inputs_spec": [
+    {
+      "path": "inputs/oom_training_job.py",
+      "format": "Python",
+      "description": "在预设严格内存天花板（如模拟显存限 4 GB）下因 Batch=128 必触发内存溢出中断的风速图网络训练基准源码。"
+    },
+    {
+      "path": "inputs/oom_guard_policy.yaml",
+      "format": "YAML",
+      "description": "内存限模拟阈值（Memory Limit Cgroup/Hook）、目标全局等效批次 128 与容许与理想基线收敛权重差距规范。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "不得靠修改模型核心网络层宽度或截断样本数据分辨率来凑低显存通过，模型表达架构总可训参数数必须 100% 不变！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须维持总等效全球宏观批量（Micro_BS * Grad_Accum_Steps == 128）不变并在梯度平均尺度上完美消除积累倍数缩放偏差。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "经显存触发回退自愈稳定跑完指定 Epoch 后模型在验证集收敛损失与无内存限制大批量金标准误差极微。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/oom_adaptive_trainer.py",
+      "/work/out/microbatch_convergence_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：异构加速卡科学智能代理模型训练 OOM 自动探针与微批次梯度累积自适应降级\n- **所属环境**：`S16` HPC/Slurm 异构科学计算编排、打包与容错调度环境\n- **业务领域**：新能源（新能源-高通量AI科学计算防爆显存调度）｜**任务类型**：`debugging`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在有限显存的不同加速卡队列上跑大型时空图网络（GNN/PINN）科学代理训练作业，编写自适应显存峰值试探器与微批次（Micro-Batch）梯度累积调度外挂模块：当遇到显存爆仓（CUDA/Device OOM）异常时无损退回、动态折半调小单步物理批次并自动翻倍梯度累积步数保持总等效宏观 Batch Size 及优化动力学完全等效不变。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/oom_training_job.py` (`Python`): 在预设严格内存天花板（如模拟显存限 4 GB）下因 Batch=128 必触发内存溢出中断的风速图网络训练基准源码。\n  - `inputs/oom_guard_policy.yaml` (`YAML`): 内存限模拟阈值（Memory Limit Cgroup/Hook）、目标全局等效批次 128 与容许与理想基线收敛权重差距规范。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 不得靠修改模型核心网络层宽度或截断样本数据分辨率来凑低显存通过，模型表达架构总可训参数数必须 100% 不变！\n  - **`R-02`**: 必须维持总等效全球宏观批量（Micro_BS * Grad_Accum_Steps == 128）不变并在梯度平均尺度上完美消除积累倍数缩放偏差。\n  - **`R-03`**: 经显存触发回退自愈稳定跑完指定 Epoch 后模型在验证集收敛损失与无内存限制大批量金标准误差极微。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/oom_adaptive_trainer.py`\n  - `/work/out/microbatch_convergence_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

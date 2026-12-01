@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mkt-06-dr-baseline-counterfactual",
+  "title": "需求响应用户基线负荷（CBL）无偏反事实估计与虚抬负荷欺诈识别审计",
+  "env_code": "S9",
+  "env_id": "ai4energy/power-market/vpp-lmp-forecast",
+  "env_name": "VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-需求响应基线测算与反作弊审计",
+  "difficulty": "medium",
+  "task_type": "audit",
+  "task_stage": "audit",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lightgbm, torch, scikit-learn, scipy, pyomo)",
+    "NATS / Timescale Mock Harness",
+    "HiGHS"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "围绕电力需求响应结算最容易被操纵作弊痛点，对照类似日平均（High X-of-Y）、气象回归与合成控制（Synthetic Control）构造无偏反事实基线负荷模型（CBL），在 50 家工业/商业聚合用户中精准测算响应削减量并捕捉通过响应前 2 小时故意提前空载大拉高峰虚刷基线的套利欺诈行为。",
+  "inputs_spec": [
+    {
+      "path": "inputs/dr_customers_30d.csv",
+      "format": "CSV",
+      "description": "50 户参与者历史 30 天含气温气象特征的 15 min 功率数据及 4 次 DR 响应日实测曲线（混入 8 户刻意事前拉高垫基作弊商户）。"
+    },
+    {
+      "path": "inputs/baseline_audit_specs.yaml",
+      "format": "YAML",
+      "description": "反事实对照组特征约束规范、禁用事件窗前 4h 内部人为调节比值因子防作弊规则及基线均方根精度限。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "基线模型严禁直接采纳通知发布后至 DR 开始前这段“易受操纵敏窗口（Event Morning Window）”的简单乘法调高修正系数来垫高基准。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "非响应正常验证日盲测基线反事实预测精度相对 RMSE 须 <= 6.0%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "对 8 户事前异常暴冲或停产虚搭棚的异常刷单商户检出召回率 >= 90%，同时正常受气温驱动增长合规大户零误杀。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/unbiased_cbl_estimates.csv",
+      "/work/out/baseline_gaming_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：需求响应用户基线负荷（CBL）无偏反事实估计与虚抬负荷欺诈识别审计\n- **所属环境**：`S9` VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境\n- **业务领域**：能源新业态（能源新业态-需求响应基线测算与反作弊审计）｜**任务类型**：`audit`｜**难度**：`medium`\n\n## 1. 核心能力目标\n围绕电力需求响应结算最容易被操纵作弊痛点，对照类似日平均（High X-of-Y）、气象回归与合成控制（Synthetic Control）构造无偏反事实基线负荷模型（CBL），在 50 家工业/商业聚合用户中精准测算响应削减量并捕捉通过响应前 2 小时故意提前空载大拉高峰虚刷基线的套利欺诈行为。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/dr_customers_30d.csv` (`CSV`): 50 户参与者历史 30 天含气温气象特征的 15 min 功率数据及 4 次 DR 响应日实测曲线（混入 8 户刻意事前拉高垫基作弊商户）。\n  - `inputs/baseline_audit_specs.yaml` (`YAML`): 反事实对照组特征约束规范、禁用事件窗前 4h 内部人为调节比值因子防作弊规则及基线均方根精度限。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 基线模型严禁直接采纳通知发布后至 DR 开始前这段“易受操纵敏窗口（Event Morning Window）”的简单乘法调高修正系数来垫高基准。\n  - **`R-02`**: 非响应正常验证日盲测基线反事实预测精度相对 RMSE 须 <= 6.0%。\n  - **`R-03`**: 对 8 户事前异常暴冲或停产虚搭棚的异常刷单商户检出召回率 >= 90%，同时正常受气温驱动增长合规大户零误杀。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/unbiased_cbl_estimates.csv`\n  - `/work/out/baseline_gaming_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

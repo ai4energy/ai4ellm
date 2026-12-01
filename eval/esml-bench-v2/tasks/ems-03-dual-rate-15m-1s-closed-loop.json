@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ems-03-dual-rate-15m-1s-closed-loop",
+  "title": "园区能源站 15 分钟滚动平衡与 1 秒级实时闭环协同解耦控制",
+  "env_code": "S10",
+  "env_id": "ai4energy/ems-dispatch/multi-timescale-mpc",
+  "env_name": "零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-跨采样率微网双闭环控制",
+  "difficulty": "medium",
+  "task_type": "control",
+  "task_stage": "commissioning",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, cvxpy, casadi, numpy)",
+    "Julia 1.11 (JuMP, HiGHS, Ipopt)",
+    "paho-mqtt / SQLite"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "设计融合上层 15 min 滑动窗口经济 MPC 与底层 1 s 实时功率追踪的跨时间尺度协议，消除快变冲击下的 SOC 失稳。",
+  "inputs_spec": [
+    {
+      "path": "inputs/fast_disturbance_1s.csv",
+      "format": "CSV",
+      "description": "2 小时（7,200 点）1 秒级光伏云团遮挡突变与冲击负荷实测功率序列（kW）。"
+    },
+    {
+      "path": "inputs/ems_interface_spec.json",
+      "format": "JSON",
+      "description": "15 min 窗口参考设定接口、储能充放电速率限制与 11 类标准交互工具签名。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "上层 MPC 严格按 900 s 周期滚动更新，下层秒级追踪不得偷看未来时刻真实云团阶跃值。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "全程 7,200 s 内电池 SOC 严格处于 [0.10, 0.90]，母线联络线功率偏差峰谷平滑率 >= 70%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "单步 1 s 闭环控制计算耗时平均值须 < 20 ms。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/closed_loop_1s_trace.csv",
+      "/work/out/ctrl_metrics.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：园区能源站 15 分钟滚动平衡与 1 秒级实时闭环协同解耦控制\n- **所属环境**：`S10` 零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境\n- **业务领域**：电网领域（电网领域-跨采样率微网双闭环控制）｜**任务类型**：`control`｜**难度**：`medium`\n\n## 1. 核心能力目标\n设计融合上层 15 min 滑动窗口经济 MPC 与底层 1 s 实时功率追踪的跨时间尺度协议，消除快变冲击下的 SOC 失稳。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/fast_disturbance_1s.csv` (`CSV`): 2 小时（7,200 点）1 秒级光伏云团遮挡突变与冲击负荷实测功率序列（kW）。\n  - `inputs/ems_interface_spec.json` (`JSON`): 15 min 窗口参考设定接口、储能充放电速率限制与 11 类标准交互工具签名。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 上层 MPC 严格按 900 s 周期滚动更新，下层秒级追踪不得偷看未来时刻真实云团阶跃值。\n  - **`R-02`**: 全程 7,200 s 内电池 SOC 严格处于 [0.10, 0.90]，母线联络线功率偏差峰谷平滑率 >= 70%。\n  - **`R-03`**: 单步 1 s 闭环控制计算耗时平均值须 < 20 ms。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/closed_loop_1s_trace.csv`\n  - `/work/out/ctrl_metrics.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

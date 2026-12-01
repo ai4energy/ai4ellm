@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "dsl-05-unit-dimensional-typecheck",
+  "title": "基于多重分派与量纲静态类型检查的零运行时开销能源计算 DSL 构建",
+  "env_code": "S15",
+  "env_id": "ai4energy/scientific-dsl/sicp-ops-op2-compiler",
+  "env_name": "科学计算 DSL、解释器与网格并行代码生成（SICP + OPS/OP2）环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-科学计算物理量纲安全DSL",
+  "difficulty": "easy",
+  "task_type": "compilation",
+  "task_stage": "design",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Julia 1.11 (Symbolics.jl, ForwardDiff.jl, LLVM)",
+    "Python 3.11 (pymbolic, ctypes/cffi, pytest)",
+    "g++ / OpenMP / CMake",
+    "OPS / OP2 Stencil Runtime Stub"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "依托 SICP 数据抽象与 Julia/Python 静态类型与分派思想构建嵌入式工程物理量纲安全检查层（SI 7 基本量纲向量 `[L, M, T, I, Theta, N, J]`），在编译期/图构建阶段即精准捕获功、热、流量等加减混算维度灾难并生成零额外运行惩罚字节码。",
+  "inputs_spec": [
+    {
+      "path": "inputs/equation_kernels_suite.json",
+      "format": "JSON",
+      "description": "包含 20 个合法热电力学公式节点与 10 个刻意混杂错误工程量纲算式的 AST 测试套件。"
+    },
+    {
+      "path": "inputs/si_unit_registry.yaml",
+      "format": "YAML",
+      "description": "含常见能源衍生量（MPa, bar, kWh, MJ, Nm3/h, W/(m·K)）的精确基本量纲指数与换算倍率注册字典。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "10 条恶意错配量纲表达式（如功率+能量、绝压+速度）必须在编译/静态阶段 100% 拦截报错并定位错误操作符节点。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "20 条异名同量纲合法换算（例如 `bar * m3/s + kW`）必须自动化简为标准 SI 乘法算式并在实际循环求解阶段剥离量纲封装达到零额外运行耗时惩罚。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "非线性超越函数（如 `exp(x)`/`log(x)`/`sin(x)`）输入端强制检验无量纲纯数要求。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/dimensional_dsl.py",
+      "/work/out/static_typecheck_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：基于多重分派与量纲静态类型检查的零运行时开销能源计算 DSL 构建\n- **所属环境**：`S15` 科学计算 DSL、解释器与网格并行代码生成（SICP + OPS/OP2）环境\n- **业务领域**：电网领域（电网领域-科学计算物理量纲安全DSL）｜**任务类型**：`compilation`｜**难度**：`easy`\n\n## 1. 核心能力目标\n依托 SICP 数据抽象与 Julia/Python 静态类型与分派思想构建嵌入式工程物理量纲安全检查层（SI 7 基本量纲向量 `[L, M, T, I, Theta, N, J]`），在编译期/图构建阶段即精准捕获功、热、流量等加减混算维度灾难并生成零额外运行惩罚字节码。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/equation_kernels_suite.json` (`JSON`): 包含 20 个合法热电力学公式节点与 10 个刻意混杂错误工程量纲算式的 AST 测试套件。\n  - `inputs/si_unit_registry.yaml` (`YAML`): 含常见能源衍生量（MPa, bar, kWh, MJ, Nm3/h, W/(m·K)）的精确基本量纲指数与换算倍率注册字典。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 10 条恶意错配量纲表达式（如功率+能量、绝压+速度）必须在编译/静态阶段 100% 拦截报错并定位错误操作符节点。\n  - **`R-02`**: 20 条异名同量纲合法换算（例如 `bar * m3/s + kW`）必须自动化简为标准 SI 乘法算式并在实际循环求解阶段剥离量纲封装达到零额外运行耗时惩罚。\n  - **`R-03`**: 非线性超越函数（如 `exp(x)`/`log(x)`/`sin(x)`）输入端强制检验无量纲纯数要求。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/dimensional_dsl.py`\n  - `/work/out/static_typecheck_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hpc-03-apptainer-portable-def-audit",
+  "title": "异构科研计算跨机容器打包（Apptainer .def）静态宿主隔离与离线可构建审计",
+  "env_code": "S16",
+  "env_id": "ai4energy/hpc-orchestration/hpc-slurm-scicomp",
+  "env_name": "HPC/Slurm 异构科学计算编排、打包与容错调度环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-超算容器安全可重现审计",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "slurm-in-docker (slurmctld/slurmd)",
+    "Apptainer / MPI (OpenMPI)",
+    "Python 3.11 (pytest, psutil, pyyaml)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "编写并静态审计可在离线超算中心无 root 重建运行的科学软件容器定义清单，自动检出与封堵绝对宿主机路径绑定和在线 apt 漂移隐患。",
+  "inputs_spec": [
+    {
+      "path": "inputs/flawed_recipes/",
+      "format": "DEF/Dockerfile",
+      "description": "8 份包含宿主库混连、非锁定包源、明文密钥和缺失运行时自检的劣质容器描述文件。"
+    },
+    {
+      "path": "inputs/security_policy_rules.yaml",
+      "format": "YAML",
+      "description": "超算离线容器合规基准规则库（禁用宿主机绝对用户目录绑定、版本锁定与 %test 自检清单）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须精确检出全部未经锁定的模糊版本安装指令、明文密码环境变量及绝对个人用户目录绑定。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "改造后的容器描述文件必须满足离线私有轮子缓存安装约定与内置健康自检节段（`%test`）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "所有基础镜像必须锚定为 `Ubuntu 22.04` 以上指定消化摘要（SHA256）或明确锁定标签。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/recipe_audit_findings.json",
+      "/work/out/hardened_apptainer.def"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：异构科研计算跨机容器打包（Apptainer .def）静态宿主隔离与离线可构建审计\n- **所属环境**：`S16` HPC/Slurm 异构科学计算编排、打包与容错调度环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-超算容器安全可重现审计）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n编写并静态审计可在离线超算中心无 root 重建运行的科学软件容器定义清单，自动检出与封堵绝对宿主机路径绑定和在线 apt 漂移隐患。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/flawed_recipes/` (`DEF/Dockerfile`): 8 份包含宿主库混连、非锁定包源、明文密钥和缺失运行时自检的劣质容器描述文件。\n  - `inputs/security_policy_rules.yaml` (`YAML`): 超算离线容器合规基准规则库（禁用宿主机绝对用户目录绑定、版本锁定与 %test 自检清单）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须精确检出全部未经锁定的模糊版本安装指令、明文密码环境变量及绝对个人用户目录绑定。\n  - **`R-02`**: 改造后的容器描述文件必须满足离线私有轮子缓存安装约定与内置健康自检节段（`%test`）。\n  - **`R-03`**: 所有基础镜像必须锚定为 `Ubuntu 22.04` 以上指定消化摘要（SHA256）或明确锁定标签。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/recipe_audit_findings.json`\n  - `/work/out/hardened_apptainer.def`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```shell``` 围栏并确保完整闭合）。"
+}

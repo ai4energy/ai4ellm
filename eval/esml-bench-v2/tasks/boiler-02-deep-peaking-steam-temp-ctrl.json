@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "boiler-02-deep-peaking-steam-temp-ctrl",
+  "title": "30% 深调工况再热/过热汽温双级喷水减温串级抗扰控制",
+  "env_code": "S13",
+  "env_id": "ai4energy/thermal-power/supercritical-boiler-sim",
+  "env_name": "600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-煤电灵活性深调汽温控制",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenModelica (omc)",
+    "esml-cli",
+    "Julia 1.11 (ThermoPower/Clara, ModelingToolkit.jl)",
+    "Python 3.11 (control, scipy, CoolProp)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "在 30%–50% 快速升/降负荷深度调峰时，设计带燃料-风量前馈的双级喷水减温串级 PID/MPC 控制器抑制过热汽温飞升。",
+  "inputs_spec": [
+    {
+      "path": "inputs/boiler_superheater_plant.mo",
+      "format": "Modelica",
+      "description": "600MW 锅炉三级过热器与双级喷水减温器非线性动态辨识仿真体。"
+    },
+    {
+      "path": "inputs/agc_load_ramp.csv",
+      "format": "CSV",
+      "description": "包含 2%/min 深度调峰升/降负荷及磨煤机启停扰动的 3,600 s AGC 指令序列。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "末级过热汽温偏差在全 3,600 s 变负荷期间最大瞬态波动不得超过 +/- 5.0 ℃，稳态 <= +/- 1.5 ℃。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "喷水减温总流量占主汽流量比必须控制在 <= 8% 经济上限之内，严禁靠持续满开减温水耗损循环热效率。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不得使用未来时刻 AGC 阶跃超前非因果输入。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/steam_temp_ctrl.py",
+      "/work/out/ramp_response_trace.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：30% 深调工况再热/过热汽温双级喷水减温串级抗扰控制\n- **所属环境**：`S13` 600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境\n- **业务领域**：火电领域（火电领域-煤电灵活性深调汽温控制）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在 30%–50% 快速升/降负荷深度调峰时，设计带燃料-风量前馈的双级喷水减温串级 PID/MPC 控制器抑制过热汽温飞升。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/boiler_superheater_plant.mo` (`Modelica`): 600MW 锅炉三级过热器与双级喷水减温器非线性动态辨识仿真体。\n  - `inputs/agc_load_ramp.csv` (`CSV`): 包含 2%/min 深度调峰升/降负荷及磨煤机启停扰动的 3,600 s AGC 指令序列。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 末级过热汽温偏差在全 3,600 s 变负荷期间最大瞬态波动不得超过 +/- 5.0 ℃，稳态 <= +/- 1.5 ℃。\n  - **`R-02`**: 喷水减温总流量占主汽流量比必须控制在 <= 8% 经济上限之内，严禁靠持续满开减温水耗损循环热效率。\n  - **`R-03`**: 不得使用未来时刻 AGC 阶跃超前非因果输入。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/steam_temp_ctrl.py`\n  - `/work/out/ramp_response_trace.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```python``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "dc-02-crah-server-thermal-mpc",
+  "title": "批处理算力冲击下机房精密空调 CRAH 送风与冷水温滚动 MPC 协同控制",
+  "env_code": "S21",
+  "env_id": "ai4energy/datacenter-energy/liquid-cooling-compute-power",
+  "env_name": "智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-机房精密空调抗热冲击MPC",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (SALib, casadi, acados, lightgbm, numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在突发 AI 推理/训练高密集群负载阶跃冲击与室外气象漂移条件下，联合优化 CRAH 风机送风温/量及二次冷却水供水温度滚动 MPC，压低制冷 PUE 并保证服务器进风温差零越限。",
+  "inputs_spec": [
+    {
+      "path": "inputs/crah_thermal_rc_model.json",
+      "format": "JSON",
+      "description": "对齐 `crah_mpc` 的数据中心机柜-冷热通道-冷却盘管多节点集中参数热网络矩阵。"
+    },
+    {
+      "path": "inputs/it_batch_spike_24h.csv",
+      "format": "CSV",
+      "description": "24 小时（5 min 步长）高密算力突发批处理热流冲击与室外湿球温度实测数据。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "任何时刻任意热点服务器机柜进风温度必须严格 <= 27.0 ℃（ASHRAE A1 红线），相对湿度与露点温差 >= 2.0 ℃ 防结露。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须利用冷却水温度提升扩大冷水机组蒸发效率并计入风机功率立方律权衡，不得违规调大风速刷虚假低 PUE。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "MPC 严格按因果当前及过去时刻状态向前预测，禁止未来负载突发直接泄露给控制器。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/crah_mpc_trace.csv",
+      "/work/out/cooling_pue_kpi.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：批处理算力冲击下机房精密空调 CRAH 送风与冷水温滚动 MPC 协同控制\n- **所属环境**：`S21` 智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境\n- **业务领域**：能源新业态（能源新业态-机房精密空调抗热冲击MPC）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在突发 AI 推理/训练高密集群负载阶跃冲击与室外气象漂移条件下，联合优化 CRAH 风机送风温/量及二次冷却水供水温度滚动 MPC，压低制冷 PUE 并保证服务器进风温差零越限。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/crah_thermal_rc_model.json` (`JSON`): 对齐 `crah_mpc` 的数据中心机柜-冷热通道-冷却盘管多节点集中参数热网络矩阵。\n  - `inputs/it_batch_spike_24h.csv` (`CSV`): 24 小时（5 min 步长）高密算力突发批处理热流冲击与室外湿球温度实测数据。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 任何时刻任意热点服务器机柜进风温度必须严格 <= 27.0 ℃（ASHRAE A1 红线），相对湿度与露点温差 >= 2.0 ℃ 防结露。\n  - **`R-02`**: 必须利用冷却水温度提升扩大冷水机组蒸发效率并计入风机功率立方律权衡，不得违规调大风速刷虚假低 PUE。\n  - **`R-03`**: MPC 严格按因果当前及过去时刻状态向前预测，禁止未来负载突发直接泄露给控制器。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/crah_mpc_trace.csv`\n  - `/work/out/cooling_pue_kpi.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

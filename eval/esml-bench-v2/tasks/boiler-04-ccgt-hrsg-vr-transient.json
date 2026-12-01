@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "boiler-04-ccgt-hrsg-vr-transient",
+  "title": "高比例新能源消纳下燃机-余热锅炉（HRSG）变负荷瞬态能耗仿真",
+  "env_code": "S13",
+  "env_id": "ai4energy/thermal-power/supercritical-boiler-sim",
+  "env_name": "600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-燃机调峰瞬态能耗仿真",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenModelica (omc)",
+    "esml-cli",
+    "Julia 1.11 (ThermoPower/Clara, ModelingToolkit.jl)",
+    "Python 3.11 (control, scipy, CoolProp)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "建立“风光突跌补足”大变幅瞬态过程下燃气轮机透平与双压余热锅炉蓄热释放动态能耗数字孪生。",
+  "inputs_spec": [
+    {
+      "path": "inputs/hrsg_gt_transient.json",
+      "format": "JSON",
+      "description": "联合循环热工几何参数（压比、IGV 开度特性、高/低压汽包水容积与受热面金属热容）及风光消纳跌落负荷曲线。"
+    },
+    {
+      "path": "inputs/gas_turbine_ramp_limits.yaml",
+      "format": "YAML",
+      "description": "透平转子热应力允许温升斜率曲线、冷态/热态启动辅助燃油及气耗计算参数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须动态求解高低压汽包储水-蒸汽金属蓄热量变化项，不得静态稳态化处理。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "燃气透平升降速率不得越过热应力转子允许寿命耗损斜率上限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全过程折算发电标准煤耗与启停附加燃料损耗须精确累计积分。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/transient_hrsg_sim.csv",
+      "/work/out/fuel_and_stress_kpi.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：高比例新能源消纳下燃机-余热锅炉（HRSG）变负荷瞬态能耗仿真\n- **所属环境**：`S13` 600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境\n- **业务领域**：新能源（新能源-燃机调峰瞬态能耗仿真）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n建立“风光突跌补足”大变幅瞬态过程下燃气轮机透平与双压余热锅炉蓄热释放动态能耗数字孪生。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/hrsg_gt_transient.json` (`JSON`): 联合循环热工几何参数（压比、IGV 开度特性、高/低压汽包水容积与受热面金属热容）及风光消纳跌落负荷曲线。\n  - `inputs/gas_turbine_ramp_limits.yaml` (`YAML`): 透平转子热应力允许温升斜率曲线、冷态/热态启动辅助燃油及气耗计算参数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须动态求解高低压汽包储水-蒸汽金属蓄热量变化项，不得静态稳态化处理。\n  - **`R-02`**: 燃气透平升降速率不得越过热应力转子允许寿命耗损斜率上限。\n  - **`R-03`**: 全过程折算发电标准煤耗与启停附加燃料损耗须精确累计积分。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/transient_hrsg_sim.csv`\n  - `/work/out/fuel_and_stress_kpi.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

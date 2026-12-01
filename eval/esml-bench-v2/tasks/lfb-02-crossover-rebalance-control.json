@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "lfb-02-crossover-rebalance-control",
+  "title": "液流长时循环离子跨膜渗透 SOC 漂移定量与在线分流/再平衡控制（容量恢复 >= 98%）",
+  "env_code": "S26",
+  "env_id": "ai4energy/long-duration-storage/flow-battery-icrfb-twin",
+  "env_name": "液流电池与长时储能混合数字孪生与电解液再平衡环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-液流储能电解液在线再平衡",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Julia 1.11 (JuMP, HiGHS)",
+    "Python 3.11 (scipy, casadi, numpy)",
+    "522/533-flow-battery-book"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在长达 300 个长时深充深放连续循环中，耦合离子交换膜内菲克（Fick）扩散、电渗曳引及析氢积累引起的正负极活物质跨膜偏置与不对称价态漂移模型，求解最优定期/在线旁路分流再平衡控制与化学还原调控，使系统有效可逆容量恢复并长期保持在初始额定容量的 >= 98%。",
+  "inputs_spec": [
+    {
+      "path": "inputs/membrane_crossover_rates.yaml",
+      "format": "YAML",
+      "description": "阳/阴离子在充放电电场极性反转下的扩散渗透系数、电迁迁移数及两罐初始摩尔浓度基准。"
+    },
+    {
+      "path": "inputs/cycle_duty_300.csv",
+      "format": "CSV",
+      "description": "连续 300 个典型 4–8 小时深度循环调峰工步边界与允许旁路再平衡窗口能耗惩罚指标。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "每一循环均必须严格追踪正极罐和负极罐内全部关键金属离子总摩尔守恒与电荷价态平衡（不可无故凭空创生金属离子）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "所提出的再平衡策略（如定期两罐静态连通液位回流混合、再平衡电化学池调节电流控制）自身电耗与辅助损失须全部计入净能效评估。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "第 300 循环末期实测可用容量保持/恢复比必须 >= 98.0%（同时禁止超压致膜破损穿刺）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/rebalance_controller.py",
+      "/work/out/cycle300_capacity_trajectory.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：液流长时循环离子跨膜渗透 SOC 漂移定量与在线分流/再平衡控制（容量恢复 >= 98%）\n- **所属环境**：`S26` 液流电池与长时储能混合数字孪生与电解液再平衡环境\n- **业务领域**：电网领域（电网领域-液流储能电解液在线再平衡）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在长达 300 个长时深充深放连续循环中，耦合离子交换膜内菲克（Fick）扩散、电渗曳引及析氢积累引起的正负极活物质跨膜偏置与不对称价态漂移模型，求解最优定期/在线旁路分流再平衡控制与化学还原调控，使系统有效可逆容量恢复并长期保持在初始额定容量的 >= 98%。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/membrane_crossover_rates.yaml` (`YAML`): 阳/阴离子在充放电电场极性反转下的扩散渗透系数、电迁迁移数及两罐初始摩尔浓度基准。\n  - `inputs/cycle_duty_300.csv` (`CSV`): 连续 300 个典型 4–8 小时深度循环调峰工步边界与允许旁路再平衡窗口能耗惩罚指标。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 每一循环均必须严格追踪正极罐和负极罐内全部关键金属离子总摩尔守恒与电荷价态平衡（不可无故凭空创生金属离子）。\n  - **`R-02`**: 所提出的再平衡策略（如定期两罐静态连通液位回流混合、再平衡电化学池调节电流控制）自身电耗与辅助损失须全部计入净能效评估。\n  - **`R-03`**: 第 300 循环末期实测可用容量保持/恢复比必须 >= 98.0%（同时禁止超压致膜破损穿刺）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/rebalance_controller.py`\n  - `/work/out/cycle300_capacity_trajectory.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```python``` 围栏并确保完整闭合）。"
+}

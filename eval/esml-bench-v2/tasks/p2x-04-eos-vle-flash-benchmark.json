@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "p2x-04-eos-vle-flash-benchmark",
+  "title": "宽压力区多组分状态方程（PR/SRK/NRTL）三相闪蒸收敛排错与热力一致核验",
+  "env_code": "S8",
+  "env_id": "ai4energy/chemical-process/green-p2x-flowsheet",
+  "env_name": "绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-多相热力学计算",
+  "difficulty": "medium",
+  "task_type": "debugging",
+  "task_stage": "verification",
+  "object_level": "component",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS / Ipopt",
+    "DWSIM CLI",
+    "esml-cli",
+    "Python 3.11 (CoolProp, scipy, networkx)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "诊断并修复含极性水-醇与非极性轻烃/CO2 混合系统在临界露/泡点附近 Rachford-Rice 相分裂闪蒸求解器出现的虚假单相收敛与负液相分数死锁缺陷。",
+  "inputs_spec": [
+    {
+      "path": "inputs/broken_flash_solver.py",
+      "format": "Python",
+      "description": "缺少正切面距离（TPD）检验且易发生微小体积分率越界的 PR-EOS 闪蒸源码。"
+    },
+    {
+      "path": "inputs/vle_benchmark_40pts.json",
+      "format": "JSON",
+      "description": "包含亚临界、近临界点与三相分相边缘在内的 40 组实测气液平衡标定数据集。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "每次计算分裂前必须执行 Michelsen 切平面距离（TPD < 0）相稳定性严格判别。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "收敛解必须保证全组分逸度等式 $\\hat{f}_i^V = \\hat{f}_i^L$ 精确一致（相对偏差 < 1.0e-7），不可凑活停算。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "验证是否遵守 Gibbs-Duhem 面积积分一致检验。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fixed_flash_solver.py",
+      "/work/out/vle_accuracy_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：宽压力区多组分状态方程（PR/SRK/NRTL）三相闪蒸收敛排错与热力一致核验\n- **所属环境**：`S8` 绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-多相热力学计算）｜**任务类型**：`debugging`｜**难度**：`medium`\n\n## 1. 核心能力目标\n诊断并修复含极性水-醇与非极性轻烃/CO2 混合系统在临界露/泡点附近 Rachford-Rice 相分裂闪蒸求解器出现的虚假单相收敛与负液相分数死锁缺陷。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/broken_flash_solver.py` (`Python`): 缺少正切面距离（TPD）检验且易发生微小体积分率越界的 PR-EOS 闪蒸源码。\n  - `inputs/vle_benchmark_40pts.json` (`JSON`): 包含亚临界、近临界点与三相分相边缘在内的 40 组实测气液平衡标定数据集。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 每次计算分裂前必须执行 Michelsen 切平面距离（TPD < 0）相稳定性严格判别。\n  - **`R-02`**: 收敛解必须保证全组分逸度等式 $\\hat{f}_i^V = \\hat{f}_i^L$ 精确一致（相对偏差 < 1.0e-7），不可凑活停算。\n  - **`R-03`**: 验证是否遵守 Gibbs-Duhem 面积积分一致检验。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fixed_flash_solver.py`\n  - `/work/out/vle_accuracy_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "chem-02-coal-power-chem-pyomo-milp",
+  "title": "煤炭矿区自备电厂-变换余热蒸汽-风光储 Pyomo/HiGHS 日内多能调度",
+  "env_code": "S27",
+  "env_id": "ai4energy/coal-chemical-power/coal-chem-shift-integrated",
+  "env_name": "煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-煤电化新多能流日内调度",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, highs, phreeqpython, scipy, scikit-learn)",
+    "Julia 1.11 (JuMP, Oxygen.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在 Pyomo/HiGHS 下构建含变换反应炉中压产汽（~39-98 t/h 级别热回收）、煤矿自备热电联产、化工连续用氢用汽及园内风光储微网的 96 步耦合 MILP 模型。",
+  "inputs_spec": [
+    {
+      "path": "inputs/coal_chem_power_96.json",
+      "format": "JSON",
+      "description": "96 步风光曲线、变换合成工段产汽波动特征、矿区电负荷与自备热电机组多压蒸汽边界。"
+    },
+    {
+      "path": "inputs/steam_network_limits.yaml",
+      "format": "YAML",
+      "description": "高/中/低三级蒸汽母管压力-焓值边界、减温水配比及甲醇生产负荷-产汽联动系数表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "煤化工变换工段余热副产蒸汽随甲醇投料量严格刚性联动，不得违规将其解耦当作独立可调度锅炉。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "高压/中压/低压蒸汽等级管网仅允许经由背压做功透平或减温减压阀单向降级流动（严格热力学第二定律熵增方向）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "严格约束电力、热力及氢气多流态全周期瞬时平衡。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/coal_chem_milp.py",
+      "/work/out/integrated_dispatch_96.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：煤炭矿区自备电厂-变换余热蒸汽-风光储 Pyomo/HiGHS 日内多能调度\n- **所属环境**：`S27` 煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-煤电化新多能流日内调度）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在 Pyomo/HiGHS 下构建含变换反应炉中压产汽（~39-98 t/h 级别热回收）、煤矿自备热电联产、化工连续用氢用汽及园内风光储微网的 96 步耦合 MILP 模型。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/coal_chem_power_96.json` (`JSON`): 96 步风光曲线、变换合成工段产汽波动特征、矿区电负荷与自备热电机组多压蒸汽边界。\n  - `inputs/steam_network_limits.yaml` (`YAML`): 高/中/低三级蒸汽母管压力-焓值边界、减温水配比及甲醇生产负荷-产汽联动系数表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 煤化工变换工段余热副产蒸汽随甲醇投料量严格刚性联动，不得违规将其解耦当作独立可调度锅炉。\n  - **`R-02`**: 高压/中压/低压蒸汽等级管网仅允许经由背压做功透平或减温减压阀单向降级流动（严格热力学第二定律熵增方向）。\n  - **`R-03`**: 严格约束电力、热力及氢气多流态全周期瞬时平衡。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/coal_chem_milp.py`\n  - `/work/out/integrated_dispatch_96.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```python``` 围栏并确保完整闭合）。"
+}

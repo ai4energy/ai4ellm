@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mm-03-multidim-task-matrix-compile",
+  "title": "多技术附件研发任务指标矩阵去重与量纲边界统一编排",
+  "env_code": "S12",
+  "env_id": "ai4energy/multimodal-solution/video-to-spec-pipeline",
+  "env_name": "多模态工程音视频拆解、隐性规格反构与方案生成环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-多方技术任务边界编排",
+  "difficulty": "easy",
+  "task_type": "compilation",
+  "task_stage": "design",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lxml, jsonschema, rapidfuzz, opencv-python-headless)",
+    "FFmpeg",
+    "XSD Validator"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "从多份离散工程附件与技术路线表中抽取跨子课题耦合研发任务，消除重名任务并将指标单位归一化至统一评测矩阵。",
+  "inputs_spec": [
+    {
+      "path": "inputs/project_workpacks.json",
+      "format": "JSON",
+      "description": "来自 4 个分工模块的技术规格摘要、中期指标及验收交付件记录。"
+    },
+    {
+      "path": "inputs/unit_conversion_rules.yaml",
+      "format": "YAML",
+      "description": "能源系统统一工程量纲字典（功率、气耗、比功及效率标准换算规则与冲突选取法则）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "相同研究目标在多个附件重复出现时应合并并保留最严格考核指标，计数不得翻倍。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "同一项任务必须完整给出基准态值、目标值、验证方法与前置依赖模块。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "所有物理单位必须统一为标准化 SI / 国际工程表示。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/unified_task_matrix.json",
+      "/work/out/dedup_merge_log.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：多技术附件研发任务指标矩阵去重与量纲边界统一编排\n- **所属环境**：`S12` 多模态工程音视频拆解、隐性规格反构与方案生成环境\n- **业务领域**：火电领域（火电领域-多方技术任务边界编排）｜**任务类型**：`compilation`｜**难度**：`easy`\n\n## 1. 核心能力目标\n从多份离散工程附件与技术路线表中抽取跨子课题耦合研发任务，消除重名任务并将指标单位归一化至统一评测矩阵。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/project_workpacks.json` (`JSON`): 来自 4 个分工模块的技术规格摘要、中期指标及验收交付件记录。\n  - `inputs/unit_conversion_rules.yaml` (`YAML`): 能源系统统一工程量纲字典（功率、气耗、比功及效率标准换算规则与冲突选取法则）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 相同研究目标在多个附件重复出现时应合并并保留最严格考核指标，计数不得翻倍。\n  - **`R-02`**: 同一项任务必须完整给出基准态值、目标值、验证方法与前置依赖模块。\n  - **`R-03`**: 所有物理单位必须统一为标准化 SI / 国际工程表示。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/unified_task_matrix.json`\n  - `/work/out/dedup_merge_log.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

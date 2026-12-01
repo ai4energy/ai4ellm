@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "nuc-02-smr-decay-eccs-transient",
+  "title": "小型模块化压水堆（SMR）失水/全厂断电非能动余热排出瞬态安全验证",
+  "env_code": "S18",
+  "env_id": "ai4energy/industrial-control-safety/itcc-antisurge-nuclear-waterchem",
+  "env_name": "透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-小型压水堆非能动安全仿真",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "verification",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "phreeqc / phreeqpython",
+    "esml-cli / OpenModelica",
+    "Python 3.11 (scipy, control, networkx, numpy)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "依托 `528-nuclear` 机理框架构造融合衰变热、自然循环热虹吸及非能动安注箱（ECCS）的 SMR 反应堆 SBO+小破口失水瞬态 DAE 模型，校核包壳最高峰温安全裕度。",
+  "inputs_spec": [
+    {
+      "path": "inputs/smr_eccs_model.esml",
+      "format": "ESML/Modelica",
+      "description": "含点堆中子停堆后六组缓发裂变产物衰变热、非能动冷凝器水箱与安注管线特性的基础模型。"
+    },
+    {
+      "path": "inputs/safety_limits.yaml",
+      "format": "YAML",
+      "description": "Zr 燃料包壳极限允许温度（1,477 K）、蒸汽发生器液位阈值与压力容器最高承压。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须完整纳入 ANS 衰变热标准曲线积分方程与主泵惰转后两相自然循环驱动压头（浮升力 vs 流阻）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "禁止为压低峰温而在失水段人为强制引入外部人工有源电动注水泵流量。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "须辨识出触发自然循环建流前安全容积阈值的最敏感几何高度或非能动阀口尺寸参数。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/smr_transient_results.csv",
+      "/work/out/safety_margin_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：小型模块化压水堆（SMR）失水/全厂断电非能动余热排出瞬态安全验证\n- **所属环境**：`S18` 透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境\n- **业务领域**：核电领域（核电领域-小型压水堆非能动安全仿真）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n依托 `528-nuclear` 机理框架构造融合衰变热、自然循环热虹吸及非能动安注箱（ECCS）的 SMR 反应堆 SBO+小破口失水瞬态 DAE 模型，校核包壳最高峰温安全裕度。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/smr_eccs_model.esml` (`ESML/Modelica`): 含点堆中子停堆后六组缓发裂变产物衰变热、非能动冷凝器水箱与安注管线特性的基础模型。\n  - `inputs/safety_limits.yaml` (`YAML`): Zr 燃料包壳极限允许温度（1,477 K）、蒸汽发生器液位阈值与压力容器最高承压。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须完整纳入 ANS 衰变热标准曲线积分方程与主泵惰转后两相自然循环驱动压头（浮升力 vs 流阻）。\n  - **`R-02`**: 禁止为压低峰温而在失水段人为强制引入外部人工有源电动注水泵流量。\n  - **`R-03`**: 须辨识出触发自然循环建流前安全容积阈值的最敏感几何高度或非能动阀口尺寸参数。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/smr_transient_results.csv`\n  - `/work/out/safety_margin_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

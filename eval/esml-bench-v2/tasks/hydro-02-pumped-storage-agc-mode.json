@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hydro-02-pumped-storage-agc-mode",
+  "title": "抽水蓄能电站三工况转换滞留制约与电网调峰填谷 AGC 协同收益优化",
+  "env_code": "S24",
+  "env_id": "ai4energy/hydro-building-hems/pumped-storage-foresee-mpc",
+  "env_name": "抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-抽水蓄能电站多工况优化调度",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "EnergyPlus / aixlib",
+    "Python 3.11 (cvxpy, casadi, scipy, numpy)",
+    "527-pumped-storage-book"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在抽水蓄能电站包含抽水（仅定速恒功率吸电区）、发电（可变负荷有功区间）及调相备用三类互斥运行模式（伴随模式切换最小机械滞留时间与水力冲击切换损失）的严苛约束下，结合上水库实时水位-效率耦合关系求解 96 时段网格峰谷套利加辅助备用收益最大化策略。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pumped_plant_4units.json",
+      "format": "JSON",
+      "description": "4 台 300 MW 机组水头-抽水/发电净功率与流量表、各模式切换最短驻留锁定（如 >= 30 min）与上下水库库容约束。"
+    },
+    {
+      "path": "inputs/grid_peak_shaving_price.csv",
+      "format": "CSV",
+      "description": "96 步 15 min 级电力现货电价、旋转备用补偿价格及新能源午间极低谷时段序列。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全站禁止发生同一时刻既处于抽水工况又开启发电的“水力自循环套利空转作弊”现象（必须全厂/单机状态严格互斥或严格遵循机组切换指令规程）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "定速泵机组在抽水工况内不允许擅自大幅削减抽水电功率（需工作在窄带或固定转速工作点）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "每日 24 小时循环末上下库蓄水位与水量收支闭环相等且严格不越界上下水库防洪与死水位上限。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/psh_mode_schedule_96.csv",
+      "/work/out/psh_revenue_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：抽水蓄能电站三工况转换滞留制约与电网调峰填谷 AGC 协同收益优化\n- **所属环境**：`S24` 抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境\n- **业务领域**：水电领域（水电领域-抽水蓄能电站多工况优化调度）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在抽水蓄能电站包含抽水（仅定速恒功率吸电区）、发电（可变负荷有功区间）及调相备用三类互斥运行模式（伴随模式切换最小机械滞留时间与水力冲击切换损失）的严苛约束下，结合上水库实时水位-效率耦合关系求解 96 时段网格峰谷套利加辅助备用收益最大化策略。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pumped_plant_4units.json` (`JSON`): 4 台 300 MW 机组水头-抽水/发电净功率与流量表、各模式切换最短驻留锁定（如 >= 30 min）与上下水库库容约束。\n  - `inputs/grid_peak_shaving_price.csv` (`CSV`): 96 步 15 min 级电力现货电价、旋转备用补偿价格及新能源午间极低谷时段序列。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全站禁止发生同一时刻既处于抽水工况又开启发电的“水力自循环套利空转作弊”现象（必须全厂/单机状态严格互斥或严格遵循机组切换指令规程）。\n  - **`R-02`**: 定速泵机组在抽水工况内不允许擅自大幅削减抽水电功率（需工作在窄带或固定转速工作点）。\n  - **`R-03`**: 每日 24 小时循环末上下库蓄水位与水量收支闭环相等且严格不越界上下水库防洪与死水位上限。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/psh_mode_schedule_96.csv`\n  - `/work/out/psh_revenue_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

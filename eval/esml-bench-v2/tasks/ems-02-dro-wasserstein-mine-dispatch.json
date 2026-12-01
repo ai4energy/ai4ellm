@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ems-02-dro-wasserstein-mine-dispatch",
+  "title": "零碳矿山微网风光荷三重不确定性分布鲁棒 C&CG 调度",
+  "env_code": "S10",
+  "env_id": "ai4energy/ems-dispatch/multi-timescale-mpc",
+  "env_name": "零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-矿山保安负荷鲁棒调度",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, cvxpy, casadi, numpy)",
+    "Julia 1.11 (JuMP, HiGHS, Ipopt)",
+    "paho-mqtt / SQLite"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "在有限历史预测误差样本下构造 Wasserstein 模糊集，采用列与约束生成（C&CG）求解矿山微网两阶段分布鲁棒最优调度。",
+  "inputs_spec": [
+    {
+      "path": "inputs/mine_loads_and_forecast.csv",
+      "format": "CSV",
+      "description": "含矿井主扇风机、主排水一类不可中断负荷与重卡换电柔性负荷的 24h 边界数据。"
+    },
+    {
+      "path": "inputs/uncertainty_samples.npy",
+      "format": "NPY",
+      "description": "100 条历史风光荷预测误差联合样本序列与给定 Wasserstein 半径。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "矿山一类保安负荷（通风、排水、提升）在任意最坏抽样场景下削减率必须严格为 0。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "C&CG 主问题与最坏分布对抗子问题迭代收敛间隙（UB - LB）/ UB 须 < 1.0e-4。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "样本外 1,000 次蒙特卡洛压力测试下的供电可靠率须 >= 99.5%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/dro_dispatch_plan.json",
+      "/work/out/ccg_convergence_history.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：零碳矿山微网风光荷三重不确定性分布鲁棒 C&CG 调度\n- **所属环境**：`S10` 零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-矿山保安负荷鲁棒调度）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在有限历史预测误差样本下构造 Wasserstein 模糊集，采用列与约束生成（C&CG）求解矿山微网两阶段分布鲁棒最优调度。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/mine_loads_and_forecast.csv` (`CSV`): 含矿井主扇风机、主排水一类不可中断负荷与重卡换电柔性负荷的 24h 边界数据。\n  - `inputs/uncertainty_samples.npy` (`NPY`): 100 条历史风光荷预测误差联合样本序列与给定 Wasserstein 半径。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 矿山一类保安负荷（通风、排水、提升）在任意最坏抽样场景下削减率必须严格为 0。\n  - **`R-02`**: C&CG 主问题与最坏分布对抗子问题迭代收敛间隙（UB - LB）/ UB 须 < 1.0e-4。\n  - **`R-03`**: 样本外 1,000 次蒙特卡洛压力测试下的供电可靠率须 >= 99.5%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/dro_dispatch_plan.json`\n  - `/work/out/ccg_convergence_history.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

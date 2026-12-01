@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mm-01-silent-frame-hallucination-gate",
+  "title": "静音/音画错位工程演示录屏跨模态防幻觉与关键帧时间窗审计",
+  "env_code": "S12",
+  "env_id": "ai4energy/multimodal-solution/video-to-spec-pipeline",
+  "env_name": "多模态工程音视频拆解、隐性规格反构与方案生成环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-多模态演示防幻觉审计",
+  "difficulty": "medium",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lxml, jsonschema, rapidfuzz, opencv-python-headless)",
+    "FFmpeg",
+    "XSD Validator"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "检测音视频演示材料解析产出中的静音区虚构幻觉与音画偏移误对齐条目，执行视觉关键帧一票否决硬过滤。",
+  "inputs_spec": [
+    {
+      "path": "inputs/keyframe_ocr_packets.json",
+      "format": "JSON",
+      "description": "300 帧带毫秒时间戳的关键帧高置信度画面结构化文本与 UI 状态框位置。"
+    },
+    {
+      "path": "inputs/candidate_claims_and_asr.json",
+      "format": "JSON",
+      "description": "含 40 条待审规格断言与对应 ASR 静音段/声画异步标记的待审计草稿。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "若断言对应时间窗内视频帧可检文字无法支撑该关键指标且音频处于静音/音乐态，必须判定为幻觉予以一票否决。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "任何被标记保留的规格声明必须同时绑定真实画面帧编号和精确时间戳窗口。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "错位容忍偏移上限 <= +/- 5.0 秒，超时关联视作证据链断裂。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/hallucination_audit.json",
+      "/work/out/verified_claims.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：静音/音画错位工程演示录屏跨模态防幻觉与关键帧时间窗审计\n- **所属环境**：`S12` 多模态工程音视频拆解、隐性规格反构与方案生成环境\n- **业务领域**：能源新业态（能源新业态-多模态演示防幻觉审计）｜**任务类型**：`audit`｜**难度**：`medium`\n\n## 1. 核心能力目标\n检测音视频演示材料解析产出中的静音区虚构幻觉与音画偏移误对齐条目，执行视觉关键帧一票否决硬过滤。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/keyframe_ocr_packets.json` (`JSON`): 300 帧带毫秒时间戳的关键帧高置信度画面结构化文本与 UI 状态框位置。\n  - `inputs/candidate_claims_and_asr.json` (`JSON`): 含 40 条待审规格断言与对应 ASR 静音段/声画异步标记的待审计草稿。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 若断言对应时间窗内视频帧可检文字无法支撑该关键指标且音频处于静音/音乐态，必须判定为幻觉予以一票否决。\n  - **`R-02`**: 任何被标记保留的规格声明必须同时绑定真实画面帧编号和精确时间戳窗口。\n  - **`R-03`**: 错位容忍偏移上限 <= +/- 5.0 秒，超时关联视作证据链断裂。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/hallucination_audit.json`\n  - `/work/out/verified_claims.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

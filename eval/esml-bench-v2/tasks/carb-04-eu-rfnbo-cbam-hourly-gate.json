@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "carb-04-eu-rfnbo-cbam-hourly-gate",
+  "title": "出口绿氨/绿醇欧盟 RFNBO（28.2 gCO2e/MJ）小时匹配与 CBAM 碳强合规审定",
+  "env_code": "S11",
+  "env_id": "ai4energy/carbon-compliance/zero-carbon-park-audit",
+  "env_name": "零碳智慧园区双碳核算、四市场耦合与国标合规审查环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-出口产品碳合规",
+  "difficulty": "hard",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Python 3.11 (pyomo, highs, networkx, jsonschema, pandas)",
+    "502-carbon-book Benchmark"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "面向拟出口欧洲市场的绿氢及绿色甲醇/绿氨工厂全年 8760h 运行台账，逐小时核查是否同时满足欧盟 RFNBO 授权法案“时间相关性（小时匹配）、地理相关性、新增性（投运期限）”及全生命碳强严格 <= 28.2 gCO2e/MJ（基准 70%+ 减排）并生成 CBAM 嵌入式排放声明。",
+  "inputs_spec": [
+    {
+      "path": "inputs/export_plant_8760h_logs.csv",
+      "format": "CSV",
+      "description": "含绿氢直供电、辅助网购电功率、同期电网边际碳强、电解电耗与合成分子产量的全年 8760h 运行台账。"
+    },
+    {
+      "path": "inputs/eu_rfnbo_cbam_rules.yaml",
+      "format": "YAML",
+      "description": "EU RFNBO 28.2 gCO2e/MJ 阈值、小时级相关性惩罚规则、压缩运输基准碳排与电源投产日期（Additionality）规则。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "非同一小时窗口内发出的直接可再生电（或未落入免除网格高比例可再生/低于 18 gCO2e/MJ 豁免小时的电网供电）制出的氢不得计作 RFNBO 合格绿氢。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "压缩能耗、除盐水处理及二氧化碳捕集运输等非燃料刚性排放必须在边界内完整加和计入全产品碳足迹（gCO2e/MJ_LHV）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "对 4 组故意违背时间/地理/碳强门槛的子批次必须精准判定不合格并给出剥离非认证份额后实际可获证出口吨数。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/rfnbo_batch_certification.json",
+      "/work/out/cbam_embedded_carbon.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：出口绿氨/绿醇欧盟 RFNBO（28.2 gCO2e/MJ）小时匹配与 CBAM 碳强合规审定\n- **所属环境**：`S11` 零碳智慧园区双碳核算、四市场耦合与国标合规审查环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-出口产品碳合规）｜**任务类型**：`audit`｜**难度**：`hard`\n\n## 1. 核心能力目标\n面向拟出口欧洲市场的绿氢及绿色甲醇/绿氨工厂全年 8760h 运行台账，逐小时核查是否同时满足欧盟 RFNBO 授权法案“时间相关性（小时匹配）、地理相关性、新增性（投运期限）”及全生命碳强严格 <= 28.2 gCO2e/MJ（基准 70%+ 减排）并生成 CBAM 嵌入式排放声明。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/export_plant_8760h_logs.csv` (`CSV`): 含绿氢直供电、辅助网购电功率、同期电网边际碳强、电解电耗与合成分子产量的全年 8760h 运行台账。\n  - `inputs/eu_rfnbo_cbam_rules.yaml` (`YAML`): EU RFNBO 28.2 gCO2e/MJ 阈值、小时级相关性惩罚规则、压缩运输基准碳排与电源投产日期（Additionality）规则。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 非同一小时窗口内发出的直接可再生电（或未落入免除网格高比例可再生/低于 18 gCO2e/MJ 豁免小时的电网供电）制出的氢不得计作 RFNBO 合格绿氢。\n  - **`R-02`**: 压缩能耗、除盐水处理及二氧化碳捕集运输等非燃料刚性排放必须在边界内完整加和计入全产品碳足迹（gCO2e/MJ_LHV）。\n  - **`R-03`**: 对 4 组故意违背时间/地理/碳强门槛的子批次必须精准判定不合格并给出剥离非认证份额后实际可获证出口吨数。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/rfnbo_batch_certification.json`\n  - `/work/out/cbam_embedded_carbon.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

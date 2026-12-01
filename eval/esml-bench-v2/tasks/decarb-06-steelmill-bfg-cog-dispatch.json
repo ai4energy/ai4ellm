@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "decarb-06-steelmill-bfg-cog-dispatch",
+  "title": "钢铁联合企业高炉/焦炉/转炉副产煤气柜动态平衡与降放散最优调度",
+  "env_code": "S23",
+  "env_id": "ai4energy/industrial-decarbonization/asu-biomass-ccus-eor",
+  "env_name": "深冷空分 ASU、超大规模天然气管网、生物质气化与 CCUS-EOR 流程脱碳环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-钢铁副产煤气回收降放散",
+  "difficulty": "easy",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "mmprops-cli",
+    "Python 3.11 (cantera, CoolProp, idaes, pyomo, highs, scipy)",
+    "501-asu / 520-biomass / 525-ccus / GasLib"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "应对钢铁冶金主流程（转炉间歇高波动出气、高炉平稳供气、焦炉富氢）多热值混配煤气供应脉冲，联合协同高炉（BFG）/焦炉（COG）/转炉（LDG）气柜容积与 CCPP 燃气联合循环电站锅炉切换策略，压降火炬放散损耗 >= 85%。",
+  "inputs_spec": [
+    {
+      "path": "inputs/steelmill_gas_buffers.json",
+      "format": "JSON",
+      "description": "BFG/COG/LDG 三种热值煤气发生-消耗 10 min 时序、各储气柜高低位警报门限及双燃料电站切缸约束。"
+    },
+    {
+      "path": "inputs/calorific_mixing_rules.yaml",
+      "format": "YAML",
+      "description": "不同热值混气进入燃烧炉/CCPP 允许的热值稳定窗口（MJ/Nm3）与各工段能源优先级惩罚。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "严格限制三座专属气柜各自瞬时柜位均在 [低位报警 15%, 高位警报 85%] 安全机械区间运转。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "混合进气送往发电燃机热值（LHV）必须在给定混合热值安全窗口波动不超过 +/- 5%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "火炬对空无效放散量应大幅缩减至低于基准人工操作线的 15%（降幅 >= 85%）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/gas_holder_schedule.csv",
+      "/work/out/flare_reduction_eval.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：钢铁联合企业高炉/焦炉/转炉副产煤气柜动态平衡与降放散最优调度\n- **所属环境**：`S23` 深冷空分 ASU、超大规模天然气管网、生物质气化与 CCUS-EOR 流程脱碳环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-钢铁副产煤气回收降放散）｜**任务类型**：`optimization`｜**难度**：`easy`\n\n## 1. 核心能力目标\n应对钢铁冶金主流程（转炉间歇高波动出气、高炉平稳供气、焦炉富氢）多热值混配煤气供应脉冲，联合协同高炉（BFG）/焦炉（COG）/转炉（LDG）气柜容积与 CCPP 燃气联合循环电站锅炉切换策略，压降火炬放散损耗 >= 85%。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/steelmill_gas_buffers.json` (`JSON`): BFG/COG/LDG 三种热值煤气发生-消耗 10 min 时序、各储气柜高低位警报门限及双燃料电站切缸约束。\n  - `inputs/calorific_mixing_rules.yaml` (`YAML`): 不同热值混气进入燃烧炉/CCPP 允许的热值稳定窗口（MJ/Nm3）与各工段能源优先级惩罚。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 严格限制三座专属气柜各自瞬时柜位均在 [低位报警 15%, 高位警报 85%] 安全机械区间运转。\n  - **`R-02`**: 混合进气送往发电燃机热值（LHV）必须在给定混合热值安全窗口波动不超过 +/- 5%。\n  - **`R-03`**: 火炬对空无效放散量应大幅缩减至低于基准人工操作线的 15%（降幅 >= 85%）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/gas_holder_schedule.csv`\n  - `/work/out/flare_reduction_eval.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

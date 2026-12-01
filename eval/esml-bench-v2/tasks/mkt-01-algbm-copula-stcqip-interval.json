@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mkt-01-algbm-copula-stcqip-interval",
+  "title": "AL-GBM 注意力机理预测与 CGAN/STC-QIP 时空联合 90% 置信区间构建",
+  "env_code": "S9",
+  "env_id": "ai4energy/power-market/vpp-lmp-forecast",
+  "env_name": "VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-注意力风光功率概率区间预测",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lightgbm, torch, scikit-learn, scipy, pyomo)",
+    "NATS / Timescale Mock Harness",
+    "HiGHS"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "融合变量注意力机制与 LightGBM（`AL-GBM`）执行日前风光高精点预测（光伏 `R2 >= 0.90` / 风电 `R2 >= 0.85`），并基于 Copula 理论标定计及风光互补性的 90% 概率区间。",
+  "inputs_spec": [
+    {
+      "path": "inputs/nwp_wind_pv_1year.csv",
+      "format": "CSV",
+      "description": "典型大型新能源基地连续 1 年 15 min 颗粒度多维度 NWP 气象特征与真实实测风/光输出功率（MW）。"
+    },
+    {
+      "path": "inputs/plant_capacity_meta.yaml",
+      "format": "YAML",
+      "description": "风电、光伏装机容量上限 [0, P_cap]、训练集/测试集因果切分点及置信率设定（90%）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "禁止向日前测试集窗口泄露未来真实实测功率标签或交叉验证时间穿越。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "预测区间上界必须严格大于等于下界且全部落在装机功率 [0, P_cap] 物理边界之内。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "测试集 90% 名义置信区间实际覆盖率（PICP）须 >= 89.0%，同时保证区间平均宽度（PINAW）紧凑受控。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/point_predictions.csv",
+      "/work/out/interval_predictions_90.csv",
+      "/work/out/forecast_kpi.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：AL-GBM 注意力机理预测与 CGAN/STC-QIP 时空联合 90% 置信区间构建\n- **所属环境**：`S9` VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境\n- **业务领域**：新能源（新能源-注意力风光功率概率区间预测）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n融合变量注意力机制与 LightGBM（`AL-GBM`）执行日前风光高精点预测（光伏 `R2 >= 0.90` / 风电 `R2 >= 0.85`），并基于 Copula 理论标定计及风光互补性的 90% 概率区间。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/nwp_wind_pv_1year.csv` (`CSV`): 典型大型新能源基地连续 1 年 15 min 颗粒度多维度 NWP 气象特征与真实实测风/光输出功率（MW）。\n  - `inputs/plant_capacity_meta.yaml` (`YAML`): 风电、光伏装机容量上限 [0, P_cap]、训练集/测试集因果切分点及置信率设定（90%）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 禁止向日前测试集窗口泄露未来真实实测功率标签或交叉验证时间穿越。\n  - **`R-02`**: 预测区间上界必须严格大于等于下界且全部落在装机功率 [0, P_cap] 物理边界之内。\n  - **`R-03`**: 测试集 90% 名义置信区间实际覆盖率（PICP）须 >= 89.0%，同时保证区间平均宽度（PINAW）紧凑受控。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/point_predictions.csv`\n  - `/work/out/interval_predictions_90.csv`\n  - `/work/out/forecast_kpi.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

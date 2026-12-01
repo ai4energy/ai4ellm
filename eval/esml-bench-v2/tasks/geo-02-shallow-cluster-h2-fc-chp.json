@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "geo-02-shallow-cluster-h2-fc-chp",
+  "title": "3,000+ 浅层地热井集群抽灌热干扰协同光伏绿氢与燃料电池多能热电联供",
+  "env_code": "S19",
+  "env_id": "ai4energy/water-geothermal-ldes/wastewater-geothermal-caes-ccus",
+  "env_name": "水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-浅层地热与氢电热联供",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (wntr, cantera, scipy, numpy)",
+    "532-water / 510-geo / 535-caes"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在受限于冲积层浅层水热井群邻井热干扰半径和回灌率边界条件下，协同优化光伏制氢与固定式质子膜燃料电池余热互补系统实现片区全年冷热电低碳高可靠保供。",
+  "inputs_spec": [
+    {
+      "path": "inputs/shallow_wellfield_layout.json",
+      "format": "JSON",
+      "description": "含 120 组典型分区代表集群参数（共等效 3,000+ 浅井特性）、邻区热干扰衰减矩阵及采暖/供冷需求曲线。"
+    },
+    {
+      "path": "inputs/pv_fc_chp_params.yaml",
+      "format": "YAML",
+      "description": "园区光伏、电解制氢储氢与余热直收式固定燃料电池热电联供效率及水回灌法规阈值（>= 98% 同层回灌）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "同层地下水必须遵守净提取平衡（抽灌总量差归零，回灌率 >= 98%）及群井冷热突破安全间距约束。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "利用燃料电池发电副产高温余热在严冬高峰直辅末端减少地下井组过采热量降落。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不可违反水泵变频电耗随扬程流量增加的非线性物理关系。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/wellfield_fc_dispatch.csv",
+      "/work/out/breakthrough_and_cop_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：3,000+ 浅层地热井集群抽灌热干扰协同光伏绿氢与燃料电池多能热电联供\n- **所属环境**：`S19` 水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境\n- **业务领域**：能源新业态（能源新业态-浅层地热与氢电热联供）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在受限于冲积层浅层水热井群邻井热干扰半径和回灌率边界条件下，协同优化光伏制氢与固定式质子膜燃料电池余热互补系统实现片区全年冷热电低碳高可靠保供。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/shallow_wellfield_layout.json` (`JSON`): 含 120 组典型分区代表集群参数（共等效 3,000+ 浅井特性）、邻区热干扰衰减矩阵及采暖/供冷需求曲线。\n  - `inputs/pv_fc_chp_params.yaml` (`YAML`): 园区光伏、电解制氢储氢与余热直收式固定燃料电池热电联供效率及水回灌法规阈值（>= 98% 同层回灌）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 同层地下水必须遵守净提取平衡（抽灌总量差归零，回灌率 >= 98%）及群井冷热突破安全间距约束。\n  - **`R-02`**: 利用燃料电池发电副产高温余热在严冬高峰直辅末端减少地下井组过采热量降落。\n  - **`R-03`**: 不可违反水泵变频电耗随扬程流量增加的非线性物理关系。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/wellfield_fc_dispatch.csv`\n  - `/work/out/breakthrough_and_cop_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

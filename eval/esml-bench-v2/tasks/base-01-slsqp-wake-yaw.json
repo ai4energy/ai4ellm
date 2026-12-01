@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "base-01-slsqp-wake-yaw",
+  "title": "波动来流风况下风电场 Jensen 尾流偏航角序列 SLSQP 协同优化",
+  "env_code": "S17",
+  "env_id": "ai4energy/large-base-renewables/base-storage-wake-polysilicon",
+  "env_name": "沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-大规模风场尾流协同偏航",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (scipy.optimize, pyomo, highs, torch)",
+    "Julia 1.11 (JuMP, Plasmo.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "建立动态变化来流风速与风向时间序列下的 Jensen/Park 尾流模型，利用 SLSQP 在线协同寻优风场各风机偏航角提升全场总发电量。",
+  "inputs_spec": [
+    {
+      "path": "inputs/windfarm_layout_24.json",
+      "format": "JSON",
+      "description": "24 台大兆瓦（8.34 MW）风电机组坐标排列、推力系数曲线及偏航执行器允许最大倾角（+/- 25 deg）。"
+    },
+    {
+      "path": "inputs/wind_timeseries_48.csv",
+      "format": "CSV",
+      "description": "48 时段动态演变的来流主风向与风速时间序列。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "偏航修正后单台风电机组有效风速功率响应按余弦定律 $\\cos^p(\\gamma)$ 折减且严格保留上下排多尾流叠加平方和模型。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "任何时刻风机主动偏航角绝不能超越 [-25 deg, +25 deg] 机构机械载荷安全上限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "相邻步长单机偏航动作步幅受偏航执行器最大角速度限制。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/yaw_schedule_48x24.csv",
+      "/work/out/wake_power_gain.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：波动来流风况下风电场 Jensen 尾流偏航角序列 SLSQP 协同优化\n- **所属环境**：`S17` 沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境\n- **业务领域**：新能源（新能源-大规模风场尾流协同偏航）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n建立动态变化来流风速与风向时间序列下的 Jensen/Park 尾流模型，利用 SLSQP 在线协同寻优风场各风机偏航角提升全场总发电量。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/windfarm_layout_24.json` (`JSON`): 24 台大兆瓦（8.34 MW）风电机组坐标排列、推力系数曲线及偏航执行器允许最大倾角（+/- 25 deg）。\n  - `inputs/wind_timeseries_48.csv` (`CSV`): 48 时段动态演变的来流主风向与风速时间序列。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 偏航修正后单台风电机组有效风速功率响应按余弦定律 $\\cos^p(\\gamma)$ 折减且严格保留上下排多尾流叠加平方和模型。\n  - **`R-02`**: 任何时刻风机主动偏航角绝不能超越 [-25 deg, +25 deg] 机构机械载荷安全上限。\n  - **`R-03`**: 相邻步长单机偏航动作步幅受偏航执行器最大角速度限制。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/yaw_schedule_48x24.csv`\n  - `/work/out/wake_power_gain.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

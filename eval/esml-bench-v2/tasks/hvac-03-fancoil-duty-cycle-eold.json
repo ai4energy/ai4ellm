@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hvac-03-fancoil-duty-cycle-eold",
+  "title": "建筑群总表柔性空调负荷分解（EOLD）与风机盘管回水余冷占空比节能控制",
+  "env_code": "S29",
+  "env_id": "ai4energy/building-hvac-seasonal-tes/mvr-btes-hvac-rl-dr",
+  "env_name": "工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-楼宇柔性负荷分解与末端节能",
+  "difficulty": "medium",
+  "task_type": "diagnosis",
+  "task_stage": "operation",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "EnergyPlus / OpenModelica",
+    "esml-cli",
+    "Python 3.11 (gymnasium, torch, scipy, casadi, stable-baselines3)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在缺乏每台末梢空调独立分项电表的现实工况下，实现三栋公共建筑主系统高频柔性可调冷负荷分解（EOLD）并设计挖掘水阀关闭期盘管回水余冷的风机盘管占空比联合风机档位调控策略（节能率 >= 7% 优于 PID）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/three_buildings_agg_meter.csv",
+      "format": "CSV",
+      "description": "三栋楼宇含照明/插座/电梯与主空调混淆的总进线有功功率曲线（5 min 采样）及标定室外温度。"
+    },
+    {
+      "path": "inputs/fancoil_thermal_decay.json",
+      "format": "JSON",
+      "description": "末梢风机盘管蓄水容积、关闭水阀后铜管翅片指数释冷衰减时间常数及高/中/低三档风速电功率。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "负荷分解出的柔性与基线分项之和在每一时间点必须严格近似总表测量值，且与建筑热力学气温相关性吻合。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "风机盘管水阀频开切换必须满足最短保护启停时间 >= 3 min（禁止高频毫秒打颤磨损执行器）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "占空比耦合余冷吹扫控制必须相比常规连续调节水阀 PID 实测实现总电耗（水泵冷机端+末梢风机）显著压降。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/decomposed_flexible_load.csv",
+      "/work/out/fancoil_duty_eval.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：建筑群总表柔性空调负荷分解（EOLD）与风机盘管回水余冷占空比节能控制\n- **所属环境**：`S29` 工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境\n- **业务领域**：电网领域（电网领域-楼宇柔性负荷分解与末端节能）｜**任务类型**：`diagnosis`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在缺乏每台末梢空调独立分项电表的现实工况下，实现三栋公共建筑主系统高频柔性可调冷负荷分解（EOLD）并设计挖掘水阀关闭期盘管回水余冷的风机盘管占空比联合风机档位调控策略（节能率 >= 7% 优于 PID）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/three_buildings_agg_meter.csv` (`CSV`): 三栋楼宇含照明/插座/电梯与主空调混淆的总进线有功功率曲线（5 min 采样）及标定室外温度。\n  - `inputs/fancoil_thermal_decay.json` (`JSON`): 末梢风机盘管蓄水容积、关闭水阀后铜管翅片指数释冷衰减时间常数及高/中/低三档风速电功率。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 负荷分解出的柔性与基线分项之和在每一时间点必须严格近似总表测量值，且与建筑热力学气温相关性吻合。\n  - **`R-02`**: 风机盘管水阀频开切换必须满足最短保护启停时间 >= 3 min（禁止高频毫秒打颤磨损执行器）。\n  - **`R-03`**: 占空比耦合余冷吹扫控制必须相比常规连续调节水阀 PID 实测实现总电耗（水泵冷机端+末梢风机）显著压降。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/decomposed_flexible_load.csv`\n  - `/work/out/fancoil_duty_eval.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

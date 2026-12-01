@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "pde-05-fortran-fvm-to-julia-parity",
+  "title": "经典 Fortran 有限体积热流代码（dolfyn 范式）向 Julia/Python 向量化等价重构",
+  "env_code": "S14",
+  "env_id": "ai4energy/scientific-cfd/multimethod-pde-solvers",
+  "env_name": "多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-传统流体求解器跨代迁移",
+  "difficulty": "easy",
+  "task_type": "compilation",
+  "task_stage": "modeling",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM / SU2 / FiPy / SfePy / PyFR",
+    "Julia 1.11 (jFvmCfd.jl)",
+    "gfortran / Python 3.11 (numpy, scipy)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "将经典的底层 Fortran 非结构有限体积法（FVM）热流扩散离散计算例程（含隐式离散系数组装与 SIMPLE 速度-压力修正步），重构移植为纯正向量化的现代 Julia/Python 求解内核，要求实现与参考 Fortran 二进制浮点输出等价并保持良好计算速率。",
+  "inputs_spec": [
+    {
+      "path": "inputs/legacy_fvm_cavity.f90",
+      "format": "Fortran90",
+      "description": "经过验证的二维方腔顶盖驱动对流扩散 Fortran 基准源码（附带编译后标准测试流场参考文件）。"
+    },
+    {
+      "path": "inputs/cavity_re1000_ref.npz",
+      "format": "NPZ",
+      "description": "Re=400/1,000 双工况方腔中心线 u/v 速度分布与全矩阵温度稳态收敛金标准。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "重构移植代码禁止通过 ctypes/f2py 直接包装调用原 Fortran 编译器二进制敷衍（必须完整由现代高级源码逻辑重实现）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "全区域速度场 u/v、压力场 p 与温度场 T 与原生参考标准偏差 L_inf < 1.0e-7。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "需通过矢量广播/稀疏矩阵求解消除低速双层显式 Python 循环瓶颈。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/modern_fvm_solver.py",
+      "/work/out/migration_parity_bench.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：经典 Fortran 有限体积热流代码（dolfyn 范式）向 Julia/Python 向量化等价重构\n- **所属环境**：`S14` 多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-传统流体求解器跨代迁移）｜**任务类型**：`compilation`｜**难度**：`easy`\n\n## 1. 核心能力目标\n将经典的底层 Fortran 非结构有限体积法（FVM）热流扩散离散计算例程（含隐式离散系数组装与 SIMPLE 速度-压力修正步），重构移植为纯正向量化的现代 Julia/Python 求解内核，要求实现与参考 Fortran 二进制浮点输出等价并保持良好计算速率。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/legacy_fvm_cavity.f90` (`Fortran90`): 经过验证的二维方腔顶盖驱动对流扩散 Fortran 基准源码（附带编译后标准测试流场参考文件）。\n  - `inputs/cavity_re1000_ref.npz` (`NPZ`): Re=400/1,000 双工况方腔中心线 u/v 速度分布与全矩阵温度稳态收敛金标准。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 重构移植代码禁止通过 ctypes/f2py 直接包装调用原 Fortran 编译器二进制敷衍（必须完整由现代高级源码逻辑重实现）。\n  - **`R-02`**: 全区域速度场 u/v、压力场 p 与温度场 T 与原生参考标准偏差 L_inf < 1.0e-7。\n  - **`R-03`**: 需通过矢量广播/稀疏矩阵求解消除低速双层显式 Python 循环瓶颈。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/modern_fvm_solver.py`\n  - `/work/out/migration_parity_bench.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

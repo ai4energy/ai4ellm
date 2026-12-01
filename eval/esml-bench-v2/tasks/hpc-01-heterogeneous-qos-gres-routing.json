@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hpc-01-heterogeneous-qos-gres-routing",
+  "title": "异构胖节点与标准计算刀片混合队列 Slurm sbatch 自动分派与 QoS 避堵",
+  "env_code": "S16",
+  "env_id": "ai4energy/hpc-orchestration/hpc-slurm-scicomp",
+  "env_name": "HPC/Slurm 异构科学计算编排、打包与容错调度环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-超算异构队列智能编排",
+  "difficulty": "medium",
+  "task_type": "orchestration",
+  "task_stage": "operation",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "slurm-in-docker (slurmctld/slurmd)",
+    "Apptainer / MPI (OpenMPI)",
+    "Python 3.11 (pytest, psutil, pyyaml)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在模拟异构多分区超算（标准刀片 vs 大内存胖节点 vs 加速卡队列）上为 24 个异质科学作业编写智能资源探测与 `sbatch` 分流编排器，消除 OOM 踩踏并最小化总 Makespan。",
+  "inputs_spec": [
+    {
+      "path": "inputs/cluster_topology.yaml",
+      "format": "YAML",
+      "description": "标准分区/胖节点分区/加速卡分区核数、内存红线、单任务 QoS 限额与作业队列特征列表。"
+    },
+    {
+      "path": "inputs/science_jobs_dag.json",
+      "format": "JSON",
+      "description": "24 个科学计算作业的预计峰值内存包络、估计步长与有向前驱依赖拓扑边。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "禁止向内存上限小于作业估计峰值内存 1.15 倍的分区投递任务。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "不得违背单用户最大并行核数及 QoS 允许最高墙钟时长限制。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "需保证异构工作负载 DAG（前序网格划分->并行求解->后处理汇总）依赖无逆转。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/slurm_dispatch_plan.json",
+      "/work/out/generated_sbatch/"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：异构胖节点与标准计算刀片混合队列 Slurm sbatch 自动分派与 QoS 避堵\n- **所属环境**：`S16` HPC/Slurm 异构科学计算编排、打包与容错调度环境\n- **业务领域**：新能源（新能源-超算异构队列智能编排）｜**任务类型**：`orchestration`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在模拟异构多分区超算（标准刀片 vs 大内存胖节点 vs 加速卡队列）上为 24 个异质科学作业编写智能资源探测与 `sbatch` 分流编排器，消除 OOM 踩踏并最小化总 Makespan。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/cluster_topology.yaml` (`YAML`): 标准分区/胖节点分区/加速卡分区核数、内存红线、单任务 QoS 限额与作业队列特征列表。\n  - `inputs/science_jobs_dag.json` (`JSON`): 24 个科学计算作业的预计峰值内存包络、估计步长与有向前驱依赖拓扑边。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 禁止向内存上限小于作业估计峰值内存 1.15 倍的分区投递任务。\n  - **`R-02`**: 不得违背单用户最大并行核数及 QoS 允许最高墙钟时长限制。\n  - **`R-03`**: 需保证异构工作负载 DAG（前序网格划分->并行求解->后处理汇总）依赖无逆转。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/slurm_dispatch_plan.json`\n  - `/work/out/generated_sbatch/`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

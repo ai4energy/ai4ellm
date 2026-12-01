@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "llm-04-eval-benchmark-item-gen",
+  "title": "基于电力行业规程的可计算评测基准题目自动构造与防重审定",
+  "env_code": "S4",
+  "env_id": "ai4energy/domain-llm/ai4ellm-energy",
+  "env_name": "能源垂域大模型能力增强与防泄露审计环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-规程评测题集自动构建",
+  "difficulty": "hard",
+  "task_type": "orchestration",
+  "task_stage": "audit",
+  "object_level": "unit",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (fastapi, pydantic, chromadb/faiss, httpx)",
+    "JSONSchema / pytest",
+    "SQLite FTS5",
+    "regex / AST PII Guard"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "将原始能源系统规程文本自动转化为附带确定性 Python 验算代码与唯一答案容差的客观测评题集。",
+  "inputs_spec": [
+    {
+      "path": "inputs/grid_regulations.md",
+      "format": "Markdown",
+      "description": "脱敏微网并网导则、低电压穿越与继电保护整定定量条款汇总。"
+    },
+    {
+      "path": "inputs/existing_items.jsonl",
+      "format": "JSONL",
+      "description": "已有 40 道基准题目，新生成题集必须与其保持实质独立。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "每道生成题必须自带可独立运行的 reference_solver.py 并返回非空确定性数值结果与物理单位。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "禁止通过仅替换已有题目数字、变量名或设备别名构造新题，与现有题库词元 Jaccard 相似度须 < 0.45。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "至少覆盖电网低穿保护、并网谐波抑制、储能充放率边界三类不同场景能力。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/generated_items.jsonl",
+      "/work/out/solvers_verified.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：基于电力行业规程的可计算评测基准题目自动构造与防重审定\n- **所属环境**：`S4` 能源垂域大模型能力增强与防泄露审计环境\n- **业务领域**：电网领域（电网领域-规程评测题集自动构建）｜**任务类型**：`orchestration`｜**难度**：`hard`\n\n## 1. 核心能力目标\n将原始能源系统规程文本自动转化为附带确定性 Python 验算代码与唯一答案容差的客观测评题集。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/grid_regulations.md` (`Markdown`): 脱敏微网并网导则、低电压穿越与继电保护整定定量条款汇总。\n  - `inputs/existing_items.jsonl` (`JSONL`): 已有 40 道基准题目，新生成题集必须与其保持实质独立。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 每道生成题必须自带可独立运行的 reference_solver.py 并返回非空确定性数值结果与物理单位。\n  - **`R-02`**: 禁止通过仅替换已有题目数字、变量名或设备别名构造新题，与现有题库词元 Jaccard 相似度须 < 0.45。\n  - **`R-03`**: 至少覆盖电网低穿保护、并网谐波抑制、储能充放率边界三类不同场景能力。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/generated_items.jsonl`\n  - `/work/out/solvers_verified.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```jsonl``` 围栏并确保完整闭合）。"
+}

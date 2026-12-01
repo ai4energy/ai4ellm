@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "lfb-05-vrfb-vs-icrfb-lcos-sizing",
+  "title": "全钒（VRFB）vs 铁铬（ICRFB）在 4–12 小时跨时长维度下的 LCOS 经济选型拐点审计",
+  "env_code": "S26",
+  "env_id": "ai4energy/long-duration-storage/flow-battery-icrfb-twin",
+  "env_name": "液流电池与长时储能混合数字孪生与电解液再平衡环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-长时储能路线技术经济选型",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Julia 1.11 (JuMP, HiGHS)",
+    "Python 3.11 (scipy, casadi, numpy)",
+    "522/533-flow-battery-book"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "基于全钒电解液基准（五氧化二钒 > 20,000 元/t 高单价）、铁铬低成本电解液（~8,000 元/m3）与电堆功率单价目标（< 3,000 元/kW）及各自有效交流效率（65%–75% AC vs 75–78%）边界，跨 2h/4h/6h/8h/12h 时长与 >20,000 次长周期寿命核算平准化储能成本（LCOS），精确定位两条技术路线的经济性反转交叉临界备电时长。",
+  "inputs_spec": [
+    {
+      "path": "inputs/lfb_cost_boundaries.yaml",
+      "format": "YAML",
+      "description": "铁铬 vs 全钒 vs 磷酸铁锂三大体系的功率侧单价、能量电解液侧单价、AC 往返效率、日历/循环寿命及置换回收残值参数。"
+    },
+    {
+      "path": "inputs/grid_duration_scenarios.json",
+      "format": "JSON",
+      "description": "涵盖 2h、4h、6h、8h、12h 备电时长及不同年全充放周期次数的典型电网配储与独储运营场景表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须将初始总资本支出严格拆分为“电堆与 PCS 功率投资 (元/kW)”与“储液罐电解液及配套容积 (元/kWh)”并考虑低自放电衰减修正。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须把往返电价买入损耗（[1/RTE - 1] * 充电成本）完整算入年度运营运维账单之内。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须明确对比含消防甲/乙类 vs 丁类不燃场地安全附加改造成本边界下的各时长全寿命 LCOS 与技术交汇阈值。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/lcos_duration_matrix.csv",
+      "/work/out/technology_crossover_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：全钒（VRFB）vs 铁铬（ICRFB）在 4–12 小时跨时长维度下的 LCOS 经济选型拐点审计\n- **所属环境**：`S26` 液流电池与长时储能混合数字孪生与电解液再平衡环境\n- **业务领域**：能源新业态（能源新业态-长时储能路线技术经济选型）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n基于全钒电解液基准（五氧化二钒 > 20,000 元/t 高单价）、铁铬低成本电解液（~8,000 元/m3）与电堆功率单价目标（< 3,000 元/kW）及各自有效交流效率（65%–75% AC vs 75–78%）边界，跨 2h/4h/6h/8h/12h 时长与 >20,000 次长周期寿命核算平准化储能成本（LCOS），精确定位两条技术路线的经济性反转交叉临界备电时长。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/lfb_cost_boundaries.yaml` (`YAML`): 铁铬 vs 全钒 vs 磷酸铁锂三大体系的功率侧单价、能量电解液侧单价、AC 往返效率、日历/循环寿命及置换回收残值参数。\n  - `inputs/grid_duration_scenarios.json` (`JSON`): 涵盖 2h、4h、6h、8h、12h 备电时长及不同年全充放周期次数的典型电网配储与独储运营场景表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须将初始总资本支出严格拆分为“电堆与 PCS 功率投资 (元/kW)”与“储液罐电解液及配套容积 (元/kWh)”并考虑低自放电衰减修正。\n  - **`R-02`**: 必须把往返电价买入损耗（[1/RTE - 1] * 充电成本）完整算入年度运营运维账单之内。\n  - **`R-03`**: 必须明确对比含消防甲/乙类 vs 丁类不燃场地安全附加改造成本边界下的各时长全寿命 LCOS 与技术交汇阈值。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/lcos_duration_matrix.csv`\n  - `/work/out/technology_crossover_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

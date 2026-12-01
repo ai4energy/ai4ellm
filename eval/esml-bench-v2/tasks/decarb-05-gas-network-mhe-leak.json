@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "decarb-05-gas-network-mhe-leak",
+  "title": "含测量强噪声天然气管网移动时域估计（MHE）实时线存追踪与微漏定位",
+  "env_code": "S23",
+  "env_id": "ai4energy/industrial-decarbonization/asu-biomass-ccus-eor",
+  "env_name": "深冷空分 ASU、超大规模天然气管网、生物质气化与 CCUS-EOR 流程脱碳环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-输气管网状态估计与检漏",
+  "difficulty": "hard",
+  "task_type": "diagnosis",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "mmprops-cli",
+    "Python 3.11 (cantera, CoolProp, idaes, pyomo, highs, scipy)",
+    "501-asu / 520-biomass / 525-ccus / GasLib"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "基于有限边界压缩站及干线阀门压力传感量测数据（含丢包与高斯漂移噪声），构建偏微分有限差分耦合移动时域状态估计（MHE）算法，实时反演全长输管道线存动态演化并高精度捕捉隐蔽微小泄漏位置与漏量。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pipeline_transient_noisy.csv",
+      "format": "CSV",
+      "description": "300 km 多段管网 6 小时非稳态运行期间的少数稀疏带噪测压（+/- 0.25 bar）与两端流量数据（内置两起隐匿泄漏事故）。"
+    },
+    {
+      "path": "inputs/mhe_pde_config.yaml",
+      "format": "YAML",
+      "description": "管道离散空间网格长、气速声速与移动优化时间窗步数 N_mhe（如 12 步）边界规格。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "实时状态估计算法不得超前偷看滑动窗口前端之后的未来测量时间戳数据。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "动态管网内部状态转移严格遵循一维等温非稳态连续方程及摩阻动量偏微分离散。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须将管道真实用气呼吸波动与微小局部泄露源项在空间节点精确分离，定位偏差控制在 <= 1 个空间网格区间（<= 10 km）内。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/mhe_leak_detector.py",
+      "/work/out/leak_events_log.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：含测量强噪声天然气管网移动时域估计（MHE）实时线存追踪与微漏定位\n- **所属环境**：`S23` 深冷空分 ASU、超大规模天然气管网、生物质气化与 CCUS-EOR 流程脱碳环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-输气管网状态估计与检漏）｜**任务类型**：`diagnosis`｜**难度**：`hard`\n\n## 1. 核心能力目标\n基于有限边界压缩站及干线阀门压力传感量测数据（含丢包与高斯漂移噪声），构建偏微分有限差分耦合移动时域状态估计（MHE）算法，实时反演全长输管道线存动态演化并高精度捕捉隐蔽微小泄漏位置与漏量。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pipeline_transient_noisy.csv` (`CSV`): 300 km 多段管网 6 小时非稳态运行期间的少数稀疏带噪测压（+/- 0.25 bar）与两端流量数据（内置两起隐匿泄漏事故）。\n  - `inputs/mhe_pde_config.yaml` (`YAML`): 管道离散空间网格长、气速声速与移动优化时间窗步数 N_mhe（如 12 步）边界规格。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 实时状态估计算法不得超前偷看滑动窗口前端之后的未来测量时间戳数据。\n  - **`R-02`**: 动态管网内部状态转移严格遵循一维等温非稳态连续方程及摩阻动量偏微分离散。\n  - **`R-03`**: 必须将管道真实用气呼吸波动与微小局部泄露源项在空间节点精确分离，定位偏差控制在 <= 1 个空间网格区间（<= 10 km）内。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/mhe_leak_detector.py`\n  - `/work/out/leak_events_log.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

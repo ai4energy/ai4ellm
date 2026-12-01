@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "esml-06-thermofluid-two-phase-loop",
+  "title": "闭式两相散热冷却回路（ThermoFluidStream）流阻分配与汽化沸腾稳定性校验",
+  "env_code": "S1",
+  "env_id": "ai4energy/energy-systems/esml-modeling",
+  "env_name": "声明式能源系统（ESML/Modelica）建模与故障排错环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-两相热流体循环仿真稳定性",
+  "difficulty": "medium",
+  "task_type": "debugging",
+  "task_stage": "verification",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Julia 1.11 (ModelingToolkit.jl, Symbolics.jl, HiGHS)",
+    "Python 3.11 (numpy, scipy, lxml, jsonschema)",
+    "MMProps"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "参考 DLR `ThermoFluidStream` 解耦惯性势架构修复并联双冷板蒸发器两相闭合回路在热荷分配不均时出现的密集 Ledinegg 流动不稳定性与过干涸烧毁故障，校准旁路节流阻尼与过冷度安全域。",
+  "inputs_spec": [
+    {
+      "path": "inputs/two_phase_parallel_loop.esml",
+      "format": "ESML/Modelica",
+      "description": "并联双支路沸腾冷却回路声明模型，在高热负荷台阶处存在流量分配负阻倒流震荡缺陷。"
+    },
+    {
+      "path": "inputs/chf_and_margin_bounds.yaml",
+      "format": "YAML",
+      "description": "工质临界干度（<= 0.70）、出口过冷裕度及支路节流平衡孔板参数允许整定区。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "禁止通过关闭两相蒸发潜热计算或改为大流量强行维持全液态来消除不稳定性。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须在并联支路入口添加物理合规节流阻抗实现静态正压降斜率以消灭 Ledinegg 双解发散。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "两条并联支路出口蒸汽干度差保持 <= 0.15 且均严守 <= 0.70 安全上限防烧管。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/stabilized_two_phase.esml",
+      "/work/out/ledinegg_stability_eval.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：闭式两相散热冷却回路（ThermoFluidStream）流阻分配与汽化沸腾稳定性校验\n- **所属环境**：`S1` 声明式能源系统（ESML/Modelica）建模与故障排错环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-两相热流体循环仿真稳定性）｜**任务类型**：`debugging`｜**难度**：`medium`\n\n## 1. 核心能力目标\n参考 DLR `ThermoFluidStream` 解耦惯性势架构修复并联双冷板蒸发器两相闭合回路在热荷分配不均时出现的密集 Ledinegg 流动不稳定性与过干涸烧毁故障，校准旁路节流阻尼与过冷度安全域。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/two_phase_parallel_loop.esml` (`ESML/Modelica`): 并联双支路沸腾冷却回路声明模型，在高热负荷台阶处存在流量分配负阻倒流震荡缺陷。\n  - `inputs/chf_and_margin_bounds.yaml` (`YAML`): 工质临界干度（<= 0.70）、出口过冷裕度及支路节流平衡孔板参数允许整定区。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 禁止通过关闭两相蒸发潜热计算或改为大流量强行维持全液态来消除不稳定性。\n  - **`R-02`**: 必须在并联支路入口添加物理合规节流阻抗实现静态正压降斜率以消灭 Ledinegg 双解发散。\n  - **`R-03`**: 两条并联支路出口蒸汽干度差保持 <= 0.15 且均严守 <= 0.70 安全上限防烧管。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/stabilized_two_phase.esml`\n  - `/work/out/ledinegg_stability_eval.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```esml```、```json``` 围栏并确保完整闭合）。"
+}

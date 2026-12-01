@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "wat-01-bsm1-asm1-aeration-ctrl",
+  "title": "BSM1/ASM1 污水处理好氧区溶解氧与内回流闭环曝气节能 >= 12% 优化",
+  "env_code": "S19",
+  "env_id": "ai4energy/water-geothermal-ldes/wastewater-geothermal-caes-ccus",
+  "env_name": "水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-水处理厂站智能节电控制",
+  "difficulty": "medium",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (wntr, cantera, scipy, numpy)",
+    "532-water / 510-geo / 535-caes"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在 `532-water-treatment` BSM1/ASM1 活性污泥标准模型五池生物脱氮体系中，耦合设计好氧末段溶解氧（S_O）串级 PI 与内回流硝酸盐控制律，在出水总氮、氨氮 100% 达标下降低曝气鼓风机电耗 >= 12%。",
+  "inputs_spec": [
+    {
+      "path": "inputs/bsm1_asm1_plant.esml",
+      "format": "ESML/Modelica",
+      "description": "标准五段式 BSM1（2 缺氧 + 3 好氧 + 二沉池）生物动力学化学计量矩阵参数。"
+    },
+    {
+      "path": "inputs/influent_dry_rain_14d.csv",
+      "format": "CSV",
+      "description": "国际标准 14 天干季及暴雨冲刷混入动态进水流量与 COD/氨氮负荷文件。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "14 天后 7 天动态评估窗内出水氨氮 <= 4 mg/L、总氮 <= 18 mg/L、BOD5/COD 均严守排放法规红线。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "不准作弊加大排泥或人工外投碳源掩盖生物脱氮工艺缺陷（按标准综合药耗/泥耗代价 IQC 检验）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "实测计算综合曝气能量与搅拌泵送能耗折算相比开环定风量基线必须下降 >= 12.0%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/bsm1_controller.py",
+      "/work/out/effluent_and_aqi_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：BSM1/ASM1 污水处理好氧区溶解氧与内回流闭环曝气节能 >= 12% 优化\n- **所属环境**：`S19` 水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境\n- **业务领域**：水电领域（水电领域-水处理厂站智能节电控制）｜**任务类型**：`control`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在 `532-water-treatment` BSM1/ASM1 活性污泥标准模型五池生物脱氮体系中，耦合设计好氧末段溶解氧（S_O）串级 PI 与内回流硝酸盐控制律，在出水总氮、氨氮 100% 达标下降低曝气鼓风机电耗 >= 12%。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/bsm1_asm1_plant.esml` (`ESML/Modelica`): 标准五段式 BSM1（2 缺氧 + 3 好氧 + 二沉池）生物动力学化学计量矩阵参数。\n  - `inputs/influent_dry_rain_14d.csv` (`CSV`): 国际标准 14 天干季及暴雨冲刷混入动态进水流量与 COD/氨氮负荷文件。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 14 天后 7 天动态评估窗内出水氨氮 <= 4 mg/L、总氮 <= 18 mg/L、BOD5/COD 均严守排放法规红线。\n  - **`R-02`**: 不准作弊加大排泥或人工外投碳源掩盖生物脱氮工艺缺陷（按标准综合药耗/泥耗代价 IQC 检验）。\n  - **`R-03`**: 实测计算综合曝气能量与搅拌泵送能耗折算相比开环定风量基线必须下降 >= 12.0%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/bsm1_controller.py`\n  - `/work/out/effluent_and_aqi_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

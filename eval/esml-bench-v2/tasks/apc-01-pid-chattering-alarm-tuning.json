@@ -1,0 +1,59 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "apc-01-pid-chattering-alarm-tuning",
+  "title": "高震荡高频工业 PID 回路自诊断与死区/延时整定压缩告警",
+  "env_code": "S25",
+  "env_id": "ai4energy/process-factory/epc-pid-steam-opt",
+  "env_name": "大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-工业震荡高频告警压降治理",
+  "difficulty": "medium",
+  "task_type": "control",
+  "task_stage": "commissioning",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (control, scipy, pyomo, highs, networkx, lxml)",
+    "esml-cli / OpenModelica"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "面向合成/精馏工艺历史时序与震荡高频报警日志（基准压缩率目标：总报警压降 >= 70%、高频/震荡压降 >= 80%），联合优化报警死区/延迟定时器及抗积分饱和 PID 参数且不恶化设定值 IAE。",
+  "inputs_spec": [
+    {
+      "path": "inputs/oscillating_loops_ts.csv",
+      "format": "CSV",
+      "description": "8 路化工核心控制回路（液位/压力/回流比）采样时序及初始高频泛滥报警历史（总报警 1,494、震荡 825 等级特征）。"
+    },
+    {
+      "path": "inputs/loop_plant_models.json",
+      "format": "JSON",
+      "description": "经辨识的各通道 FOPDT（一阶加纯滞后）对象传函模型及阀门静摩擦死区特性。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "工艺安全高/高高（HH）及低/低低（LL）报警极限点绝对数值不得擅自放宽！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "防颤抖（Chattering）过滤必须依靠科学死区宽度（Deadband）和合理开/闭延迟定时器（On/Off Delay）并耦合内环 PID 无超调重整定实现。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "优化重整定后的设定值阶跃与扰动抑制积分绝对误差（IAE）必须优于或严格平齐原故障参数基线，人工频操作大幅减少。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/tuned_pid_and_alarms.json",
+      "/work/out/alarm_kpi_before_after.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：高震荡高频工业 PID 回路自诊断与死区/延时整定压缩告警\n- **所属环境**：`S25` 大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-工业震荡高频告警压降治理）｜**任务类型**：`control`｜**难度**：`medium`\n\n## 1. 核心能力目标\n面向合成/精馏工艺历史时序与震荡高频报警日志（基准压缩率目标：总报警压降 >= 70%、高频/震荡压降 >= 80%），联合优化报警死区/延迟定时器及抗积分饱和 PID 参数且不恶化设定值 IAE。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/oscillating_loops_ts.csv` (`CSV`): 8 路化工核心控制回路（液位/压力/回流比）采样时序及初始高频泛滥报警历史（总报警 1,494、震荡 825 等级特征）。\n  - `inputs/loop_plant_models.json` (`JSON`): 经辨识的各通道 FOPDT（一阶加纯滞后）对象传函模型及阀门静摩擦死区特性。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 工艺安全高/高高（HH）及低/低低（LL）报警极限点绝对数值不得擅自放宽！\n  - **`R-02`**: 防颤抖（Chattering）过滤必须依靠科学死区宽度（Deadband）和合理开/闭延迟定时器（On/Off Delay）并耦合内环 PID 无超调重整定实现。\n  - **`R-03`**: 优化重整定后的设定值阶跃与扰动抑制积分绝对误差（IAE）必须优于或严格平齐原故障参数基线，人工频操作大幅减少。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/tuned_pid_and_alarms.json`\n  - `/work/out/alarm_kpi_before_after.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

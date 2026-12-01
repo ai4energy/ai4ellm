@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mm-05-pid-drawing-symbol-ocr-graph",
+  "title": "扫描工程热岛/管网图纸图元符号 OCR 识别与管道连接拓扑数字化重构",
+  "env_code": "S12",
+  "env_id": "ai4energy/multimodal-solution/video-to-spec-pipeline",
+  "env_name": "多模态工程音视频拆解、隐性规格反构与方案生成环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-工程扫描图纸数字化反构",
+  "difficulty": "hard",
+  "task_type": "data_extraction",
+  "task_stage": "design",
+  "object_level": "plant",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lxml, jsonschema, rapidfuzz, opencv-python-headless)",
+    "FFmpeg",
+    "XSD Validator"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "对高清脱敏扫描热力总图及管路流程示意图截图与矢量锚点切片，结合工程图例字典（调节阀/换热器/泵/锅炉符号框位置及线端交点跟踪），重构零断链管道连通邻接图并自动发现主图位号标注与设备清单表的遗漏冲突。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pid_scan_primitives.json",
+      "format": "JSON",
+      "description": "扫描图纸抽取出的 65 个图元符号框（阀/机/炉/塔）、210 条正交折线段像素坐标及邻近 OCR 文本块。"
+    },
+    {
+      "path": "inputs/equipment_bom_list.csv",
+      "format": "CSV",
+      "description": "配套脱敏主设备表位号列表，与扫描图纸之间有意混入 6 处漏绘位号与错误连线。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "正交线交叉点若存在标准跨接跳线弧或无节点圆点标记（Crossover Jump），不得判作物理流体连通节点。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "生成的网络节点必须保留介质流向及每段管路所属最近唯一线号归属（零多管混乱错绑）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须检出图纸实际连通图与配套设备清单 BOM 之间全部 6 处不一致违约项。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/reconstructed_pid_graph.json",
+      "/work/out/bom_discrepancies.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：扫描工程热岛/管网图纸图元符号 OCR 识别与管道连接拓扑数字化重构\n- **所属环境**：`S12` 多模态工程音视频拆解、隐性规格反构与方案生成环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-工程扫描图纸数字化反构）｜**任务类型**：`data_extraction`｜**难度**：`hard`\n\n## 1. 核心能力目标\n对高清脱敏扫描热力总图及管路流程示意图截图与矢量锚点切片，结合工程图例字典（调节阀/换热器/泵/锅炉符号框位置及线端交点跟踪），重构零断链管道连通邻接图并自动发现主图位号标注与设备清单表的遗漏冲突。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pid_scan_primitives.json` (`JSON`): 扫描图纸抽取出的 65 个图元符号框（阀/机/炉/塔）、210 条正交折线段像素坐标及邻近 OCR 文本块。\n  - `inputs/equipment_bom_list.csv` (`CSV`): 配套脱敏主设备表位号列表，与扫描图纸之间有意混入 6 处漏绘位号与错误连线。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 正交线交叉点若存在标准跨接跳线弧或无节点圆点标记（Crossover Jump），不得判作物理流体连通节点。\n  - **`R-02`**: 生成的网络节点必须保留介质流向及每段管路所属最近唯一线号归属（零多管混乱错绑）。\n  - **`R-03`**: 必须检出图纸实际连通图与配套设备清单 BOM 之间全部 6 处不一致违约项。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/reconstructed_pid_graph.json`\n  - `/work/out/bom_discrepancies.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

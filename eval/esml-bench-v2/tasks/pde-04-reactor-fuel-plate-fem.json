@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "pde-04-reactor-fuel-plate-fem",
+  "title": "小型核反应堆燃料板流-热-固多场单向耦合应力 SfePy 有限元求解",
+  "env_code": "S14",
+  "env_id": "ai4energy/scientific-cfd/multimethod-pde-solvers",
+  "env_name": "多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-反应堆芯板多场热力耦合",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM / SU2 / FiPy / SfePy / PyFR",
+    "Julia 1.11 (jFvmCfd.jl)",
+    "gfortran / Python 3.11 (numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "采用有限元引擎求解包含非均匀余弦体积释热与强迫对流冷却的反应堆板型燃料芯块二维稳态温场及热弹性 Mises 应力分布。",
+  "inputs_spec": [
+    {
+      "path": "inputs/fuel_plate_geo.json",
+      "format": "JSON",
+      "description": "UO2 燃料芯块与 Zr 包壳双层材料弹性模量、随温度变化导热系数、功率峰因子与冷却液温度边界。"
+    },
+    {
+      "path": "inputs/coolant_bc_and_limits.yaml",
+      "format": "YAML",
+      "description": "板间流道对流换热系数分布、无应力参考安装基准温度（293.15 K）及包壳屈服极限。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "导热子问题必须显式迭代更新非线性随温导热系数，严禁简作常数均值计算。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "线弹性力学子问题必须采用无应力安装基准温度（293.15 K），并施加足够但不产生过度局部约束的对称滑移支撑边界。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "核心峰温与包壳最大 Von Mises 等效应力均不可超安全屈服门槛。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fem_thermo_mech.py",
+      "/work/out/stress_peak_summary.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：小型核反应堆燃料板流-热-固多场单向耦合应力 SfePy 有限元求解\n- **所属环境**：`S14` 多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境\n- **业务领域**：核电领域（核电领域-反应堆芯板多场热力耦合）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n采用有限元引擎求解包含非均匀余弦体积释热与强迫对流冷却的反应堆板型燃料芯块二维稳态温场及热弹性 Mises 应力分布。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/fuel_plate_geo.json` (`JSON`): UO2 燃料芯块与 Zr 包壳双层材料弹性模量、随温度变化导热系数、功率峰因子与冷却液温度边界。\n  - `inputs/coolant_bc_and_limits.yaml` (`YAML`): 板间流道对流换热系数分布、无应力参考安装基准温度（293.15 K）及包壳屈服极限。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 导热子问题必须显式迭代更新非线性随温导热系数，严禁简作常数均值计算。\n  - **`R-02`**: 线弹性力学子问题必须采用无应力安装基准温度（293.15 K），并施加足够但不产生过度局部约束的对称滑移支撑边界。\n  - **`R-03`**: 核心峰温与包壳最大 Von Mises 等效应力均不可超安全屈服门槛。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fem_thermo_mech.py`\n  - `/work/out/stress_peak_summary.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

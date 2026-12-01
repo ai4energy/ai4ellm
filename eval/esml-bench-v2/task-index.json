@@ -1,0 +1,1659 @@
+{
+  "schema": "ai4e.esml-bench-v2.index/v3.1",
+  "environments": 30,
+  "total_tasks": 180,
+  "core30_tasks": 30,
+  "nea_domain_counts": {
+    "新能源": 28,
+    "油气/冶金化工领域": 31,
+    "能源新业态": 29,
+    "电网领域": 32,
+    "煤炭/煤化工领域": 25,
+    "火电领域": 16,
+    "核电领域": 9,
+    "水电领域": 10
+  },
+  "difficulty_counts": {
+    "easy": 35,
+    "medium": 65,
+    "hard": 80
+  },
+  "task_type_counts": {
+    "debugging": 13,
+    "modeling": 41,
+    "optimization": 47,
+    "compilation": 8,
+    "audit": 21,
+    "control": 29,
+    "diagnosis": 10,
+    "data_extraction": 5,
+    "orchestration": 6
+  },
+  "deliverability_counts": {
+    "ready_now_oss": 98,
+    "frontier_unsolved_even_with_commercial": 27,
+    "oss_proxy_needs_commercial_for_prod": 55
+  },
+  "tasks": [
+    {
+      "task_id": "esml-01-bipartite-scc-dof-fix",
+      "env_code": "S1",
+      "nea_domain": "新能源",
+      "difficulty": "easy",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "esml-02-damped-lm-methanol-loop",
+      "env_code": "S1",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "esml-03-mtk-bayesian-heatpump-calib",
+      "env_code": "S1",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "esml-04-xml-fourlink-schema-validator",
+      "env_code": "S1",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "compilation",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "esml-05-cryogenic-lh2-20k-cycle",
+      "env_code": "S1",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "esml-06-thermofluid-two-phase-loop",
+      "env_code": "S1",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "mat-01-sno2-vacancy-selectivity-dft",
+      "env_code": "S2",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "mat-02-qe-scf-magnetism-fix",
+      "env_code": "S2",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "debugging",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": true
+    },
+    {
+      "task_id": "mat-03-co2rr-kinetics-microkinetic",
+      "env_code": "S2",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "mat-04-aiida-mlip-provenance-audit",
+      "env_code": "S2",
+      "nea_domain": "能源新业态",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "mat-06-aucu2o-coreshell-c2h4-switch",
+      "env_code": "S2",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "mat-07-tandem-nitrate-to-nh3",
+      "env_code": "S2",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "elec-01-bipolar-two-phase-flowfield",
+      "env_code": "S3",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "elec-02-hybrid-twin-level-impedance",
+      "env_code": "S3",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "elec-03-70mw-coldstart-buffer-ems",
+      "env_code": "S3",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "elec-04-pv-direct-coupled-sth",
+      "env_code": "S3",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "elec-05-hx-fouling-condensation-cfd",
+      "env_code": "S3",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "easy",
+      "task_type": "diagnosis",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": true
+    },
+    {
+      "task_id": "elec-06-hrs-45mpa-cascade-filling",
+      "env_code": "S3",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "llm-01-standard-rag-leakage-audit",
+      "env_code": "S4",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "llm-02-tender-spec-struct-extract",
+      "env_code": "S4",
+      "nea_domain": "火电领域",
+      "difficulty": "easy",
+      "task_type": "data_extraction",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "llm-03-ioc-fault-case-retrieval",
+      "env_code": "S4",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "hard",
+      "task_type": "diagnosis",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "llm-04-eval-benchmark-item-gen",
+      "env_code": "S4",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "orchestration",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "llm-05-lora-catastrophic-forgetting-eval",
+      "env_code": "S4",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "llm-06-doc-logic-conflict-checker",
+      "env_code": "S4",
+      "nea_domain": "火电领域",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "cua-01-manim-audio-sync-timeline",
+      "env_code": "S5",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "orchestration",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "cua-02-visual-qa-clip-defect-gate",
+      "env_code": "S5",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "audit",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "cua-03-thermo-web-applet-build",
+      "env_code": "S5",
+      "nea_domain": "火电领域",
+      "difficulty": "easy",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "cua-04-jupyter-nb-ci-selfheal",
+      "env_code": "S5",
+      "nea_domain": "核电领域",
+      "difficulty": "medium",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "cua-05-asr-energy-glossary-align",
+      "env_code": "S5",
+      "nea_domain": "新能源",
+      "difficulty": "easy",
+      "task_type": "data_extraction",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "cua-06-redcircle-cursor-step-sync",
+      "env_code": "S5",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "orchestration",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "air-01-leak-blowdown-20pct-diag",
+      "env_code": "S6",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "easy",
+      "task_type": "diagnosis",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "air-02-vfd-ai-group-0092-opt",
+      "env_code": "S6",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": true
+    },
+    {
+      "task_id": "air-03-network-pressure-drop-twin",
+      "env_code": "S6",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "air-04-3unit-2923kw-load-split",
+      "env_code": "S6",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "air-05-autoplant-hvac-edge-mpc",
+      "env_code": "S6",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "air-06-process-chiller-wasteheat-hp",
+      "env_code": "S6",
+      "nea_domain": "火电领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "ies-01-highway-8760h-plasmo-milp",
+      "env_code": "S7",
+      "nea_domain": "能源新业态",
+      "difficulty": "easy",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ies-02-nh3-meoh-10min-peaking",
+      "env_code": "S7",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "ies-03-multinode-platform-sla-bench",
+      "env_code": "S7",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "orchestration",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ies-04-hydro-pv-wind-nsga2-sizing",
+      "env_code": "S7",
+      "nea_domain": "水电领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "ies-05-cchp-park-thermal-cascade",
+      "env_code": "S7",
+      "nea_domain": "能源新业态",
+      "difficulty": "easy",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ies-06-wind-project-finance-irr",
+      "env_code": "S7",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "p2x-01-hen-pinch-composite-synth",
+      "env_code": "S8",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "easy",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": true
+    },
+    {
+      "task_id": "p2x-02-green-methanol-dwsim-flow",
+      "env_code": "S8",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "p2x-03-haber-bosch-nh3-recycle",
+      "env_code": "S8",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "p2x-04-eos-vle-flash-benchmark",
+      "env_code": "S8",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "debugging",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "p2x-05-rto-apc-distillation-edge",
+      "env_code": "S8",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "p2x-06-commercial-flowsheet-interop",
+      "env_code": "S8",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "compilation",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "mkt-01-algbm-copula-stcqip-interval",
+      "env_code": "S9",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "mkt-02-doc136-spot-mediumterm-bess",
+      "env_code": "S9",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "mkt-03-captive-plant-lmp-rebid",
+      "env_code": "S9",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "mkt-04-csp-incremental-lstm-dict",
+      "env_code": "S9",
+      "nea_domain": "电网领域",
+      "difficulty": "easy",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "mkt-05-agc-reserve-joint-clearing",
+      "env_code": "S9",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "mkt-06-dr-baseline-counterfactual",
+      "env_code": "S9",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ems-01-stackelberg-4park-storage-game",
+      "env_code": "S10",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ems-02-dro-wasserstein-mine-dispatch",
+      "env_code": "S10",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ems-03-dual-rate-15m-1s-closed-loop",
+      "env_code": "S10",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ems-04-cascade-hydro-storage-rolling",
+      "env_code": "S10",
+      "nea_domain": "水电领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ems-05-blackstart-island-restoration",
+      "env_code": "S10",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ems-06-mcp-11tools-guardrail-dispatch",
+      "env_code": "S10",
+      "nea_domain": "能源新业态",
+      "difficulty": "easy",
+      "task_type": "orchestration",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "carb-01-four-market-coupled-opt",
+      "env_code": "S11",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "carb-02-gb40498-park-carbon-audit",
+      "env_code": "S11",
+      "nea_domain": "能源新业态",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "carb-03-re100-sbti-display-fab",
+      "env_code": "S11",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "carb-04-eu-rfnbo-cbam-hourly-gate",
+      "env_code": "S11",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "hard",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "carb-05-auto-carbon-footprint-kg",
+      "env_code": "S11",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "data_extraction",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "carb-06-oilgas-zero-carbon-station",
+      "env_code": "S11",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "mm-01-silent-frame-hallucination-gate",
+      "env_code": "S12",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "mm-02-slide-redline-spec-extract",
+      "env_code": "S12",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "data_extraction",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "mm-03-multidim-task-matrix-compile",
+      "env_code": "S12",
+      "nea_domain": "火电领域",
+      "difficulty": "easy",
+      "task_type": "compilation",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "mm-04-expert-review-action-diff",
+      "env_code": "S12",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "diagnosis",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "mm-05-pid-drawing-symbol-ocr-graph",
+      "env_code": "S12",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "data_extraction",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "mm-06-multiversion-spec-diff-audit",
+      "env_code": "S12",
+      "nea_domain": "核电领域",
+      "difficulty": "medium",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "boiler-01-600mw-init-convergence-fix",
+      "env_code": "S13",
+      "nea_domain": "火电领域",
+      "difficulty": "medium",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "boiler-02-deep-peaking-steam-temp-ctrl",
+      "env_code": "S13",
+      "nea_domain": "火电领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "boiler-03-asme-ptc4-efficiency-calib",
+      "env_code": "S13",
+      "nea_domain": "火电领域",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "boiler-04-ccgt-hrsg-vr-transient",
+      "env_code": "S13",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "boiler-05-low-nox-combustion-air",
+      "env_code": "S13",
+      "nea_domain": "火电领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "boiler-06-air-preheater-sootblow-opt",
+      "env_code": "S13",
+      "nea_domain": "火电领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "pde-01-deep-well-conjugate-heat-fvm",
+      "env_code": "S14",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "pde-02-waterhammer-moc-hydro-pipe",
+      "env_code": "S14",
+      "nea_domain": "水电领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "pde-03-highorder-fr-compressible-shock",
+      "env_code": "S14",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "debugging",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "pde-04-reactor-fuel-plate-fem",
+      "env_code": "S14",
+      "nea_domain": "核电领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "pde-05-fortran-fvm-to-julia-parity",
+      "env_code": "S14",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "easy",
+      "task_type": "compilation",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "pde-06-turbulent-yplus-pipe-heat",
+      "env_code": "S14",
+      "nea_domain": "核电领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "dsl-01-sicp-symbolic-ast-closure",
+      "env_code": "S15",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "easy",
+      "task_type": "compilation",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "dsl-02-ops-structured-stencil-codegen",
+      "env_code": "S15",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "compilation",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "dsl-03-op2-unstructured-coloring-racefix",
+      "env_code": "S15",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "dsl-04-mmprops-ad-jacobian-verify",
+      "env_code": "S15",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "dsl-05-unit-dimensional-typecheck",
+      "env_code": "S15",
+      "nea_domain": "电网领域",
+      "difficulty": "easy",
+      "task_type": "compilation",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "dsl-06-sparse-ad-coloring-jacobian",
+      "env_code": "S15",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "hpc-01-heterogeneous-qos-gres-routing",
+      "env_code": "S16",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "orchestration",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "hpc-02-mpi-checkpoint-restart-recovery",
+      "env_code": "S16",
+      "nea_domain": "核电领域",
+      "difficulty": "hard",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "hpc-03-apptainer-portable-def-audit",
+      "env_code": "S16",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "hpc-04-ib-openmpi-param-sweep",
+      "env_code": "S16",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "hpc-05-gpu-oom-microbatch-adapt",
+      "env_code": "S16",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "hpc-06-fairshare-io-bottleneck-audit",
+      "env_code": "S16",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "base-01-slsqp-wake-yaw",
+      "env_code": "S17",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "base-02-csp-lithium-8760h-sizing",
+      "env_code": "S17",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "base-03-polysilicon-6phase-dispatch",
+      "env_code": "S17",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "base-04-island-alk-electrolyzer-ems",
+      "env_code": "S17",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "base-05-turbine-8mw-vs-5mw-lcoe",
+      "env_code": "S17",
+      "nea_domain": "新能源",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "base-06-two-stage-30pct-rolling-ems",
+      "env_code": "S17",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "ctrl-01-itcc-antisurge-line",
+      "env_code": "S18",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "nuc-01-phreeqc-secondary-waterchem",
+      "env_code": "S18",
+      "nea_domain": "核电领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "nuc-02-smr-decay-eccs-transient",
+      "env_code": "S18",
+      "nea_domain": "核电领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "nuc-03-waterchem-serial-graph-diag",
+      "env_code": "S18",
+      "nea_domain": "核电领域",
+      "difficulty": "hard",
+      "task_type": "diagnosis",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "ctrl-02-50mw-deh-overspeed-trip",
+      "env_code": "S18",
+      "nea_domain": "火电领域",
+      "difficulty": "easy",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "nuc-04-primary-boron-lithium-chem",
+      "env_code": "S18",
+      "nea_domain": "核电领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "wat-01-bsm1-asm1-aeration-ctrl",
+      "env_code": "S19",
+      "nea_domain": "水电领域",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "wat-02-epanet-pump-leak-opt",
+      "env_code": "S19",
+      "nea_domain": "水电领域",
+      "difficulty": "easy",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "geo-01-deep-uwell-ccus-methanation",
+      "env_code": "S19",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "ldes-01-caes-thermomechanical",
+      "env_code": "S19",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "wat-03-14k-node-epanet-pda-solver",
+      "env_code": "S19",
+      "nea_domain": "水电领域",
+      "difficulty": "hard",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "geo-02-shallow-cluster-h2-fc-chp",
+      "env_code": "S19",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "conv-01-sofc-bilayer-leakage-opt",
+      "env_code": "S20",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": true
+    },
+    {
+      "task_id": "conv-02-ammonia-gt-no-reduction",
+      "env_code": "S20",
+      "nea_domain": "火电领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "mat-05-calypso-pso-crystal-search",
+      "env_code": "S20",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "conv-03-mw-sofc-mgt-grid-peaking",
+      "env_code": "S20",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "conv-04-sofc-lbm-carbon-deposition",
+      "env_code": "S20",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "conv-05-fenc-mea-catalyst-polfit",
+      "env_code": "S20",
+      "nea_domain": "能源新业态",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "dc-01-pue-sobol-sensitivity",
+      "env_code": "S21",
+      "nea_domain": "电网领域",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "dc-02-crah-server-thermal-mpc",
+      "env_code": "S21",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "dc-03-compute-power-green-dispatch",
+      "env_code": "S21",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "dc-04-three-topology-ups-failover",
+      "env_code": "S21",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "dc-05-immersion-cooling-thermal-lag",
+      "env_code": "S21",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "dc-06-dc-wasteheat-district-hp",
+      "env_code": "S21",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "emt-01-pll-grid-fault-lvrt",
+      "env_code": "S22",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "emt-02-hybrid-storage-bms-sc-ems",
+      "env_code": "S22",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "emt-03-fixedpoint-hil-solver-gen",
+      "env_code": "S22",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "compilation",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "emt-04-mmc-sic-submod-balancing",
+      "env_code": "S22",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "emt-05-5g-diff-protection-jitter",
+      "env_code": "S22",
+      "nea_domain": "电网领域",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "emt-06-flywheel-vsg-inertia-support",
+      "env_code": "S22",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "decarb-01-asu-expander-pinch",
+      "env_code": "S23",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "decarb-02-biomass-plasma-syngas",
+      "env_code": "S23",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "decarb-03-ccus-eor-chain-opt",
+      "env_code": "S23",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "decarb-04-gaslib-2607-steady-flow",
+      "env_code": "S23",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "debugging",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "decarb-05-gas-network-mhe-leak",
+      "env_code": "S23",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "diagnosis",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "decarb-06-steelmill-bfg-cog-dispatch",
+      "env_code": "S23",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "easy",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "hydro-01-pumped-storage-waterhammer",
+      "env_code": "S24",
+      "nea_domain": "水电领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "bldg-01-foresee-comfort-mpc",
+      "env_code": "S24",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "bldg-02-solar-gchp-soil-balance",
+      "env_code": "S24",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "hydro-02-pumped-storage-agc-mode",
+      "env_code": "S24",
+      "nea_domain": "水电领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "hydro-03-variable-speed-dfig-pump",
+      "env_code": "S24",
+      "nea_domain": "水电领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "bldg-03-smart-thermostat-rc-ident",
+      "env_code": "S24",
+      "nea_domain": "电网领域",
+      "difficulty": "easy",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "epc-01-gb51296-pid-testpack-audit",
+      "env_code": "S25",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "apc-01-pid-chattering-alarm-tuning",
+      "env_code": "S25",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "util-01-multi-pressure-steam-turbine-rto",
+      "env_code": "S25",
+      "nea_domain": "火电领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "epc-02-margin-profit-rto-edge-op",
+      "env_code": "S25",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "epc-03-gb39116-maturity-gap-audit",
+      "env_code": "S25",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "util-02-flare-gas-recovery-emergency",
+      "env_code": "S25",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "lfb-01-icrfb-polarization-eff-fit",
+      "env_code": "S26",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "lfb-02-crossover-rebalance-control",
+      "env_code": "S26",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "lfb-03-4h-100mw-bess-dispatch",
+      "env_code": "S26",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "lfb-04-shunt-current-stack-manifold",
+      "env_code": "S26",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "lfb-05-vrfb-vs-icrfb-lcos-sizing",
+      "env_code": "S26",
+      "nea_domain": "能源新业态",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "lfb-06-flowrate-adaptive-pump-opt",
+      "env_code": "S26",
+      "nea_domain": "新能源",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "chem-01-shift-carryover-scc-diagnosis",
+      "env_code": "S27",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "diagnosis",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "chem-02-coal-power-chem-pyomo-milp",
+      "env_code": "S27",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "chem-03-green-h2-storage-tradeoff",
+      "env_code": "S27",
+      "nea_domain": "新能源",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "chem-04-gas-coal-peak-shaving-carbon",
+      "env_code": "S27",
+      "nea_domain": "火电领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "chem-05-gasifier-slag-o2coal-soft",
+      "env_code": "S27",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "easy",
+      "task_type": "diagnosis",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "chem-06-zld-highsalt-mvr-opt",
+      "env_code": "S27",
+      "nea_domain": "水电领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "proc-01-polysilicon-skin-effect-thermal",
+      "env_code": "S28",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "proc-02-asu-large-delay-mpc",
+      "env_code": "S28",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "proc-03-bess-liquid-cooling-manifold",
+      "env_code": "S28",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "proc-04-compressor-igv-bov-smooth-ctrl",
+      "env_code": "S28",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "medium",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "proc-05-cold-hydro-fluidbed-opt",
+      "env_code": "S28",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "easy",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "proc-06-300mwh-bess-runaway-zone",
+      "env_code": "S28",
+      "nea_domain": "电网领域",
+      "difficulty": "hard",
+      "task_type": "diagnosis",
+      "deliverability": "frontier_unsolved_even_with_commercial",
+      "is_core30": false
+    },
+    {
+      "task_id": "tes-01-mvr-btes-seasonal-balance",
+      "env_code": "S29",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "hvac-01-variational-chiller-steam-dp",
+      "env_code": "S29",
+      "nea_domain": "能源新业态",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "hvac-02-ppo-co2-latent-dr-ctrl",
+      "env_code": "S29",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "hvac-03-fancoil-duty-cycle-eold",
+      "env_code": "S29",
+      "nea_domain": "电网领域",
+      "difficulty": "medium",
+      "task_type": "diagnosis",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "tes-02-absorption-chiller-anti-cryst",
+      "env_code": "S29",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "easy",
+      "task_type": "modeling",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "hvac-04-pcm-ashp-defrost-ctrl",
+      "env_code": "S29",
+      "nea_domain": "能源新业态",
+      "difficulty": "hard",
+      "task_type": "control",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    },
+    {
+      "task_id": "scwg-01-supercritical-water-coal-eff",
+      "env_code": "S30",
+      "nea_domain": "火电领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "scwg-02-cfb-extraction-co2-retrofit",
+      "env_code": "S30",
+      "nea_domain": "火电领域",
+      "difficulty": "hard",
+      "task_type": "optimization",
+      "deliverability": "ready_now_oss",
+      "is_core30": true
+    },
+    {
+      "task_id": "co2-01-hydrogenation-methanol-pathways",
+      "env_code": "S30",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "optimization",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "scwg-03-h2s-zns-desulf-reactor",
+      "env_code": "S30",
+      "nea_domain": "煤炭/煤化工领域",
+      "difficulty": "medium",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "co2-02-ethylene-wasteheat-lco2-es",
+      "env_code": "S30",
+      "nea_domain": "油气/冶金化工领域",
+      "difficulty": "hard",
+      "task_type": "modeling",
+      "deliverability": "oss_proxy_needs_commercial_for_prod",
+      "is_core30": false
+    },
+    {
+      "task_id": "scwg-04-pilot-econ-sensitivity-audit",
+      "env_code": "S30",
+      "nea_domain": "能源新业态",
+      "difficulty": "easy",
+      "task_type": "audit",
+      "deliverability": "ready_now_oss",
+      "is_core30": false
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "co2-01-hydrogenation-methanol-pathways",
+  "title": "高浓度富 CO2 六路径合成（加氢制甲醇/甲烷化/电催化）统一能效与切换阈值建模",
+  "env_code": "S30",
+  "env_id": "ai4energy/negative-carbon-conversion/scwg-co2-to-methanol-syngas",
+  "env_name": "煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-CO2高值化学利用路径比选",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS",
+    "CoolProp / MMProps",
+    "DWSIM CLI / esml-cli"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "面向大型煤气化与超临界制氢副产的高纯捕集二氧化碳流，在 `Cantera / IDAES` 热力学统一边界下构建覆盖“①CO2 加氢制甲醇（催化剂及验证装置规模边界）、②直接加氢甲烷化、③生物甲烷化、④生物质发酵耦合、⑤电化学催化制化学品”五条代表转化工艺能量转换效率、催化剂活性空速与全生命周期技术经济筛选模型，准确画出不同绿电及绿氢边际价格带的最优工艺切换边界曲线。",
+  "inputs_spec": [
+    {
+      "path": "inputs/co2_6pathways_thermo.yaml",
+      "format": "YAML",
+      "description": "捕集 CO2 进料纯度与压力、各路径催化转化率/选择性/操作温压空速参数、设备投资折旧及终端产物定价。"
+    },
+    {
+      "path": "inputs/green_power_h2_grid.csv",
+      "format": "CSV",
+      "description": "绿电电价（0.10–0.55 元/kWh）与绿氢成本（8–30 元/kg）二维价格情景扫描网点表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全部转化途径必须进行严密的 C/H/O 化学计量原子闭合，禁止虚构超 100% 理论上界的碳转换收率。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "放热路径（如加氢制甲醇、直接甲烷化）允许合理解耦副产低/中压反应热蒸汽回冲部分单元功耗，但不得违反第二定律夹点温位约束。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "在全部二维绿电/绿氢价格矩阵点上必须输出严格可复验的最优路径切换境界及各自平准化产品生产成本（LCOMeOH / LCOMethane）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/co2_pathways_matrix.csv",
+      "/work/out/switching_thresholds.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：高浓度富 CO2 六路径合成（加氢制甲醇/甲烷化/电催化）统一能效与切换阈值建模\n- **所属环境**：`S30` 煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-CO2高值化学利用路径比选）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n面向大型煤气化与超临界制氢副产的高纯捕集二氧化碳流，在 `Cantera / IDAES` 热力学统一边界下构建覆盖“①CO2 加氢制甲醇（催化剂及验证装置规模边界）、②直接加氢甲烷化、③生物甲烷化、④生物质发酵耦合、⑤电化学催化制化学品”五条代表转化工艺能量转换效率、催化剂活性空速与全生命周期技术经济筛选模型，准确画出不同绿电及绿氢边际价格带的最优工艺切换边界曲线。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/co2_6pathways_thermo.yaml` (`YAML`): 捕集 CO2 进料纯度与压力、各路径催化转化率/选择性/操作温压空速参数、设备投资折旧及终端产物定价。\n  - `inputs/green_power_h2_grid.csv` (`CSV`): 绿电电价（0.10–0.55 元/kWh）与绿氢成本（8–30 元/kg）二维价格情景扫描网点表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全部转化途径必须进行严密的 C/H/O 化学计量原子闭合，禁止虚构超 100% 理论上界的碳转换收率。\n  - **`R-02`**: 放热路径（如加氢制甲醇、直接甲烷化）允许合理解耦副产低/中压反应热蒸汽回冲部分单元功耗，但不得违反第二定律夹点温位约束。\n  - **`R-03`**: 在全部二维绿电/绿氢价格矩阵点上必须输出严格可复验的最优路径切换境界及各自平准化产品生产成本（LCOMeOH / LCOMethane）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/co2_pathways_matrix.csv`\n  - `/work/out/switching_thresholds.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

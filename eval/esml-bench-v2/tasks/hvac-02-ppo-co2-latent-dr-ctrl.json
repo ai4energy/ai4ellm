@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hvac-02-ppo-co2-latent-dr-ctrl",
+  "title": "公共建筑温湿潜热解耦与动态 CO2 约束强化学习（PPO/DQN）需求响应",
+  "env_code": "S29",
+  "env_id": "ai4energy/building-hvac-seasonal-tes/mvr-btes-hvac-rl-dr",
+  "env_name": "工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-建筑暖通RL智能需求响应",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "EnergyPlus / OpenModelica",
+    "esml-cli",
+    "Python 3.11 (gymnasium, torch, scipy, casadi, stable-baselines3)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "在包含动态人员 CO2 散发、湿度潜热蓄积与电网需求响应（DR）电价激增事件的建筑热湿环境代理中，训练结合动作安全掩码的 PPO/DQN 预冷预新风策略，在确保室内舒适度与 CO2 红线不越界的前提下大幅超越固定预冷与 PID 基线。",
+  "inputs_spec": [
+    {
+      "path": "inputs/building_hvac_gym_env.py",
+      "format": "Gymnasium",
+      "description": "对标 EnergyPlus/TRNSYS 的含温-湿-CO2 三耦合态及冰蓄冷/新风/盘管动作建筑动力学环境与历史训练气象集。"
+    },
+    {
+      "path": "inputs/dr_events_test.json",
+      "format": "JSON",
+      "description": "包含 5 天典型高湿高温夏日削峰需求响应事件盲测集及舒适/空气质量红线定义。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "工作时段建筑室内 CO2 浓度全程须 <= 1,000 ppm，室内偏离温度舒适区超限小时数 <= 规定微容差（< 2%），不得靠窒息缺新风换取假节能。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "严格在独立留出 5 天测试工况评估模型泛化性能，禁止直接在测试气象文件内搜参过拟合。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须提供对比固定时段预冷及规则 PID 的定量 DR 降电与全天降费验证。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/rl_dr_policy.pt",
+      "/work/out/dr_benchmark_results.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：公共建筑温湿潜热解耦与动态 CO2 约束强化学习（PPO/DQN）需求响应\n- **所属环境**：`S29` 工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境\n- **业务领域**：能源新业态（能源新业态-建筑暖通RL智能需求响应）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在包含动态人员 CO2 散发、湿度潜热蓄积与电网需求响应（DR）电价激增事件的建筑热湿环境代理中，训练结合动作安全掩码的 PPO/DQN 预冷预新风策略，在确保室内舒适度与 CO2 红线不越界的前提下大幅超越固定预冷与 PID 基线。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/building_hvac_gym_env.py` (`Gymnasium`): 对标 EnergyPlus/TRNSYS 的含温-湿-CO2 三耦合态及冰蓄冷/新风/盘管动作建筑动力学环境与历史训练气象集。\n  - `inputs/dr_events_test.json` (`JSON`): 包含 5 天典型高湿高温夏日削峰需求响应事件盲测集及舒适/空气质量红线定义。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 工作时段建筑室内 CO2 浓度全程须 <= 1,000 ppm，室内偏离温度舒适区超限小时数 <= 规定微容差（< 2%），不得靠窒息缺新风换取假节能。\n  - **`R-02`**: 严格在独立留出 5 天测试工况评估模型泛化性能，禁止直接在测试气象文件内搜参过拟合。\n  - **`R-03`**: 必须提供对比固定时段预冷及规则 PID 的定量 DR 降电与全天降费验证。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/rl_dr_policy.pt`\n  - `/work/out/dr_benchmark_results.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

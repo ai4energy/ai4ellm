@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "esml-01-bipartite-scc-dof-fix",
+  "title": "声明式流程载流子-过程双分图自由度与奇异性修复",
+  "env_code": "S1",
+  "env_id": "ai4energy/energy-systems/esml-modeling",
+  "env_name": "声明式能源系统（ESML/Modelica）建模与故障排错环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-声明式多能流图结构消奇",
+  "difficulty": "easy",
+  "task_type": "debugging",
+  "task_stage": "modeling",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Julia 1.11 (ModelingToolkit.jl, Symbolics.jl, HiGHS)",
+    "Python 3.11 (numpy, scipy, lxml, jsonschema)",
+    "MMProps"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "识别声明式能量流图因连接器遗漏或冗余约束引发的自由度失配并完成 Tarjan SCC 结构修复。",
+  "inputs_spec": [
+    {
+      "path": "inputs/broken_flowsheet.esml",
+      "format": "ESML/XML",
+      "description": "含 3 处边界条件遗漏与重复压降方程的电-热-氢耦合系统声明文件（SI 单位）。"
+    },
+    {
+      "path": "inputs/component_specs.json",
+      "format": "JSON",
+      "description": "各设备端口变量类型（Potential/Flow）与额定物理边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有节点必须严格满足质量、动量与能量守恒，严禁通过删除核心设备组件凑平自由度。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "不得修改既有稳态边界给定值，必须通过补全断开流连接或剔除线性相关冗余约束恢复自由度为零。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "修复后模型的 Tarjan 强连通分量最大块规模须与标准基准一致。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fixed_flowsheet.esml",
+      "/work/out/dof_diagnostics.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：声明式流程载流子-过程双分图自由度与奇异性修复\n- **所属环境**：`S1` 声明式能源系统（ESML/Modelica）建模与故障排错环境\n- **业务领域**：新能源（新能源-声明式多能流图结构消奇）｜**任务类型**：`debugging`｜**难度**：`easy`\n\n## 1. 核心能力目标\n识别声明式能量流图因连接器遗漏或冗余约束引发的自由度失配并完成 Tarjan SCC 结构修复。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/broken_flowsheet.esml` (`ESML/XML`): 含 3 处边界条件遗漏与重复压降方程的电-热-氢耦合系统声明文件（SI 单位）。\n  - `inputs/component_specs.json` (`JSON`): 各设备端口变量类型（Potential/Flow）与额定物理边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有节点必须严格满足质量、动量与能量守恒，严禁通过删除核心设备组件凑平自由度。\n  - **`R-02`**: 不得修改既有稳态边界给定值，必须通过补全断开流连接或剔除线性相关冗余约束恢复自由度为零。\n  - **`R-03`**: 修复后模型的 Tarjan 强连通分量最大块规模须与标准基准一致。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fixed_flowsheet.esml`\n  - `/work/out/dof_diagnostics.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```esml```、```json``` 围栏并确保完整闭合）。"
+}

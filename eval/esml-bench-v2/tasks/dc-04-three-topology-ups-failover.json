@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "dc-04-three-topology-ups-failover",
+  "title": "数据中心三种供配电冷源拓扑 UPS 轻载非线性效率建模与 N+1 冗余故障排查",
+  "env_code": "S21",
+  "env_id": "ai4energy/datacenter-energy/liquid-cooling-compute-power",
+  "env_name": "智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-数据中心供配电N+1冗余审计",
+  "difficulty": "medium",
+  "task_type": "debugging",
+  "task_stage": "verification",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (SALib, casadi, acados, lightgbm, numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "对比分析 `three_topologies`（传统 2N UPS / 高压直流 HVDC / 市电直供+锂电备电）在不同 IT 负载率下的非线性 UPS 损耗与单点失效 N+1 热切换切换漏洞。",
+  "inputs_spec": [
+    {
+      "path": "inputs/topology_variants.json",
+      "format": "JSON",
+      "description": "三种供配电冷源复合架构拓扑图、UPS 随负载率非线性变工况效率曲线及 10 类随机部件故障注入测试表。"
+    },
+    {
+      "path": "inputs/it_annual_load_8760.csv",
+      "format": "CSV",
+      "description": "全年 8760 小时 IT 计算负载率波动序列与室外湿球气象温湿度边界数据。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "UPS 与电源转换损耗计算必须遵循随负载率非线性下降特征曲线及固定空载铁损，不得设作常数效率。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "任何拓扑声称满足 Tier III/N+1 容错标准必须经任意单部件故障注入图连通性与供电/冷量足额率校验。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须精确检出架构拓扑中隐含的共用防倒流阀/母联开关单点瓶颈位置。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/topology_eval_report.json",
+      "/work/out/spof_fixes.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：数据中心三种供配电冷源拓扑 UPS 轻载非线性效率建模与 N+1 冗余故障排查\n- **所属环境**：`S21` 智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境\n- **业务领域**：电网领域（电网领域-数据中心供配电N+1冗余审计）｜**任务类型**：`debugging`｜**难度**：`medium`\n\n## 1. 核心能力目标\n对比分析 `three_topologies`（传统 2N UPS / 高压直流 HVDC / 市电直供+锂电备电）在不同 IT 负载率下的非线性 UPS 损耗与单点失效 N+1 热切换切换漏洞。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/topology_variants.json` (`JSON`): 三种供配电冷源复合架构拓扑图、UPS 随负载率非线性变工况效率曲线及 10 类随机部件故障注入测试表。\n  - `inputs/it_annual_load_8760.csv` (`CSV`): 全年 8760 小时 IT 计算负载率波动序列与室外湿球气象温湿度边界数据。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: UPS 与电源转换损耗计算必须遵循随负载率非线性下降特征曲线及固定空载铁损，不得设作常数效率。\n  - **`R-02`**: 任何拓扑声称满足 Tier III/N+1 容错标准必须经任意单部件故障注入图连通性与供电/冷量足额率校验。\n  - **`R-03`**: 必须精确检出架构拓扑中隐含的共用防倒流阀/母联开关单点瓶颈位置。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/topology_eval_report.json`\n  - `/work/out/spof_fixes.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

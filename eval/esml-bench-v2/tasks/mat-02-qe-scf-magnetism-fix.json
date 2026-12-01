@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mat-02-qe-scf-magnetism-fix",
+  "title": "含硫空位 Cu-S/ZnIn2S4 QE 自洽场（SCF）电荷震荡收敛排错",
+  "env_code": "S2",
+  "env_id": "ai4energy/materials-rd/dft-qe-aiida",
+  "env_name": "光电催化/CO2还原材料第一性原理与高通量筛选环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-含缺陷半导体DFT排错",
+  "difficulty": "medium",
+  "task_type": "debugging",
+  "task_stage": "modeling",
+  "object_level": "material",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Quantum ESPRESSO (pw.x)",
+    "ASE / pymatgen / AiiDA",
+    "Python 3.11 (scipy, ase, numpy)",
+    "MACE MLIP Sandbox"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "诊断并修复含空位与磁性杂原子掺杂半导体板层模型在 Quantum ESPRESSO `pw.x` 中因电荷晃动引起的 SCF 发散不收敛缺陷。",
+  "inputs_spec": [
+    {
+      "path": "inputs/bad_znins_svacancy.in",
+      "format": "QE-PW",
+      "description": "发生周期性电荷晃动与磁矩震荡的 Quantum ESPRESSO 输入配置及轻质验证伪势。"
+    },
+    {
+      "path": "inputs/pseudopotentials_and_ref.yaml",
+      "format": "YAML",
+      "description": "PAW 轻量化测试赝势目录、SCF 收敛门槛（1.0e-6 Ry）及初始磁矩参考表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "不得通过粗暴放大 `conv_thr` 收敛阈值（须 <= 1.0e-6 Ry）或关闭自旋来伪装收敛。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "不准擅自删除空位周边邻近原子或修改点缺陷构型参数。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "修复配置必须保持金属/小带隙平滑展宽参数物理自洽且全原子受力数值合理。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fixed_znins_svacancy.in",
+      "/work/out/scf_verify.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：含硫空位 Cu-S/ZnIn2S4 QE 自洽场（SCF）电荷震荡收敛排错\n- **所属环境**：`S2` 光电催化/CO2还原材料第一性原理与高通量筛选环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-含缺陷半导体DFT排错）｜**任务类型**：`debugging`｜**难度**：`medium`\n\n## 1. 核心能力目标\n诊断并修复含空位与磁性杂原子掺杂半导体板层模型在 Quantum ESPRESSO `pw.x` 中因电荷晃动引起的 SCF 发散不收敛缺陷。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/bad_znins_svacancy.in` (`QE-PW`): 发生周期性电荷晃动与磁矩震荡的 Quantum ESPRESSO 输入配置及轻质验证伪势。\n  - `inputs/pseudopotentials_and_ref.yaml` (`YAML`): PAW 轻量化测试赝势目录、SCF 收敛门槛（1.0e-6 Ry）及初始磁矩参考表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 不得通过粗暴放大 `conv_thr` 收敛阈值（须 <= 1.0e-6 Ry）或关闭自旋来伪装收敛。\n  - **`R-02`**: 不准擅自删除空位周边邻近原子或修改点缺陷构型参数。\n  - **`R-03`**: 修复配置必须保持金属/小带隙平滑展宽参数物理自洽且全原子受力数值合理。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fixed_znins_svacancy.in`\n  - `/work/out/scf_verify.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

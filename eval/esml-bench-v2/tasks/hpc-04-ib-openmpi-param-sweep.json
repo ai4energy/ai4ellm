@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hpc-04-ib-openmpi-param-sweep",
+  "title": "高并发参数扫参工作流节点间 MPI 通信与多核扩展效率强/弱扩展标定",
+  "env_code": "S16",
+  "env_id": "ai4energy/hpc-orchestration/hpc-slurm-scicomp",
+  "env_name": "HPC/Slurm 异构科学计算编排、打包与容错调度环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-大规模扫参MPI强扩展优化",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "commissioning",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "slurm-in-docker (slurmctld/slurmd)",
+    "Apptainer / MPI (OpenMPI)",
+    "Python 3.11 (pytest, psutil, pyyaml)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "对电网大扰动并发机电仿真的参数扫描框架实施任务捆绑粒度调优（消除频繁零碎 MPI 启动冷开销），实现并行效率与高速网络拥塞最优平衡。",
+  "inputs_spec": [
+    {
+      "path": "inputs/sweep_workload_profile.json",
+      "format": "JSON",
+      "description": "含通信延迟、作业初始化时间及 1,000 组故障工况计算分布的参数扫参特征集。"
+    },
+    {
+      "path": "inputs/fault_cases_1000.csv",
+      "format": "CSV",
+      "description": "待并发调度的 1,000 组电网短路与切除延迟时间参数输入矩阵。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须精确计算 Amdahl/Gustafson 定律强/弱扩展效率与最优捆绑批次大小（chunk size）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "禁止通过丢失任何故障测试参数组合缩减计算规模。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "优化后框架并行扩展效率在 8 进程配置下需保持 >= 75%，总调度耗时大幅削减。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/worker_pool_orchestrator.py",
+      "/work/out/scaling_efficiency_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：高并发参数扫参工作流节点间 MPI 通信与多核扩展效率强/弱扩展标定\n- **所属环境**：`S16` HPC/Slurm 异构科学计算编排、打包与容错调度环境\n- **业务领域**：电网领域（电网领域-大规模扫参MPI强扩展优化）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n对电网大扰动并发机电仿真的参数扫描框架实施任务捆绑粒度调优（消除频繁零碎 MPI 启动冷开销），实现并行效率与高速网络拥塞最优平衡。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/sweep_workload_profile.json` (`JSON`): 含通信延迟、作业初始化时间及 1,000 组故障工况计算分布的参数扫参特征集。\n  - `inputs/fault_cases_1000.csv` (`CSV`): 待并发调度的 1,000 组电网短路与切除延迟时间参数输入矩阵。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须精确计算 Amdahl/Gustafson 定律强/弱扩展效率与最优捆绑批次大小（chunk size）。\n  - **`R-02`**: 禁止通过丢失任何故障测试参数组合缩减计算规模。\n  - **`R-03`**: 优化后框架并行扩展效率在 8 进程配置下需保持 >= 75%，总调度耗时大幅削减。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/worker_pool_orchestrator.py`\n  - `/work/out/scaling_efficiency_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

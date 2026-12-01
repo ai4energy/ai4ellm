@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "air-01-leak-blowdown-20pct-diag",
+  "title": "大型多台空压站排污阀常开 20% 隐性气损定位与比功率异常诊断",
+  "env_code": "S6",
+  "env_id": "ai4energy/industrial-utility/compressor-chiller-saving",
+  "env_name": "工业空压机/冷站与跨季余热节能群控诊断环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-空压站运行能效诊断",
+  "difficulty": "easy",
+  "task_type": "diagnosis",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (scipy, pyomo, highs, numpy)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "基于 1,810 kW / 310 m3/min 级双站工业压缩空气历史功率、露点与母管压力衰减曲线，精确定位排污阀常开造成 20% 漏气损耗与比电耗飙高（0.148 kWh/m3）的隐性故障点。",
+  "inputs_spec": [
+    {
+      "path": "inputs/compressor_station_telemetry.csv",
+      "format": "CSV",
+      "description": "包含两座空压站（总 1,810 kW）14 天产气量（m3/min）、有功电度、露点与夜间停产压降曲线。"
+    },
+    {
+      "path": "inputs/station_equipment_manifest.yaml",
+      "format": "YAML",
+      "description": "多台螺杆机组额定比功率基准（0.117–0.125 kWh/m3）及干燥机/排污阀位号清单。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须依据夜间零用气保压停机期间母管压降速率与储气罐总几何容积计算漏气率：dP/dt * V / (Patm * Q_rated)。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "区分系统管网持续微漏与周期性自动排污阀常开故障特征签名。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "输出节电潜力测算不得违背理想等温/绝热压缩理论最低功限。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/leak_diagnosis_report.json",
+      "/work/out/specific_power_baseline.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：大型多台空压站排污阀常开 20% 隐性气损定位与比功率异常诊断\n- **所属环境**：`S6` 工业空压机/冷站与跨季余热节能群控诊断环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-空压站运行能效诊断）｜**任务类型**：`diagnosis`｜**难度**：`easy`\n\n## 1. 核心能力目标\n基于 1,810 kW / 310 m3/min 级双站工业压缩空气历史功率、露点与母管压力衰减曲线，精确定位排污阀常开造成 20% 漏气损耗与比电耗飙高（0.148 kWh/m3）的隐性故障点。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/compressor_station_telemetry.csv` (`CSV`): 包含两座空压站（总 1,810 kW）14 天产气量（m3/min）、有功电度、露点与夜间停产压降曲线。\n  - `inputs/station_equipment_manifest.yaml` (`YAML`): 多台螺杆机组额定比功率基准（0.117–0.125 kWh/m3）及干燥机/排污阀位号清单。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须依据夜间零用气保压停机期间母管压降速率与储气罐总几何容积计算漏气率：dP/dt * V / (Patm * Q_rated)。\n  - **`R-02`**: 区分系统管网持续微漏与周期性自动排污阀常开故障特征签名。\n  - **`R-03`**: 输出节电潜力测算不得违背理想等温/绝热压缩理论最低功限。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/leak_diagnosis_report.json`\n  - `/work/out/specific_power_baseline.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

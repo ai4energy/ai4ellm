@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hvac-04-pcm-ashp-defrost-ctrl",
+  "title": "严寒湿地区相变蓄热（PCM）耦合空气源热泵结霜压损识别与无冷风化霜控制",
+  "env_code": "S29",
+  "env_id": "ai4energy/building-hvac-seasonal-tes/mvr-btes-hvac-rl-dr",
+  "env_name": "工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-严寒湿区空气源热泵智能除霜与相变供热",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "EnergyPlus / OpenModelica",
+    "esml-cli",
+    "Python 3.11 (gymnasium, torch, scipy, casadi, stable-baselines3)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "解决严寒高湿环境（-5 至 +2 ℃，RH > 85%）下空气源热泵（ASHP）室外翅片表面快速结霜致风阻压升和制热量断崖崩塌、逆循环除霜时从室内倒吸热量致冷吹不适难题，开发耦合固-液相变蓄热槽（PCM）的热泵结霜率软测判据与蓄热融霜无感切换策略，使全季有效制热 SPF 跃升且室内波动零冷吹。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pcm_ashp_frost_7d.csv",
+      "format": "CSV",
+      "description": "连续 7 天严寒高湿易结霜/晴干交织气象序列与建筑采暖热负荷需求边界。"
+    },
+    {
+      "path": "inputs/pcm_and_defrost_specs.yaml",
+      "format": "YAML",
+      "description": "相变材料潜热容量与熔点区间（45–48 ℃）、翅片风阻结霜衰减模型及除霜期室内供水禁冷底线。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须精确引入依赖室外绝对含湿量与蒸发盘管表面过冷度的真实动态水蒸气凝霜厚度累积微分公式与压差阻流衰减。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "四通阀/旁通除霜全周期内严禁直接抽取室内供暖水循环倒冷室内房间（必须全额依靠预设 PCM 相变显潜热维持房间连续供温零冷风波动 <= 0.5 ℃）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "按真实结霜状态触发（仅当压阻衰减跨越临界最优经济退化点时介入除霜），根除晴干天气“空无霜白化”误触发动作。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/pcm_defrost_ctrl.py",
+      "/work/out/frost_spf_7d_eval.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：严寒湿地区相变蓄热（PCM）耦合空气源热泵结霜压损识别与无冷风化霜控制\n- **所属环境**：`S29` 工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境\n- **业务领域**：能源新业态（能源新业态-严寒湿区空气源热泵智能除霜与相变供热）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n解决严寒高湿环境（-5 至 +2 ℃，RH > 85%）下空气源热泵（ASHP）室外翅片表面快速结霜致风阻压升和制热量断崖崩塌、逆循环除霜时从室内倒吸热量致冷吹不适难题，开发耦合固-液相变蓄热槽（PCM）的热泵结霜率软测判据与蓄热融霜无感切换策略，使全季有效制热 SPF 跃升且室内波动零冷吹。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pcm_ashp_frost_7d.csv` (`CSV`): 连续 7 天严寒高湿易结霜/晴干交织气象序列与建筑采暖热负荷需求边界。\n  - `inputs/pcm_and_defrost_specs.yaml` (`YAML`): 相变材料潜热容量与熔点区间（45–48 ℃）、翅片风阻结霜衰减模型及除霜期室内供水禁冷底线。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须精确引入依赖室外绝对含湿量与蒸发盘管表面过冷度的真实动态水蒸气凝霜厚度累积微分公式与压差阻流衰减。\n  - **`R-02`**: 四通阀/旁通除霜全周期内严禁直接抽取室内供暖水循环倒冷室内房间（必须全额依靠预设 PCM 相变显潜热维持房间连续供温零冷风波动 <= 0.5 ℃）。\n  - **`R-03`**: 按真实结霜状态触发（仅当压阻衰减跨越临界最优经济退化点时介入除霜），根除晴干天气“空无霜白化”误触发动作。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/pcm_defrost_ctrl.py`\n  - `/work/out/frost_spf_7d_eval.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

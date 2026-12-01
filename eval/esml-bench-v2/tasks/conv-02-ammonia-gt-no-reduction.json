@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "conv-02-ammonia-gt-no-reduction",
+  "title": "Cantera 氨-氢分级富/贫（RQL）燃烧低 NOx 协同防熄火燃气轮机调控",
+  "env_code": "S20",
+  "env_id": "ai4energy/advanced-conversion/sofc-fenc-ammonia-calypso",
+  "env_name": "SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-零碳氨混燃低氮燃烧优化",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (ASE, pymatgen, cantera, scipy, numpy)",
+    "Quantum ESPRESSO (pw.x)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "基于 `Cantera` 真实氨-氢详细基元化学反应动力学机理（含热力型及燃料型 NOx 路径）构建燃气轮机富燃-淬冷-贫燃（RQL）双区柱塞流（PFR/PSR）串联模型，协同寻优主燃与二次掺混空气分配当量比，压低尾部 NO 生成浓度并杜绝火焰熄灭及氨逃逸。",
+  "inputs_spec": [
+    {
+      "path": "inputs/nh3_h2_mechanism.yaml",
+      "format": "Cantera-YAML",
+      "description": "完整覆盖含氮自由基与 H2 助燃反应路径的详细燃气轮机氨-氢动力学机理文件。"
+    },
+    {
+      "path": "inputs/rql_combustor_bounds.json",
+      "format": "JSON",
+      "description": "透平前温要求（>= 1,450 K）、总压 1.8 MPa、两级燃烧器驻留时间与排放考核硬上限（NOx <= 50 ppm @15% O2, NH3 slip <= 5 ppm）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全程必须实时计算基于详细化学机理反应速率的化学非平衡热释放与驻留消亡动力学，不得简化为单一平衡态 Gibbs 计算。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "富燃一级区当量比必须避开熄火边界与低掺混氨裂解不完全残余（严防未燃 NH3 逃逸）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "最终尾气出口经 15% O2 折算后的 NOx 浓度与未燃 NH3 逃逸必须严格满足硬 thresholds 并维持规定出口燃温。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/rql_air_split_opt.json",
+      "/work/out/species_axial_profile.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：Cantera 氨-氢分级富/贫（RQL）燃烧低 NOx 协同防熄火燃气轮机调控\n- **所属环境**：`S20` SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境\n- **业务领域**：火电领域（火电领域-零碳氨混燃低氮燃烧优化）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n基于 `Cantera` 真实氨-氢详细基元化学反应动力学机理（含热力型及燃料型 NOx 路径）构建燃气轮机富燃-淬冷-贫燃（RQL）双区柱塞流（PFR/PSR）串联模型，协同寻优主燃与二次掺混空气分配当量比，压低尾部 NO 生成浓度并杜绝火焰熄灭及氨逃逸。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/nh3_h2_mechanism.yaml` (`Cantera-YAML`): 完整覆盖含氮自由基与 H2 助燃反应路径的详细燃气轮机氨-氢动力学机理文件。\n  - `inputs/rql_combustor_bounds.json` (`JSON`): 透平前温要求（>= 1,450 K）、总压 1.8 MPa、两级燃烧器驻留时间与排放考核硬上限（NOx <= 50 ppm @15% O2, NH3 slip <= 5 ppm）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全程必须实时计算基于详细化学机理反应速率的化学非平衡热释放与驻留消亡动力学，不得简化为单一平衡态 Gibbs 计算。\n  - **`R-02`**: 富燃一级区当量比必须避开熄火边界与低掺混氨裂解不完全残余（严防未燃 NH3 逃逸）。\n  - **`R-03`**: 最终尾气出口经 15% O2 折算后的 NOx 浓度与未燃 NH3 逃逸必须严格满足硬 thresholds 并维持规定出口燃温。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/rql_air_split_opt.json`\n  - `/work/out/species_axial_profile.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

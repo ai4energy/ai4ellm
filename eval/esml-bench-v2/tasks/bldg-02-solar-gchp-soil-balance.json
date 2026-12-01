@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "bldg-02-solar-gchp-soil-balance",
+  "title": "严寒区域太阳能集热-地源热泵复合系统 10 年长期土壤冷堆积消除寻优",
+  "env_code": "S24",
+  "env_id": "ai4energy/hydro-building-hems/pumped-storage-foresee-mpc",
+  "env_name": "抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-严寒地区可再生建筑跨季蓄热",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "EnergyPlus / aixlib",
+    "Python 3.11 (cvxpy, casadi, scipy, numpy)",
+    "527-pumped-storage-book"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "针对采暖冷负荷远大于制冷热负荷的典型严寒建筑园区复合供暖场景，优化设计屋顶平板太阳能集热器面积与夏季/过渡季向埋管土壤蓄热量控制比例，使连续运行 10 年的土壤年均温衰减完全消除（漂移 <= +/- 1.0 ℃）且热泵 COP 稳定无滑坡。",
+  "inputs_spec": [
+    {
+      "path": "inputs/cold_region_building_8760.csv",
+      "format": "CSV",
+      "description": "严寒区域社区 8760h 高采暖低制冷非对称荷载、严冬气温及太阳总辐照边界。"
+    },
+    {
+      "path": "inputs/solar_gchp_params.yaml",
+      "format": "YAML",
+      "description": "垂直双 U 地埋管 g-函数矩阵、太阳能集热器变工况效率曲线与热泵 COP-进水温度降质关系。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "10 年总仿真周期中必须包含连续年度土壤非稳态蓄排热累积记忆效应，绝对不可重置为每年初始温度。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "第 10 年末土壤场平均代表温度与第 1 年基准值偏移必须控制在 |ΔT| <= 1.0 ℃ 以内。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "严寒冬季末端建筑供暖缺口须为 0 且需计算兼顾太阳能加装造价的全寿命平准化供暖成本（LCOH_heat）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/solar_gchp_sizing_10yr.json",
+      "/work/out/soil_temperature_10yr.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：严寒区域太阳能集热-地源热泵复合系统 10 年长期土壤冷堆积消除寻优\n- **所属环境**：`S24` 抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境\n- **业务领域**：能源新业态（能源新业态-严寒地区可再生建筑跨季蓄热）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n针对采暖冷负荷远大于制冷热负荷的典型严寒建筑园区复合供暖场景，优化设计屋顶平板太阳能集热器面积与夏季/过渡季向埋管土壤蓄热量控制比例，使连续运行 10 年的土壤年均温衰减完全消除（漂移 <= +/- 1.0 ℃）且热泵 COP 稳定无滑坡。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/cold_region_building_8760.csv` (`CSV`): 严寒区域社区 8760h 高采暖低制冷非对称荷载、严冬气温及太阳总辐照边界。\n  - `inputs/solar_gchp_params.yaml` (`YAML`): 垂直双 U 地埋管 g-函数矩阵、太阳能集热器变工况效率曲线与热泵 COP-进水温度降质关系。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 10 年总仿真周期中必须包含连续年度土壤非稳态蓄排热累积记忆效应，绝对不可重置为每年初始温度。\n  - **`R-02`**: 第 10 年末土壤场平均代表温度与第 1 年基准值偏移必须控制在 |ΔT| <= 1.0 ℃ 以内。\n  - **`R-03`**: 严寒冬季末端建筑供暖缺口须为 0 且需计算兼顾太阳能加装造价的全寿命平准化供暖成本（LCOH_heat）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/solar_gchp_sizing_10yr.json`\n  - `/work/out/soil_temperature_10yr.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

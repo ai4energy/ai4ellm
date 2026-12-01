@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "dc-06-dc-wasteheat-district-hp",
+  "title": "数据中心 40℃ 液冷低品位回水余热提质供暖园区碳-电双向效益核算",
+  "env_code": "S21",
+  "env_id": "ai4energy/datacenter-energy/liquid-cooling-compute-power",
+  "env_name": "智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-数据中心余热跨界利用耦合热网",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (SALib, casadi, acados, lightgbm, numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "依托液冷智算中心全年恒定高品味 38–45 ℃ 冷却液回水余热资源，构建水-水高温热泵耦合供热季城镇管网模型，在优化蒸发提温跨度及压缩机与原散热冷却塔联合分担比下最大化碳减排信用收益与双向用能回收率（ERE/ERF）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/dc_wasteheat_seasonal.csv",
+      "format": "CSV",
+      "description": "代表严寒冬季、过渡季与夏季 8760h 智算中心 40 ℃ 回水热源出力、城镇热网需热与常规燃气/市政采暖边界。"
+    },
+    {
+      "path": "inputs/district_hp_coupling.yaml",
+      "format": "YAML",
+      "description": "水-水热泵变温升洛伦兹 COP 关系、管网水力压降损耗及余热再利用 ERE 国家/行业考核计算定义。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "严格按照热泵蒸发温源（~40 ℃）至一次供暖目标水温（~65/75 ℃）的真实温升 Carnot-Lorentz 折减算定变 COP 耗电。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须将余热热泵开启阶段替代掉的冷却塔散冷风机节电量精准计入双向协同正净效益（降低原 PUE 散热水耗）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "仅在采暖季及过渡热水负荷真实存在期允许结算供热回收效益（夏非需热期弃用不虚增产出）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/wasteheat_recovery_sizing.json",
+      "/work/out/ere_erf_annual_audit.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：数据中心 40℃ 液冷低品位回水余热提质供暖园区碳-电双向效益核算\n- **所属环境**：`S21` 智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境\n- **业务领域**：能源新业态（能源新业态-数据中心余热跨界利用耦合热网）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n依托液冷智算中心全年恒定高品味 38–45 ℃ 冷却液回水余热资源，构建水-水高温热泵耦合供热季城镇管网模型，在优化蒸发提温跨度及压缩机与原散热冷却塔联合分担比下最大化碳减排信用收益与双向用能回收率（ERE/ERF）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/dc_wasteheat_seasonal.csv` (`CSV`): 代表严寒冬季、过渡季与夏季 8760h 智算中心 40 ℃ 回水热源出力、城镇热网需热与常规燃气/市政采暖边界。\n  - `inputs/district_hp_coupling.yaml` (`YAML`): 水-水热泵变温升洛伦兹 COP 关系、管网水力压降损耗及余热再利用 ERE 国家/行业考核计算定义。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 严格按照热泵蒸发温源（~40 ℃）至一次供暖目标水温（~65/75 ℃）的真实温升 Carnot-Lorentz 折减算定变 COP 耗电。\n  - **`R-02`**: 必须将余热热泵开启阶段替代掉的冷却塔散冷风机节电量精准计入双向协同正净效益（降低原 PUE 散热水耗）。\n  - **`R-03`**: 仅在采暖季及过渡热水负荷真实存在期允许结算供热回收效益（夏非需热期弃用不虚增产出）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/wasteheat_recovery_sizing.json`\n  - `/work/out/ere_erf_annual_audit.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

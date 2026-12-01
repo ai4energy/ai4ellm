@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "scwg-03-h2s-zns-desulf-reactor",
+  "title": "超临界水气化强还原区 H2S 经 ZnO/ZnS 原位固化动力学与零 SOx 排放平衡校验",
+  "env_code": "S30",
+  "env_id": "ai4energy/negative-carbon-conversion/scwg-co2-to-methanol-syngas",
+  "env_name": "煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-超临界煤气化原位无硫清洁转化",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "modeling",
+  "object_level": "component",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS",
+    "CoolProp / MMProps",
+    "DWSIM CLI / esml-cli"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "聚焦高硫煤超临界水气化反应核心特征，建立含硫自由基转化为气/溶相 H2S 后在还原气氛内被载硫固体颗粒原位固定（生成稳定无污染无机硫化锌 ZnS 等）的反应平衡动力学模型，量化验证随温度压力、氧化锌配比对出口气态硫含量的脱除深度。",
+  "inputs_spec": [
+    {
+      "path": "inputs/scwg_sulfur_kinetics.yaml",
+      "format": "YAML",
+      "description": "高硫原煤（全硫 2.8 wt%）超临界水相硫热解分布特征、ZnO/CaO 原位固硫动力学常数及平衡溶度积。"
+    },
+    {
+      "path": "inputs/gas_cleanup_targets.json",
+      "format": "JSON",
+      "description": "PSA 进料气及碳氢燃气终端对 H2S <= 1.0 ppm 及零 SOx/二噁英环保严限指标。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "硫素流向必须在气体（H2S/COS）、超临界流体溶相与固体沉积相（ZnS 等）之间严格总硫质量闭合守恒。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "原位固硫必须确保反应氛围始终处于氧当量 < 0.35 强还原区间，杜绝气态氧化生成强腐蚀亚硫酸（SO2/SO3）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "计算最优固硫剂过量化学计量配比以同时保证出口 H2S <= 1.0 ppm 且不致堵塞下游超临界排灰阀。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/desulfurization_kinetics.csv",
+      "/work/out/sulfur_mass_balance.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：超临界水气化强还原区 H2S 经 ZnO/ZnS 原位固化动力学与零 SOx 排放平衡校验\n- **所属环境**：`S30` 煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-超临界煤气化原位无硫清洁转化）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n聚焦高硫煤超临界水气化反应核心特征，建立含硫自由基转化为气/溶相 H2S 后在还原气氛内被载硫固体颗粒原位固定（生成稳定无污染无机硫化锌 ZnS 等）的反应平衡动力学模型，量化验证随温度压力、氧化锌配比对出口气态硫含量的脱除深度。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/scwg_sulfur_kinetics.yaml` (`YAML`): 高硫原煤（全硫 2.8 wt%）超临界水相硫热解分布特征、ZnO/CaO 原位固硫动力学常数及平衡溶度积。\n  - `inputs/gas_cleanup_targets.json` (`JSON`): PSA 进料气及碳氢燃气终端对 H2S <= 1.0 ppm 及零 SOx/二噁英环保严限指标。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 硫素流向必须在气体（H2S/COS）、超临界流体溶相与固体沉积相（ZnS 等）之间严格总硫质量闭合守恒。\n  - **`R-02`**: 原位固硫必须确保反应氛围始终处于氧当量 < 0.35 强还原区间，杜绝气态氧化生成强腐蚀亚硫酸（SO2/SO3）。\n  - **`R-03`**: 计算最优固硫剂过量化学计量配比以同时保证出口 H2S <= 1.0 ppm 且不致堵塞下游超临界排灰阀。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/desulfurization_kinetics.csv`\n  - `/work/out/sulfur_mass_balance.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

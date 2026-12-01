@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "nuc-03-waterchem-serial-graph-diag",
+  "title": "多接口水化学串口报文（Modbus/82B 定长帧）解析与核热工图论事故诊断",
+  "env_code": "S18",
+  "env_id": "ai4energy/industrial-control-safety/itcc-antisurge-nuclear-waterchem",
+  "env_name": "透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-水化学通信解包与图论诊断",
+  "difficulty": "hard",
+  "task_type": "diagnosis",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "phreeqc / phreeqpython",
+    "esml-cli / OpenModelica",
+    "Python 3.11 (scipy, control, networkx, numpy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "编写可兼容四通道高阻电极阵列 Modbus RTU (`fc=04`)、商用离子传感器 (`fc=03`) 及 82 字节定长 USB 光学串口报文解析引擎，并接通基于系统有向拓扑图论的反应堆多征兆事故根因定位（对标 >= 95% 诊断精度）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/mixed_serial_frames.bin",
+      "format": "Binary/JSON",
+      "description": "包含 200 帧混合 Modbus fc=03/04、含噪声断包的 82 字节定长光学水化学传感数据流。"
+    },
+    {
+      "path": "inputs/reactor_causal_digraph.json",
+      "format": "JSON",
+      "description": "反应堆核心热工水力及水化学节点因果传播有向图与 30 组盲测综合异常征兆集。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有 Modbus 帧及 82 字节定长串口报文必须严格执行帧头/帧尾/CRC 完整性校验，损坏帧直接拒收报错并保持流式重同步。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "解码 IEEE 754 浮点数与多通道量纲转换须与给定物理量程一致。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "图论诊断必须通过反向可达性与置信度路径回溯定位根源节点，禁止基于硬编码规则穷举。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/decoded_waterchem.csv",
+      "/work/out/graph_fault_diagnosis.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：多接口水化学串口报文（Modbus/82B 定长帧）解析与核热工图论事故诊断\n- **所属环境**：`S18` 透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境\n- **业务领域**：核电领域（核电领域-水化学通信解包与图论诊断）｜**任务类型**：`diagnosis`｜**难度**：`hard`\n\n## 1. 核心能力目标\n编写可兼容四通道高阻电极阵列 Modbus RTU (`fc=04`)、商用离子传感器 (`fc=03`) 及 82 字节定长 USB 光学串口报文解析引擎，并接通基于系统有向拓扑图论的反应堆多征兆事故根因定位（对标 >= 95% 诊断精度）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/mixed_serial_frames.bin` (`Binary/JSON`): 包含 200 帧混合 Modbus fc=03/04、含噪声断包的 82 字节定长光学水化学传感数据流。\n  - `inputs/reactor_causal_digraph.json` (`JSON`): 反应堆核心热工水力及水化学节点因果传播有向图与 30 组盲测综合异常征兆集。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有 Modbus 帧及 82 字节定长串口报文必须严格执行帧头/帧尾/CRC 完整性校验，损坏帧直接拒收报错并保持流式重同步。\n  - **`R-02`**: 解码 IEEE 754 浮点数与多通道量纲转换须与给定物理量程一致。\n  - **`R-03`**: 图论诊断必须通过反向可达性与置信度路径回溯定位根源节点，禁止基于硬编码规则穷举。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/decoded_waterchem.csv`\n  - `/work/out/graph_fault_diagnosis.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

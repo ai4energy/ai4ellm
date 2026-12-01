@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ctrl-02-50mw-deh-overspeed-trip",
+  "title": "50 MW 抽汽供热机组数字电液系统（DEH）甩满负荷飞升转速保护与快关整定",
+  "env_code": "S18",
+  "env_id": "ai4energy/industrial-control-safety/itcc-antisurge-nuclear-waterchem",
+  "env_name": "透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-大型汽轮机DEH甩负荷超速防保护",
+  "difficulty": "easy",
+  "task_type": "control",
+  "task_stage": "commissioning",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "phreeqc / phreeqpython",
+    "esml-cli / OpenModelica",
+    "Python 3.11 (scipy, control, networkx, numpy)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "针对化工园或电厂自备 `50 MW` 抽凝式汽轮机在满发电运行下外部主开关突然全甩负荷（100% -> 0% 外部电负荷）瞬态过程，整定数字电液控制系统（DEH）高/中压主汽门与调节阀油动机快关响应曲线与 OPC 超速保护动作门限（103%），把转子飞升峰值转速严控于 110% 机械危急保安飞锤跳闸线以下并稳定过渡到空载 3,000 rpm。",
+  "inputs_spec": [
+    {
+      "path": "inputs/deh_50mw_turbine.json",
+      "format": "JSON",
+      "description": "转子时间常数（T_a ~ 7.5 s）、高中压缸功率占比、再热容积滞后、抽汽逆止阀延迟与液压伺服机构最大快关速度特性。"
+    },
+    {
+      "path": "inputs/overspeed_trip_rules.yaml",
+      "format": "YAML",
+      "description": "额定 3,000 rpm，OPC 触发点 3,090 rpm（103%），绝对不可触发危急机械飞停极限 < 3,300 rpm（110%）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须完整联立转子摇摆积分方程、再热冷段残余高压储汽容积泄放与抽汽逆止关断滞后能量释放项，禁止仅假定前阀门关闭功率瞬间归零。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "油动机执行关闭速度绝不能突破给定真实最大伺服液压行程速率下限（如全行程 >= 0.15 s 真实快关物理局限）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "甩负荷后 10 秒内转速稳定恢复到 3,000 +/- 15 rpm 同步空载待机带内不发生停机大事故。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/deh_overspeed_ctrl.py",
+      "/work/out/load_rejection_trace.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：50 MW 抽汽供热机组数字电液系统（DEH）甩满负荷飞升转速保护与快关整定\n- **所属环境**：`S18` 透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境\n- **业务领域**：火电领域（火电领域-大型汽轮机DEH甩负荷超速防保护）｜**任务类型**：`control`｜**难度**：`easy`\n\n## 1. 核心能力目标\n针对化工园或电厂自备 `50 MW` 抽凝式汽轮机在满发电运行下外部主开关突然全甩负荷（100% -> 0% 外部电负荷）瞬态过程，整定数字电液控制系统（DEH）高/中压主汽门与调节阀油动机快关响应曲线与 OPC 超速保护动作门限（103%），把转子飞升峰值转速严控于 110% 机械危急保安飞锤跳闸线以下并稳定过渡到空载 3,000 rpm。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/deh_50mw_turbine.json` (`JSON`): 转子时间常数（T_a ~ 7.5 s）、高中压缸功率占比、再热容积滞后、抽汽逆止阀延迟与液压伺服机构最大快关速度特性。\n  - `inputs/overspeed_trip_rules.yaml` (`YAML`): 额定 3,000 rpm，OPC 触发点 3,090 rpm（103%），绝对不可触发危急机械飞停极限 < 3,300 rpm（110%）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须完整联立转子摇摆积分方程、再热冷段残余高压储汽容积泄放与抽汽逆止关断滞后能量释放项，禁止仅假定前阀门关闭功率瞬间归零。\n  - **`R-02`**: 油动机执行关闭速度绝不能突破给定真实最大伺服液压行程速率下限（如全行程 >= 0.15 s 真实快关物理局限）。\n  - **`R-03`**: 甩负荷后 10 秒内转速稳定恢复到 3,000 +/- 15 rpm 同步空载待机带内不发生停机大事故。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/deh_overspeed_ctrl.py`\n  - `/work/out/load_rejection_trace.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```python``` 围栏并确保完整闭合）。"
+}

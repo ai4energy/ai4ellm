@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "dc-01-pue-sobol-sensitivity",
+  "title": "液冷冷板智算机房 PUE 多物理因素 Sobol 全局灵敏度标定",
+  "env_code": "S21",
+  "env_id": "ai4energy/datacenter-energy/liquid-cooling-compute-power",
+  "env_name": "智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-智算机房PUE全局灵敏度标定",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "modeling",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (SALib, casadi, acados, lightgbm, numpy, scipy)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "拓展 `526-datacenter-energy-book` 中 `sobol_pue` 与 `ups_efficiency` 模型，量化高密液冷+冷却塔机房 PUE 对室外湿球温度、冷却水泵频率与 UPS 负载率的一阶及全阶 Sobol 全局灵敏度排序。",
+  "inputs_spec": [
+    {
+      "path": "inputs/dc_sobol_bounds.yaml",
+      "format": "YAML",
+      "description": "6 维运行环境变量分布范围（湿球温度 ℃、IT 负载率、冷冻/冷却泵频率比、逼近温差与 UPS 模块投切门限）。"
+    },
+    {
+      "path": "inputs/dc_baseline.esml",
+      "format": "ESML/Python",
+      "description": "数据中心冷板液冷+冷却塔+不间断电源损耗耦合前向评价函数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须采用 Saltelli 拟随机序列采样（N >= 1024 base samples）计算含交叉效应的 S1 与总阶 ST 灵敏度指数。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "全部参数条件下输出真实 PUE 必须满足物理下界 >= 1.000。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "每个因素 S_T 必须大于等于对应 S_1 且报告 95% 置信区间宽。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/sobol_indices.json",
+      "/work/out/parameter_ranking.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：液冷冷板智算机房 PUE 多物理因素 Sobol 全局灵敏度标定\n- **所属环境**：`S21` 智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境\n- **业务领域**：电网领域（电网领域-智算机房PUE全局灵敏度标定）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n拓展 `526-datacenter-energy-book` 中 `sobol_pue` 与 `ups_efficiency` 模型，量化高密液冷+冷却塔机房 PUE 对室外湿球温度、冷却水泵频率与 UPS 负载率的一阶及全阶 Sobol 全局灵敏度排序。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/dc_sobol_bounds.yaml` (`YAML`): 6 维运行环境变量分布范围（湿球温度 ℃、IT 负载率、冷冻/冷却泵频率比、逼近温差与 UPS 模块投切门限）。\n  - `inputs/dc_baseline.esml` (`ESML/Python`): 数据中心冷板液冷+冷却塔+不间断电源损耗耦合前向评价函数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须采用 Saltelli 拟随机序列采样（N >= 1024 base samples）计算含交叉效应的 S1 与总阶 ST 灵敏度指数。\n  - **`R-02`**: 全部参数条件下输出真实 PUE 必须满足物理下界 >= 1.000。\n  - **`R-03`**: 每个因素 S_T 必须大于等于对应 S_1 且报告 95% 置信区间宽。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/sobol_indices.json`\n  - `/work/out/parameter_ranking.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

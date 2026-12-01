@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "p2x-05-rto-apc-distillation-edge",
+  "title": "双塔精馏灵敏板温差软测量与高纯产品近卡边先进控制降耗优化",
+  "env_code": "S8",
+  "env_id": "ai4energy/chemical-process/green-p2x-flowsheet",
+  "env_name": "绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-精馏工艺卡边优化",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS / Ipopt",
+    "DWSIM CLI",
+    "esml-cli",
+    "Python 3.11 (CoolProp, scipy, networkx)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "基于多板温实时传感器构建替代高时延在线色谱（15 min 滞后）的塔顶杂质含水量实时软测量，并设计防淹塔多变量动态 MPC 贴近杂质合格上限运行降低无效过度回流。",
+  "inputs_spec": [
+    {
+      "path": "inputs/distillation_12trays_sim.json",
+      "format": "JSON",
+      "description": "包含 24 级精馏塔灵敏板温度阵、进料成分扰动及再沸器-回流耦合双输入双输出非线传函。"
+    },
+    {
+      "path": "inputs/analyzer_lag_feed_8h.csv",
+      "format": "CSV",
+      "description": "8 小时进料流量 +/-25% 及含水率阶跃扰动序列与 15 分钟滞后离线化验校验信号。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "严格保证塔顶产品含水杂质指标全程严格 <= 0.15 wt%（零不合格产品产出）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "实时在线软测量及 MPC 只能获取带 15 min 延迟的离线分析化验矫正，不可透视当前真实未经延时的化验浓度值。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "同时保障塔釜残液甲醇遗漏 <= 0.10 wt% 与塔压差低于液泛限制值。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/distillation_soft_mpc.py",
+      "/work/out/steam_saving_trace_8h.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：双塔精馏灵敏板温差软测量与高纯产品近卡边先进控制降耗优化\n- **所属环境**：`S8` 绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-精馏工艺卡边优化）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n基于多板温实时传感器构建替代高时延在线色谱（15 min 滞后）的塔顶杂质含水量实时软测量，并设计防淹塔多变量动态 MPC 贴近杂质合格上限运行降低无效过度回流。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/distillation_12trays_sim.json` (`JSON`): 包含 24 级精馏塔灵敏板温度阵、进料成分扰动及再沸器-回流耦合双输入双输出非线传函。\n  - `inputs/analyzer_lag_feed_8h.csv` (`CSV`): 8 小时进料流量 +/-25% 及含水率阶跃扰动序列与 15 分钟滞后离线化验校验信号。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 严格保证塔顶产品含水杂质指标全程严格 <= 0.15 wt%（零不合格产品产出）。\n  - **`R-02`**: 实时在线软测量及 MPC 只能获取带 15 min 延迟的离线分析化验矫正，不可透视当前真实未经延时的化验浓度值。\n  - **`R-03`**: 同时保障塔釜残液甲醇遗漏 <= 0.10 wt% 与塔压差低于液泛限制值。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/distillation_soft_mpc.py`\n  - `/work/out/steam_saving_trace_8h.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```python``` 围栏并确保完整闭合）。"
+}

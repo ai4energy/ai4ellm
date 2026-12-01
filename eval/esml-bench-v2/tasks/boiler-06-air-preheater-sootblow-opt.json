@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "boiler-06-air-preheater-sootblow-opt",
+  "title": "回转式空预器硫酸氢铵（ABS）堵灰压差软测量与经济吹灰优化周期寻优",
+  "env_code": "S13",
+  "env_id": "ai4energy/thermal-power/supercritical-boiler-sim",
+  "env_name": "600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-锅炉受热面智慧吹灰调度",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "component",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenModelica (omc)",
+    "esml-cli",
+    "Julia 1.11 (ThermoPower/Clara, ModelingToolkit.jl)",
+    "Python 3.11 (control, scipy, CoolProp)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "面对深调峰高频率 SCR 逃逸氨引起的回转式空预器冷端硫酸氢铵（ABS）结露粘附积灰，建立剔除负荷波动干扰的真实清洁因子/归一化堵灰阻力软测量模型，并在“蒸汽吹灰耗汽能源消耗+吹损寿命代价”与“风机电耗爬升+排烟热损失”间求取全周期总成本最低动态吹灰决策触发门限。",
+  "inputs_spec": [
+    {
+      "path": "inputs/aph_fouling_history.csv",
+      "format": "CSV",
+      "description": "30 天连续变负荷（30%-100%）空预器烟风侧压差、氨逃逸估算、排烟温度与历次吹灰记录。"
+    },
+    {
+      "path": "inputs/sootblow_cost_bounds.yaml",
+      "format": "YAML",
+      "description": "单次蒸汽吹灰汽耗热成本与冲击磨损系数、空预器堵灰极限压差红线（<= 2.2 kPa）及排烟效率折损规则。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "结垢指数与积灰速率模型必须剥除烟气量流速平方影响（依据 Darcy $\\Delta P / (\\rho v^2)$ 归一化），不可错将高负荷烟速提高当作堵灰！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "空预器烟风侧任意一侧阻力绝不能越过安全限力引风机堵风失速红线（<= 2.2 kPa）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "所制定的自适应触发阈值相比机械定时 8h 吹灰基准必须有效减少总吹灰消耗与排烟煤耗综合成本。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/aph_cleanliness_index.csv",
+      "/work/out/sootblow_policy_eval.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：回转式空预器硫酸氢铵（ABS）堵灰压差软测量与经济吹灰优化周期寻优\n- **所属环境**：`S13` 600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境\n- **业务领域**：火电领域（火电领域-锅炉受热面智慧吹灰调度）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n面对深调峰高频率 SCR 逃逸氨引起的回转式空预器冷端硫酸氢铵（ABS）结露粘附积灰，建立剔除负荷波动干扰的真实清洁因子/归一化堵灰阻力软测量模型，并在“蒸汽吹灰耗汽能源消耗+吹损寿命代价”与“风机电耗爬升+排烟热损失”间求取全周期总成本最低动态吹灰决策触发门限。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/aph_fouling_history.csv` (`CSV`): 30 天连续变负荷（30%-100%）空预器烟风侧压差、氨逃逸估算、排烟温度与历次吹灰记录。\n  - `inputs/sootblow_cost_bounds.yaml` (`YAML`): 单次蒸汽吹灰汽耗热成本与冲击磨损系数、空预器堵灰极限压差红线（<= 2.2 kPa）及排烟效率折损规则。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 结垢指数与积灰速率模型必须剥除烟气量流速平方影响（依据 Darcy $\\Delta P / (\\rho v^2)$ 归一化），不可错将高负荷烟速提高当作堵灰！\n  - **`R-02`**: 空预器烟风侧任意一侧阻力绝不能越过安全限力引风机堵风失速红线（<= 2.2 kPa）。\n  - **`R-03`**: 所制定的自适应触发阈值相比机械定时 8h 吹灰基准必须有效减少总吹灰消耗与排烟煤耗综合成本。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/aph_cleanliness_index.csv`\n  - `/work/out/sootblow_policy_eval.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

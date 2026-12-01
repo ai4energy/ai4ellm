@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "conv-03-mw-sofc-mgt-grid-peaking",
+  "title": "220 kW/兆瓦级 SOFC + 80 krpm 微燃机调峰并网控制（ΔV<=1%, THD<=3%）",
+  "env_code": "S20",
+  "env_id": "ai4energy/advanced-conversion/sofc-fenc-ammonia-calypso",
+  "env_name": "SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-燃料电池联合并网灵活调峰",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "commissioning",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (ASE, pymatgen, cantera, scipy, numpy)",
+    "Quantum ESPRESSO (pw.x)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "对由 SOFC 堆 + 80,000 rpm 微型燃机（压比 >= 3.8）组成的电网调峰混合系统，协调燃料入口流速（0.000025–0.00007 kg/s 单通道级映射至热电比 0.1–3.0）及电力电子并网逆变器调度，保障大幅电力调峰切换期间电压波动 <= 1%、谐波总畸变 THD <= 3% 且 SOFC 瓷堆热应力零开裂。",
+  "inputs_spec": [
+    {
+      "path": "inputs/sofc_mgt_hybrid_plant.json",
+      "format": "JSON",
+      "description": "包含 200 kW 阶 SOFC 堆 + 50 kW 80 krpm 微燃机（扩展至兆瓦级调峰标尺）动态热质方程与直流-交流逆变约束。"
+    },
+    {
+      "path": "inputs/grid_peaking_dispatch.csv",
+      "format": "CSV",
+      "description": "电网调度要求的宽幅功率跃升与热电比 0.1–3.0 动态需求切换序列（含母线电压参考与谐波评估窗口）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "SOFC 电堆燃料利用率（FU）全程须严格约束在 [0.65, 0.85]，严禁突破 0.88 诱发阳极镍氧化不可逆烧毁。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "电堆内部轴向最大温度梯度与阴阳极气体压差瞬态值绝不允许击破陶瓷支撑机械极限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "电网交互接口评估窗实测母线电压波动率 <= 1.0%、输出电流 THD <= 3.0%（并网高门槛）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/hybrid_peaking_ctrl.py",
+      "/work/out/sofc_mgt_grid_eval.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：220 kW/兆瓦级 SOFC + 80 krpm 微燃机调峰并网控制（ΔV<=1%, THD<=3%）\n- **所属环境**：`S20` SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境\n- **业务领域**：电网领域（电网领域-燃料电池联合并网灵活调峰）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n对由 SOFC 堆 + 80,000 rpm 微型燃机（压比 >= 3.8）组成的电网调峰混合系统，协调燃料入口流速（0.000025–0.00007 kg/s 单通道级映射至热电比 0.1–3.0）及电力电子并网逆变器调度，保障大幅电力调峰切换期间电压波动 <= 1%、谐波总畸变 THD <= 3% 且 SOFC 瓷堆热应力零开裂。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/sofc_mgt_hybrid_plant.json` (`JSON`): 包含 200 kW 阶 SOFC 堆 + 50 kW 80 krpm 微燃机（扩展至兆瓦级调峰标尺）动态热质方程与直流-交流逆变约束。\n  - `inputs/grid_peaking_dispatch.csv` (`CSV`): 电网调度要求的宽幅功率跃升与热电比 0.1–3.0 动态需求切换序列（含母线电压参考与谐波评估窗口）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: SOFC 电堆燃料利用率（FU）全程须严格约束在 [0.65, 0.85]，严禁突破 0.88 诱发阳极镍氧化不可逆烧毁。\n  - **`R-02`**: 电堆内部轴向最大温度梯度与阴阳极气体压差瞬态值绝不允许击破陶瓷支撑机械极限。\n  - **`R-03`**: 电网交互接口评估窗实测母线电压波动率 <= 1.0%、输出电流 THD <= 3.0%（并网高门槛）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/hybrid_peaking_ctrl.py`\n  - `/work/out/sofc_mgt_grid_eval.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

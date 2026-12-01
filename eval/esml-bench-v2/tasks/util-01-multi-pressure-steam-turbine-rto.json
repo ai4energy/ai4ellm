@@ -1,0 +1,59 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "util-01-multi-pressure-steam-turbine-rto",
+  "title": "锅炉-抽背压汽机热电蒸汽产能侧高/中/低多等级管网 RTO 实时优化",
+  "env_code": "S25",
+  "env_id": "ai4energy/process-factory/epc-pid-steam-opt",
+  "env_name": "大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-多压力蒸汽管网全厂RTO优化",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (control, scipy, pyomo, highs, networkx, lxml)",
+    "esml-cli / OpenModelica"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "基于多台高压煤/气锅炉、两级抽凝/背压汽轮机产能侧机理约束与分时电力/燃料/碳价边界，求解高/中/低三等级蒸汽管网平衡与电汽比实时最优分配方案（RTO）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/steam_header_network.json",
+      "format": "JSON",
+      "description": "包含 3 台不同效率曲线锅炉、2 台双抽汽机、背压机、减温减压站及 3 压力等级（9.8/3.8/1.3 MPa）母管网络参数。"
+    },
+    {
+      "path": "inputs/rto_market_snapshot.yaml",
+      "format": "YAML",
+      "description": "典型全厂各车间蒸汽需用量、并网双向实时电价、燃料气热值价格与碳配额价差边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须基于级间焓降真实等熵效率或分段 Willans 直线描述抽凝及背压汽机通流特性，禁止无物理压差约束随意穿越压力级。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "减温水混兑量必须在低级母管严格执行质量与总焓同步平衡计入。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "每一等级蒸汽母管最小放空率与最大安全压力均不可越界。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/rto_steam_power_dispatch.json",
+      "/work/out/header_enthalpy_balance.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：锅炉-抽背压汽机热电蒸汽产能侧高/中/低多等级管网 RTO 实时优化\n- **所属环境**：`S25` 大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境\n- **业务领域**：火电领域（火电领域-多压力蒸汽管网全厂RTO优化）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n基于多台高压煤/气锅炉、两级抽凝/背压汽轮机产能侧机理约束与分时电力/燃料/碳价边界，求解高/中/低三等级蒸汽管网平衡与电汽比实时最优分配方案（RTO）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/steam_header_network.json` (`JSON`): 包含 3 台不同效率曲线锅炉、2 台双抽汽机、背压机、减温减压站及 3 压力等级（9.8/3.8/1.3 MPa）母管网络参数。\n  - `inputs/rto_market_snapshot.yaml` (`YAML`): 典型全厂各车间蒸汽需用量、并网双向实时电价、燃料气热值价格与碳配额价差边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须基于级间焓降真实等熵效率或分段 Willans 直线描述抽凝及背压汽机通流特性，禁止无物理压差约束随意穿越压力级。\n  - **`R-02`**: 减温水混兑量必须在低级母管严格执行质量与总焓同步平衡计入。\n  - **`R-03`**: 每一等级蒸汽母管最小放空率与最大安全压力均不可越界。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/rto_steam_power_dispatch.json`\n  - `/work/out/header_enthalpy_balance.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

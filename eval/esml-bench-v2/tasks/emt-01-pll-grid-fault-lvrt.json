@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "emt-01-pll-grid-fault-lvrt",
+  "title": "构网/跟网逆变器（VSG/PLL）0.2 pu 电压骤降低电压穿越无功支撑控制",
+  "env_code": "S22",
+  "env_id": "ai4energy/power-electronics-emt/esml-emt-hil-fpga",
+  "env_name": "电力电子变流器、ESML-EMT 电磁暂态与 HIL-FPGA 半实物评测环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-逆变器低电压穿越电磁暂态",
+  "difficulty": "medium",
+  "task_type": "control",
+  "task_stage": "verification",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Verilator / Icarus Verilog (iverilog)",
+    "Julia 1.11 (DifferentialEquations.jl)",
+    "Python 3.11 (numpy, scipy, numba)",
+    "524-power-electronics-book"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "依托 `524-power-electronics-book` (`ch09_ctrl_pll`) 与机电-电磁混仿基准，构建三相 LCL 并网逆变器电磁暂态微秒级求解器，解决 0.2 pu 三相对称骤降工况下的锁相环（PLL）失步与过流脱网故障并满足正序动态无功电流注入导则。",
+  "inputs_spec": [
+    {
+      "path": "inputs/inverter_lcl_params.yaml",
+      "format": "YAML",
+      "description": "500 kW 三相逆变器 LCL 滤波参数、直流母线电压（800 V）、最大安全瞬时峰值电流门槛（1.25 pu）与 LVRT 导则。"
+    },
+    {
+      "path": "inputs/grid_dip_waveform_02pu.csv",
+      "format": "CSV",
+      "description": "包含 0.1 s 稳态、0.1–0.725 s 持续 0.2 pu 深跌故障及斜坡恢复的三相电网边界电压序列（20 us 步长）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全部 LCL 状态空间及坐标变换必须在 ABC/dq 瞬时电磁微秒步长（<= 50 us）积分求解，严禁降维为基波稳态相量模型。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "故障全过程三相输出瞬时峰值过流绝不可超越功率器件允许安全界限（1.25 pu）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "0.2 pu 跌落稳态期间动态无功支撑电流分量占比及响应时间（<= 30 ms）严格遵守并网规程。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/lvrt_emt_waveforms.csv",
+      "/work/out/lvrt_compliance_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：构网/跟网逆变器（VSG/PLL）0.2 pu 电压骤降低电压穿越无功支撑控制\n- **所属环境**：`S22` 电力电子变流器、ESML-EMT 电磁暂态与 HIL-FPGA 半实物评测环境\n- **业务领域**：电网领域（电网领域-逆变器低电压穿越电磁暂态）｜**任务类型**：`control`｜**难度**：`medium`\n\n## 1. 核心能力目标\n依托 `524-power-electronics-book` (`ch09_ctrl_pll`) 与机电-电磁混仿基准，构建三相 LCL 并网逆变器电磁暂态微秒级求解器，解决 0.2 pu 三相对称骤降工况下的锁相环（PLL）失步与过流脱网故障并满足正序动态无功电流注入导则。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/inverter_lcl_params.yaml` (`YAML`): 500 kW 三相逆变器 LCL 滤波参数、直流母线电压（800 V）、最大安全瞬时峰值电流门槛（1.25 pu）与 LVRT 导则。\n  - `inputs/grid_dip_waveform_02pu.csv` (`CSV`): 包含 0.1 s 稳态、0.1–0.725 s 持续 0.2 pu 深跌故障及斜坡恢复的三相电网边界电压序列（20 us 步长）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全部 LCL 状态空间及坐标变换必须在 ABC/dq 瞬时电磁微秒步长（<= 50 us）积分求解，严禁降维为基波稳态相量模型。\n  - **`R-02`**: 故障全过程三相输出瞬时峰值过流绝不可超越功率器件允许安全界限（1.25 pu）。\n  - **`R-03`**: 0.2 pu 跌落稳态期间动态无功支撑电流分量占比及响应时间（<= 30 ms）严格遵守并网规程。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/lvrt_emt_waveforms.csv`\n  - `/work/out/lvrt_compliance_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

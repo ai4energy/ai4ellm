@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "geo-01-deep-uwell-ccus-methanation",
+  "title": "中深层 U 型地热井热提取耦合原位 CO2 等温甲烷化反应系统热平衡",
+  "env_code": "S19",
+  "env_id": "ai4energy/water-geothermal-ldes/wastewater-geothermal-caes-ccus",
+  "env_name": "水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-地热赋能负碳转化",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (wntr, cantera, scipy, numpy)",
+    "532-water / 510-geo / 535-caes"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "联立中深层 U 型地热井对井连续流体传热（`510-geothermal`）、双功能材料（DFM）原位 CO2 吸附加氢等温甲烷化放热反应及绿氢-燃料电池协同系统，精准核算地热替补热源相对传统高温蒸汽煅烧解吸系统的系统综合节能与碳闭环收益。",
+  "inputs_spec": [
+    {
+      "path": "inputs/deep_uwell_510.yaml",
+      "format": "YAML",
+      "description": "3,200 m 深 U 型井岩层热传导参数、循环流速温度边界与双功能材料等温转化（~280-320 ℃）热效应系数。"
+    },
+    {
+      "path": "inputs/dfm_methanation_cantera.yaml",
+      "format": "Cantera-YAML",
+      "description": "双功能吸附-催化 CO2 原位转化制 CH4 化学平衡常数及对比传统高温变温煅烧解吸基准能耗边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "系统能量分析必须同时校核热力学第二定律火用（Exergy）损失及地热井长期抽出岩石温降边界限制。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "等温切换循环阶段物料的碳捕集率、甲烷转化选择性与化学反应放热/吸热衡算残差需严格闭合。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不允许夸大低品位地热水温直接代替超过其温度上限的高温单元反应热量（必须满足热力学温区可行性与梯级匹配）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/geo_ccus_system_balance.json",
+      "/work/out/uwell_seasonal_eval.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：中深层 U 型地热井热提取耦合原位 CO2 等温甲烷化反应系统热平衡\n- **所属环境**：`S19` 水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-地热赋能负碳转化）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n联立中深层 U 型地热井对井连续流体传热（`510-geothermal`）、双功能材料（DFM）原位 CO2 吸附加氢等温甲烷化放热反应及绿氢-燃料电池协同系统，精准核算地热替补热源相对传统高温蒸汽煅烧解吸系统的系统综合节能与碳闭环收益。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/deep_uwell_510.yaml` (`YAML`): 3,200 m 深 U 型井岩层热传导参数、循环流速温度边界与双功能材料等温转化（~280-320 ℃）热效应系数。\n  - `inputs/dfm_methanation_cantera.yaml` (`Cantera-YAML`): 双功能吸附-催化 CO2 原位转化制 CH4 化学平衡常数及对比传统高温变温煅烧解吸基准能耗边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 系统能量分析必须同时校核热力学第二定律火用（Exergy）损失及地热井长期抽出岩石温降边界限制。\n  - **`R-02`**: 等温切换循环阶段物料的碳捕集率、甲烷转化选择性与化学反应放热/吸热衡算残差需严格闭合。\n  - **`R-03`**: 不允许夸大低品位地热水温直接代替超过其温度上限的高温单元反应热量（必须满足热力学温区可行性与梯级匹配）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/geo_ccus_system_balance.json`\n  - `/work/out/uwell_seasonal_eval.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

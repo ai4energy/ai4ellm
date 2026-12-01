@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "dc-05-immersion-cooling-thermal-lag",
+  "title": "单/两相浸没式液冷高功耗 GPU 槽体流体热惰性滞后仿真与冷却泵寻优",
+  "env_code": "S21",
+  "env_id": "ai4energy/datacenter-energy/liquid-cooling-compute-power",
+  "env_name": "智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-高密浸没液冷智算中心热控节能",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (SALib, casadi, acados, lightgbm, numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "针对 1,000 W+ TDP 高密算力节点浸没式冷却槽体（高比热低沸点氟化介电液 + 板上二级 CDU 换热器 + 室外干冷/闭式塔），建立含流体显/潜热容积大惯性滞后的瞬态传热与流体压损模型，寻优突发万卡同步脉冲算力时的冷却泵变频滞后前馈调控以压降 PUE 至 <= 1.08。",
+  "inputs_spec": [
+    {
+      "path": "inputs/immersion_tank_thermal.yaml",
+      "format": "YAML",
+      "description": "氟化冷却工质沸点/比热/黏度、浸没 Tank 容积油液热惯性时间常数、CDU 板换效率与芯片结温红线（<= 82 ℃）。"
+    },
+    {
+      "path": "inputs/gpu_allreduce_pulse.csv",
+      "format": "CSV",
+      "description": "包含分布式训练计算/通信高密度间歇阶跃热冲击的 4 小时（10 s 步长）算力热流曲线。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须完整动力学积分介电液体油浴温度大容积蓄热延滞与两相气泡微沸腾传热系数非线跃变，禁止简化瞬间稳态。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "全部时间步 GPU 结温与壳温必须严密处于安全上限（<= 82.0 ℃）内且冷液进槽不能低于露点结露警线。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "实测整个系统扣除所有泵、CDU 与干冷风机后的综合瞬时运行平均 PUE <= 1.085。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/immersion_thermal_trace.csv",
+      "/work/out/immersion_pue_kpi.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：单/两相浸没式液冷高功耗 GPU 槽体流体热惰性滞后仿真与冷却泵寻优\n- **所属环境**：`S21` 智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境\n- **业务领域**：电网领域（电网领域-高密浸没液冷智算中心热控节能）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n针对 1,000 W+ TDP 高密算力节点浸没式冷却槽体（高比热低沸点氟化介电液 + 板上二级 CDU 换热器 + 室外干冷/闭式塔），建立含流体显/潜热容积大惯性滞后的瞬态传热与流体压损模型，寻优突发万卡同步脉冲算力时的冷却泵变频滞后前馈调控以压降 PUE 至 <= 1.08。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/immersion_tank_thermal.yaml` (`YAML`): 氟化冷却工质沸点/比热/黏度、浸没 Tank 容积油液热惯性时间常数、CDU 板换效率与芯片结温红线（<= 82 ℃）。\n  - `inputs/gpu_allreduce_pulse.csv` (`CSV`): 包含分布式训练计算/通信高密度间歇阶跃热冲击的 4 小时（10 s 步长）算力热流曲线。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须完整动力学积分介电液体油浴温度大容积蓄热延滞与两相气泡微沸腾传热系数非线跃变，禁止简化瞬间稳态。\n  - **`R-02`**: 全部时间步 GPU 结温与壳温必须严密处于安全上限（<= 82.0 ℃）内且冷液进槽不能低于露点结露警线。\n  - **`R-03`**: 实测整个系统扣除所有泵、CDU 与干冷风机后的综合瞬时运行平均 PUE <= 1.085。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/immersion_thermal_trace.csv`\n  - `/work/out/immersion_pue_kpi.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

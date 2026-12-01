@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mkt-02-doc136-spot-mediumterm-bess",
+  "title": "对接 136 号文电力中长期+现货双市场储能充放套利与偏差考核优化",
+  "env_code": "S9",
+  "env_id": "ai4energy/power-market/vpp-lmp-forecast",
+  "env_name": "VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-中长期现货储能联合竞价",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lightgbm, torch, scikit-learn, scipy, pyomo)",
+    "NATS / Timescale Mock Harness",
+    "HiGHS"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "针对新型储能同时参与中长期差价合约分解、日前现货出清及实时不平衡偏差双罚的复合收益场景，构建计及 136 号文结算规则的优化出清决策模型。",
+  "inputs_spec": [
+    {
+      "path": "inputs/spot_lmp_scenarios.json",
+      "format": "JSON",
+      "description": "96 时段日前/实时现货电价概率情景树、中长期合约分量与偏差超额惩罚系数。"
+    },
+    {
+      "path": "inputs/bess_degradation.yaml",
+      "format": "YAML",
+      "description": "100 MW/200 MWh 工商储能充放效率、循环退化边际成本及每日最多全循环约束。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须将电池循环寿命折旧边际成本显式计入目标函数，防止微小价差无效高频刷充放套利。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "中长期电量分解与日前申报曲线需受电网阻塞净注入安全通道上下界限制。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "储能净套利计算需扣除往返电损与偏差考核罚金。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/market_bidding_96.csv",
+      "/work/out/settlement_pnl.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：对接 136 号文电力中长期+现货双市场储能充放套利与偏差考核优化\n- **所属环境**：`S9` VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境\n- **业务领域**：能源新业态（能源新业态-中长期现货储能联合竞价）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n针对新型储能同时参与中长期差价合约分解、日前现货出清及实时不平衡偏差双罚的复合收益场景，构建计及 136 号文结算规则的优化出清决策模型。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/spot_lmp_scenarios.json` (`JSON`): 96 时段日前/实时现货电价概率情景树、中长期合约分量与偏差超额惩罚系数。\n  - `inputs/bess_degradation.yaml` (`YAML`): 100 MW/200 MWh 工商储能充放效率、循环退化边际成本及每日最多全循环约束。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须将电池循环寿命折旧边际成本显式计入目标函数，防止微小价差无效高频刷充放套利。\n  - **`R-02`**: 中长期电量分解与日前申报曲线需受电网阻塞净注入安全通道上下界限制。\n  - **`R-03`**: 储能净套利计算需扣除往返电损与偏差考核罚金。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/market_bidding_96.csv`\n  - `/work/out/settlement_pnl.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

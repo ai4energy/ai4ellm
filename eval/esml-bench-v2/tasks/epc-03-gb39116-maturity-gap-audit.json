@@ -1,0 +1,59 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "epc-03-gb39116-maturity-gap-audit",
+  "title": "对标 GB/T 39116 智能制造成熟度 4->5 级的流程工厂数据孤岛缺口定量审计",
+  "env_code": "S25",
+  "env_id": "ai4energy/process-factory/epc-pid-steam-opt",
+  "env_name": "大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-智能工厂成熟度与数据底座诊断",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "audit",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (control, scipy, pyomo, highs, networkx, lxml)",
+    "esml-cli / OpenModelica"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "依据 `GB/T 39116—2020` 智能制造能力成熟度模型在流程工业 4 级（集成优化）向 5 级（引领创新）演进的关键考核条目，解析模拟化工智能工厂的跨系统数据湖、APC 自控率、P&ID/资产编码贯通率及能耗碳效实时闭环台账，自动定位短板短木桶指标与精准计算成熟度等级得分及改造路径排序。",
+  "inputs_spec": [
+    {
+      "path": "inputs/factory_digital_logs.json",
+      "format": "JSON",
+      "description": "60+ 智能工厂样本衍生出的某典型煤化工企业设计交付/生产管控/设备运维/供应链 20 个细分项量化审计基线指标集。"
+    },
+    {
+      "path": "inputs/gb39116_level45_rules.yaml",
+      "format": "YAML",
+      "description": "GB/T 39116 标准能力域权重矩阵与一票强门限卡点条款（如 P&ID 编码一致率、APC 投用率、跨系统数据实时打通占比）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须严格遵守标准的最低必备条件短板木桶限级原则，绝不允许用高分行政宣传项平均掩盖底层关键自控投用/数字交付缺口。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须清晰识别全部 7 处隐性“数据孤岛断链”（例如 DCS 报警未映射回设备维修 ERP 或 P&ID 位号无三维模型挂接）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "给出提升投资回报优先级最高的前 5 项短板升级路径依赖（DAG）路线图。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/maturity_audit_scorecard.json",
+      "/work/out/gap_remediation_priority.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：对标 GB/T 39116 智能制造成熟度 4->5 级的流程工厂数据孤岛缺口定量审计\n- **所属环境**：`S25` 大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-智能工厂成熟度与数据底座诊断）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n依据 `GB/T 39116—2020` 智能制造能力成熟度模型在流程工业 4 级（集成优化）向 5 级（引领创新）演进的关键考核条目，解析模拟化工智能工厂的跨系统数据湖、APC 自控率、P&ID/资产编码贯通率及能耗碳效实时闭环台账，自动定位短板短木桶指标与精准计算成熟度等级得分及改造路径排序。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/factory_digital_logs.json` (`JSON`): 60+ 智能工厂样本衍生出的某典型煤化工企业设计交付/生产管控/设备运维/供应链 20 个细分项量化审计基线指标集。\n  - `inputs/gb39116_level45_rules.yaml` (`YAML`): GB/T 39116 标准能力域权重矩阵与一票强门限卡点条款（如 P&ID 编码一致率、APC 投用率、跨系统数据实时打通占比）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须严格遵守标准的最低必备条件短板木桶限级原则，绝不允许用高分行政宣传项平均掩盖底层关键自控投用/数字交付缺口。\n  - **`R-02`**: 必须清晰识别全部 7 处隐性“数据孤岛断链”（例如 DCS 报警未映射回设备维修 ERP 或 P&ID 位号无三维模型挂接）。\n  - **`R-03`**: 给出提升投资回报优先级最高的前 5 项短板升级路径依赖（DAG）路线图。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/maturity_audit_scorecard.json`\n  - `/work/out/gap_remediation_priority.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

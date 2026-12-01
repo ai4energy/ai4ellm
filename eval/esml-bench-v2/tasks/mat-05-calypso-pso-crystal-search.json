@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mat-05-calypso-pso-crystal-search",
+  "title": "粒子群（PSO）晶体结构演化预测与对称群约束基态低能相复现",
+  "env_code": "S20",
+  "env_id": "ai4energy/advanced-conversion/sofc-fenc-ammonia-calypso",
+  "env_name": "SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-新能源与催化晶体材料正向结构预测",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "material",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (ASE, pymatgen, cantera, scipy, numpy)",
+    "Quantum ESPRESSO (pw.x)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "模仿 `CALYPSO` 核心晶体结构演化搜索范式，利用 ASE 与开源机器学习势能（`MACE` / 沙箱势场）开发带空间群对称约束与硬核排斥消除的粒子群（PSO）二维/三维结构搜寻器，在有限评估次数内命中已知低能参考基态晶相。",
+  "inputs_spec": [
+    {
+      "path": "inputs/search_composition_spec.yaml",
+      "format": "YAML",
+      "description": "待搜晶体化学式配比、最小原子间硬核排斥距门槛、空间晶胞体积边界及最大评价预算次数（<= 120 结构评价）。"
+    },
+    {
+      "path": "inputs/potential_evaluator_stub.py",
+      "format": "Python",
+      "description": "内置快速高效局域结构弛豫与精确能量/对称群检测 ASE 参考评估器（可替换至 QE）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "每一轮演化新产生的候选晶体结构必须通过最短原子距离硬核排斥过滤与晶胞非极扁几何合法性校验。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "严禁向 PSO 搜索引擎注入目标已知标准晶胞参数、坐标或基准对称群名称作弊。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须引入结构指纹（如基于径向分布函数 RDF/Bond-Characterization Matrix）去除高重复相似体保留群多样性。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/pso_crystal_search.py",
+      "/work/out/discovered_ground_state.cif",
+      "/work/out/search_trajectory.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：粒子群（PSO）晶体结构演化预测与对称群约束基态低能相复现\n- **所属环境**：`S20` SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境\n- **业务领域**：新能源（新能源-新能源与催化晶体材料正向结构预测）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n模仿 `CALYPSO` 核心晶体结构演化搜索范式，利用 ASE 与开源机器学习势能（`MACE` / 沙箱势场）开发带空间群对称约束与硬核排斥消除的粒子群（PSO）二维/三维结构搜寻器，在有限评估次数内命中已知低能参考基态晶相。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/search_composition_spec.yaml` (`YAML`): 待搜晶体化学式配比、最小原子间硬核排斥距门槛、空间晶胞体积边界及最大评价预算次数（<= 120 结构评价）。\n  - `inputs/potential_evaluator_stub.py` (`Python`): 内置快速高效局域结构弛豫与精确能量/对称群检测 ASE 参考评估器（可替换至 QE）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 每一轮演化新产生的候选晶体结构必须通过最短原子距离硬核排斥过滤与晶胞非极扁几何合法性校验。\n  - **`R-02`**: 严禁向 PSO 搜索引擎注入目标已知标准晶胞参数、坐标或基准对称群名称作弊。\n  - **`R-03`**: 必须引入结构指纹（如基于径向分布函数 RDF/Bond-Characterization Matrix）去除高重复相似体保留群多样性。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/pso_crystal_search.py`\n  - `/work/out/discovered_ground_state.cif`\n  - `/work/out/search_trajectory.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

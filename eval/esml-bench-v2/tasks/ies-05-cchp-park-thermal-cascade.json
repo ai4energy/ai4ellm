@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ies-05-cchp-park-thermal-cascade",
+  "title": "工业园区燃气三联供（CCHP）烟气余热吸收式制冷梯级利用与冷热电规划",
+  "env_code": "S7",
+  "env_id": "ai4energy/energy-systems/ies-planning-solver-swe",
+  "env_name": "风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-园区冷热电三联供能源规划",
+  "difficulty": "easy",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Julia 1.11 (JuMP, Plasmo.jl, HiGHS, Ipopt)",
+    "Python 3.11 (pyomo, scipy, pymoo)",
+    "Rust 1.80+ / cargo"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "为高并发冷热电混合用能园区建立包含燃气内燃机发电、余热回收直燃/烟气型溴化锂双效吸收制冷机、电制冷离心机及水蓄能协同的梯级耦合 MILP 配置运行模型，消除常规电直采冷却导致的夏季供电网峰值堵车与一次能源浪费。",
+  "inputs_spec": [
+    {
+      "path": "inputs/park_cchp_seasonal_loads.csv",
+      "format": "CSV",
+      "description": "代表夏、冬、过渡季 3 个典型日（72h）园区办公与实验大楼电、冷、热负荷及分时气/电价格序列。"
+    },
+    {
+      "path": "inputs/cchp_prime_mover_specs.yaml",
+      "format": "YAML",
+      "description": "燃气内燃机部分负荷（>= 40% 最小稳态）电热特性分段线性、溴化锂制冷 COP（~1.25）及设备投资表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有时刻溴化锂制冷机组所需驱动热量绝不允许突破同一时刻内燃机真实可提取缸套水加烟气余热上线。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "内燃机只要处于开启态负载不可跌破 40% 最小不稳区间（避开极差效率熄火区）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须精确计算一次能源节约率（PESR >= 18%）对比传统外电网+燃气锅炉+电冷机基准模式。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/cchp_sizing_and_dispatch.json",
+      "/work/out/pesr_energy_audit.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：工业园区燃气三联供（CCHP）烟气余热吸收式制冷梯级利用与冷热电规划\n- **所属环境**：`S7` 风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境\n- **业务领域**：能源新业态（能源新业态-园区冷热电三联供能源规划）｜**任务类型**：`optimization`｜**难度**：`easy`\n\n## 1. 核心能力目标\n为高并发冷热电混合用能园区建立包含燃气内燃机发电、余热回收直燃/烟气型溴化锂双效吸收制冷机、电制冷离心机及水蓄能协同的梯级耦合 MILP 配置运行模型，消除常规电直采冷却导致的夏季供电网峰值堵车与一次能源浪费。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/park_cchp_seasonal_loads.csv` (`CSV`): 代表夏、冬、过渡季 3 个典型日（72h）园区办公与实验大楼电、冷、热负荷及分时气/电价格序列。\n  - `inputs/cchp_prime_mover_specs.yaml` (`YAML`): 燃气内燃机部分负荷（>= 40% 最小稳态）电热特性分段线性、溴化锂制冷 COP（~1.25）及设备投资表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有时刻溴化锂制冷机组所需驱动热量绝不允许突破同一时刻内燃机真实可提取缸套水加烟气余热上线。\n  - **`R-02`**: 内燃机只要处于开启态负载不可跌破 40% 最小不稳区间（避开极差效率熄火区）。\n  - **`R-03`**: 必须精确计算一次能源节约率（PESR >= 18%）对比传统外电网+燃气锅炉+电冷机基准模式。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/cchp_sizing_and_dispatch.json`\n  - `/work/out/pesr_energy_audit.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

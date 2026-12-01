@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "p2x-02-green-methanol-dwsim-flow",
+  "title": "CO2 催化加氢制绿醇（DWSIM/IDAES）反应精馏全流程模拟与回流能耗寻优",
+  "env_code": "S8",
+  "env_id": "ai4energy/chemical-process/green-p2x-flowsheet",
+  "env_name": "绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-绿碳氢耦合合成绿醇",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS / Ipopt",
+    "DWSIM CLI",
+    "esml-cli",
+    "Python 3.11 (CoolProp, scipy, networkx)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "在开源 `IDAES / DWSIM` 环境下搭建二氧化碳与绿氢（摩尔比 ~3:1）固定床绝热多段催化反应+闪蒸循环+常压/加压双塔精馏制高纯甲醇（>= 99.85 wt%）流程并寻优精馏塔再沸比。",
+  "inputs_spec": [
+    {
+      "path": "inputs/green_meoh_feed_specs.yaml",
+      "format": "YAML",
+      "description": "绿氢与捕获 CO2 进料流量（kmol/h）、反应压力（5.0–7.5 MPa）、催化剂动力速率公式与精馏产品纯度门槛（AA 级 >= 99.85 wt%）。"
+    },
+    {
+      "path": "inputs/vle_nrtl_binary_params.json",
+      "format": "JSON",
+      "description": "甲醇-水-CO2-H2-CO 体系状态方程与液相活度系 NRTL 二元交互参数库。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "产品级精甲醇质量分数严格要求 >= 99.85 wt%，且废水塔底出口甲醇遗漏损失 <= 0.1 wt%。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "未反应合成气必须按 >= 92% 比例经压缩机循环回反应器入口，全系统须满足碳氢氧原子守恒。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不得使用虚构绝热理想等温分离率直接跳步替代多级热力学精馏平衡级迭代计算。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/meoh_flowsheet_summary.json",
+      "/work/out/stream_table.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：CO2 催化加氢制绿醇（DWSIM/IDAES）反应精馏全流程模拟与回流能耗寻优\n- **所属环境**：`S8` 绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-绿碳氢耦合合成绿醇）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在开源 `IDAES / DWSIM` 环境下搭建二氧化碳与绿氢（摩尔比 ~3:1）固定床绝热多段催化反应+闪蒸循环+常压/加压双塔精馏制高纯甲醇（>= 99.85 wt%）流程并寻优精馏塔再沸比。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/green_meoh_feed_specs.yaml` (`YAML`): 绿氢与捕获 CO2 进料流量（kmol/h）、反应压力（5.0–7.5 MPa）、催化剂动力速率公式与精馏产品纯度门槛（AA 级 >= 99.85 wt%）。\n  - `inputs/vle_nrtl_binary_params.json` (`JSON`): 甲醇-水-CO2-H2-CO 体系状态方程与液相活度系 NRTL 二元交互参数库。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 产品级精甲醇质量分数严格要求 >= 99.85 wt%，且废水塔底出口甲醇遗漏损失 <= 0.1 wt%。\n  - **`R-02`**: 未反应合成气必须按 >= 92% 比例经压缩机循环回反应器入口，全系统须满足碳氢氧原子守恒。\n  - **`R-03`**: 不得使用虚构绝热理想等温分离率直接跳步替代多级热力学精馏平衡级迭代计算。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/meoh_flowsheet_summary.json`\n  - `/work/out/stream_table.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

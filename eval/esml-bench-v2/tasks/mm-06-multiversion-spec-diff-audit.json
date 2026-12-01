@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mm-06-multiversion-spec-diff-audit",
+  "title": "迭代修订技术方案（v1->v3）跨文档隐性物理阈值变更 Diff 与连锁失效预警",
+  "env_code": "S12",
+  "env_id": "ai4energy/multimodal-solution/video-to-spec-pipeline",
+  "env_name": "多模态工程音视频拆解、隐性规格反构与方案生成环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-安全系统多版本设计变更审计",
+  "difficulty": "medium",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lxml, jsonschema, rapidfuzz, opencv-python-headless)",
+    "FFmpeg",
+    "XSD Validator"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "针对历经三轮专家评审后改版的长篇核电二回路/安全级子系统技术方案集合（`v1/v2/v3` 含文字表述微调与附表隐藏修改），构造基于语义实体索引的非对称数值变更追踪 Diff 分析器，在全文数百处措辞美化掩盖下精准揪出涉及压力/温度/冗余定额退化及影响下游连带边界的隐蔽改版。",
+  "inputs_spec": [
+    {
+      "path": "inputs/spec_revisions/",
+      "format": "Markdown Set",
+      "description": "同一子系统方案历经三次大段重构与调序改写后的 `spec_v1.md` / `spec_v2.md` / `spec_v3.md` 三版本文本。"
+    },
+    {
+      "path": "inputs/parameter_dependency_map.json",
+      "format": "JSON",
+      "description": "关键安全参数之间的级联物理依存规则（例如设计压力提升却未相应增厚管壁或调低最高允许温限即报错）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "不能受段落章节序号变更和语言风格同义改写干扰，必须基于（组件对象, 物理参数名）语义键对齐全三版变化轨迹。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "精确分类“单纯文字润色”、“合法增强强化”与“隐性技术规格退化（Silent Downgrade）”。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "依物理依存矩阵自动推导每一项实质变更是如何传导使其他未改章节陷入相互矛盾。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/semantic_version_diff.json",
+      "/work/out/cascade_impact_alerts.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：迭代修订技术方案（v1->v3）跨文档隐性物理阈值变更 Diff 与连锁失效预警\n- **所属环境**：`S12` 多模态工程音视频拆解、隐性规格反构与方案生成环境\n- **业务领域**：核电领域（核电领域-安全系统多版本设计变更审计）｜**任务类型**：`audit`｜**难度**：`medium`\n\n## 1. 核心能力目标\n针对历经三轮专家评审后改版的长篇核电二回路/安全级子系统技术方案集合（`v1/v2/v3` 含文字表述微调与附表隐藏修改），构造基于语义实体索引的非对称数值变更追踪 Diff 分析器，在全文数百处措辞美化掩盖下精准揪出涉及压力/温度/冗余定额退化及影响下游连带边界的隐蔽改版。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/spec_revisions/` (`Markdown Set`): 同一子系统方案历经三次大段重构与调序改写后的 `spec_v1.md` / `spec_v2.md` / `spec_v3.md` 三版本文本。\n  - `inputs/parameter_dependency_map.json` (`JSON`): 关键安全参数之间的级联物理依存规则（例如设计压力提升却未相应增厚管壁或调低最高允许温限即报错）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 不能受段落章节序号变更和语言风格同义改写干扰，必须基于（组件对象, 物理参数名）语义键对齐全三版变化轨迹。\n  - **`R-02`**: 精确分类“单纯文字润色”、“合法增强强化”与“隐性技术规格退化（Silent Downgrade）”。\n  - **`R-03`**: 依物理依存矩阵自动推导每一项实质变更是如何传导使其他未改章节陷入相互矛盾。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/semantic_version_diff.json`\n  - `/work/out/cascade_impact_alerts.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

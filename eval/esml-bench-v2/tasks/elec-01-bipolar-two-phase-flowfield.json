@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "elec-01-bipolar-two-phase-flowfield",
+  "title": "碱性/质子电解槽双极板交错流道气液两相均匀性与压降优化",
+  "env_code": "S3",
+  "env_id": "ai4energy/electrolyzer-cfd/fluent-flowfield",
+  "env_name": "电解槽双极板流道与换热器多相流 CFD 优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-电解槽极板两相流道结构优化",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "design",
+  "object_level": "component",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM (twoPhaseEulerFoam)",
+    "esml-cli",
+    "Python 3.11 (scipy, numpy, pyomo)"
+  ],
+  "budget_timeout_sec": 1800,
+  "capability_target": "在 OpenFOAM 两相欧拉-欧拉（或简化多孔流道阻力网络）基础上优化流场脊宽比与变截面分配区，在控压降前提下改善出口气泡滞留。",
+  "inputs_spec": [
+    {
+      "path": "inputs/flowfield_baseline/",
+      "format": "OpenFOAM/JSON",
+      "description": "给定电极反应产气源项通量、电解液入口流速及既有蛇形/平行基准几何流道分布。"
+    },
+    {
+      "path": "inputs/electrochem_source_bounds.yaml",
+      "format": "YAML",
+      "description": "额定与高电流密度（1.5 A/cm2）产气速率、允许最大气泡体积分率及支撑肋强度下限。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "通道局部气体体积分数最大值必须控制 <= 0.35（防止气泡遮蔽干区烧膜）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "各并行支路流量分配不均匀度（RMS 偏差比）须较基准降低 >= 30%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "总流阻压降增量不得高于基准几何结构的 15%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/optimized_channel_dims.json",
+      "/work/out/two_phase_uniformity.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：碱性/质子电解槽双极板交错流道气液两相均匀性与压降优化\n- **所属环境**：`S3` 电解槽双极板流道与换热器多相流 CFD 优化环境\n- **业务领域**：新能源（新能源-电解槽极板两相流道结构优化）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在 OpenFOAM 两相欧拉-欧拉（或简化多孔流道阻力网络）基础上优化流场脊宽比与变截面分配区，在控压降前提下改善出口气泡滞留。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/flowfield_baseline/` (`OpenFOAM/JSON`): 给定电极反应产气源项通量、电解液入口流速及既有蛇形/平行基准几何流道分布。\n  - `inputs/electrochem_source_bounds.yaml` (`YAML`): 额定与高电流密度（1.5 A/cm2）产气速率、允许最大气泡体积分率及支撑肋强度下限。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 通道局部气体体积分数最大值必须控制 <= 0.35（防止气泡遮蔽干区烧膜）。\n  - **`R-02`**: 各并行支路流量分配不均匀度（RMS 偏差比）须较基准降低 >= 30%。\n  - **`R-03`**: 总流阻压降增量不得高于基准几何结构的 15%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/optimized_channel_dims.json`\n  - `/work/out/two_phase_uniformity.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

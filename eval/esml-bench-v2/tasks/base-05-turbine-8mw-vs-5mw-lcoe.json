@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "base-05-turbine-8mw-vs-5mw-lcoe",
+  "title": "沙戈荒风电基地 8.34 MW 大风机 vs 5/6 MW 机型考虑尾流与基建造价的 LCOE 比选",
+  "env_code": "S17",
+  "env_id": "ai4energy/large-base-renewables/base-storage-wake-polysilicon",
+  "env_name": "沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-风电大基地主流风机机型比选",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (scipy.optimize, pyomo, highs, torch)",
+    "Julia 1.11 (JuMP, Plasmo.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "对照大型沙漠/戈壁风光基地实际机型更替工程选型决策问题（`8.34 MW` 超大叶轮机型 vs 成熟 `5.0/6.25 MW` 机型），联合计算地块给定风切变风玫瑰图下的排布尾流折减率、大载荷单桩基础非线性增量成本与单位千瓦吊装运费，精确量化并排序三种机型组合度电成本 LCOE 及受端内部收益率 IRR。",
+  "inputs_spec": [
+    {
+      "path": "inputs/turbine_models_comparison.yaml",
+      "format": "YAML",
+      "description": "5.0 MW、6.25 MW 与 8.34 MW 三款机型功率曲线、转子直径 D、塔高、分摊基础施工成本及可利用占地边界。"
+    },
+    {
+      "path": "inputs/desert_wind_rose_8760.csv",
+      "format": "CSV",
+      "description": "全年 8760h 风切变高度修正风速分布及 16 扇区风向频率玫瑰图数据。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "风切变高度修正必须按真实幂律 $(H_{hub}/H_{ref})^{\\alpha}$ 将测风塔风速外推到各自轮毂高度（不得共用相同高度风速比较大小风机）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "机型排布必须保障行/列最小间距 >= 5D x 3D 约束且不能越过预设场界可征地总面积上限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全面对比算出净尾流折减系数（含山地/沙地地形衰减）、有效年上网利用小时与真实全生命周期 LCOE。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/turbine_lcoe_comparison.json",
+      "/work/out/wind_yield_breakdown.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：沙戈荒风电基地 8.34 MW 大风机 vs 5/6 MW 机型考虑尾流与基建造价的 LCOE 比选\n- **所属环境**：`S17` 沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境\n- **业务领域**：新能源（新能源-风电大基地主流风机机型比选）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n对照大型沙漠/戈壁风光基地实际机型更替工程选型决策问题（`8.34 MW` 超大叶轮机型 vs 成熟 `5.0/6.25 MW` 机型），联合计算地块给定风切变风玫瑰图下的排布尾流折减率、大载荷单桩基础非线性增量成本与单位千瓦吊装运费，精确量化并排序三种机型组合度电成本 LCOE 及受端内部收益率 IRR。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/turbine_models_comparison.yaml` (`YAML`): 5.0 MW、6.25 MW 与 8.34 MW 三款机型功率曲线、转子直径 D、塔高、分摊基础施工成本及可利用占地边界。\n  - `inputs/desert_wind_rose_8760.csv` (`CSV`): 全年 8760h 风切变高度修正风速分布及 16 扇区风向频率玫瑰图数据。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 风切变高度修正必须按真实幂律 $(H_{hub}/H_{ref})^{\\alpha}$ 将测风塔风速外推到各自轮毂高度（不得共用相同高度风速比较大小风机）。\n  - **`R-02`**: 机型排布必须保障行/列最小间距 >= 5D x 3D 约束且不能越过预设场界可征地总面积上限。\n  - **`R-03`**: 全面对比算出净尾流折减系数（含山地/沙地地形衰减）、有效年上网利用小时与真实全生命周期 LCOE。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/turbine_lcoe_comparison.json`\n  - `/work/out/wind_yield_breakdown.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

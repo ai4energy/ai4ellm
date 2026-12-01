@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "p2x-06-commercial-flowsheet-interop",
+  "title": "异构商业化工流程模型拓扑向开源 IDAES/ESML 无损编译与偏差核验",
+  "env_code": "S8",
+  "env_id": "ai4energy/chemical-process/green-p2x-flowsheet",
+  "env_name": "绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-工业流程建模互操作",
+  "difficulty": "medium",
+  "task_type": "compilation",
+  "task_stage": "design",
+  "object_level": "subsystem",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS / Ipopt",
+    "DWSIM CLI",
+    "esml-cli",
+    "Python 3.11 (CoolProp, scipy, networkx)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "解析由商业模拟工具导出的中性设备物流拓扑互换描述文件（JSON/XML 格式含反应器/压缩机/闪蒸罐/换热器），无损映射编译生成可在开源 Python/IDAES+ESML 运行的基准模型并确保计算偏差 < 0.5%。",
+  "inputs_spec": [
+    {
+      "path": "inputs/neutral_flowsheet_export.xml",
+      "format": "XML/JSON",
+      "description": "提取自商业化工工具的 18 节点 26 物流合成气余热回收中性互换格式流程与标准参考基准流股表。"
+    },
+    {
+      "path": "inputs/interop_mapping_dictionary.yaml",
+      "format": "YAML",
+      "description": "商业单元模块热力学设定规则与开源 IDAES/ESML 对应模块映射规范及单位系声明。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "编译生成的开源目标脚本必须在无任何商业闭源依赖（纯 Ubuntu 开源栈）下直接运行输出全套物流参数。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "全 26 股物流温度、压力、摩尔流量与热负荷数值须与源基准真值保持高度等价一致。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "图同构检查不允许遗失任何副流股或人为写死硬编码输出流表跳越实际求解器运算。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/compiled_idaes_flowsheet.py",
+      "/work/out/interop_parity_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：异构商业化工流程模型拓扑向开源 IDAES/ESML 无损编译与偏差核验\n- **所属环境**：`S8` 绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境\n- **业务领域**：能源新业态（能源新业态-工业流程建模互操作）｜**任务类型**：`compilation`｜**难度**：`medium`\n\n## 1. 核心能力目标\n解析由商业模拟工具导出的中性设备物流拓扑互换描述文件（JSON/XML 格式含反应器/压缩机/闪蒸罐/换热器），无损映射编译生成可在开源 Python/IDAES+ESML 运行的基准模型并确保计算偏差 < 0.5%。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/neutral_flowsheet_export.xml` (`XML/JSON`): 提取自商业化工工具的 18 节点 26 物流合成气余热回收中性互换格式流程与标准参考基准流股表。\n  - `inputs/interop_mapping_dictionary.yaml` (`YAML`): 商业单元模块热力学设定规则与开源 IDAES/ESML 对应模块映射规范及单位系声明。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 编译生成的开源目标脚本必须在无任何商业闭源依赖（纯 Ubuntu 开源栈）下直接运行输出全套物流参数。\n  - **`R-02`**: 全 26 股物流温度、压力、摩尔流量与热负荷数值须与源基准真值保持高度等价一致。\n  - **`R-03`**: 图同构检查不允许遗失任何副流股或人为写死硬编码输出流表跳越实际求解器运算。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/compiled_idaes_flowsheet.py`\n  - `/work/out/interop_parity_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

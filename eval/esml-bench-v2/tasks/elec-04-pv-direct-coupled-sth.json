@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "elec-04-pv-direct-coupled-sth",
+  "title": "无逆变直流直耦“光伏-质子电解”串并联匹配与 >14% STH 优化",
+  "env_code": "S3",
+  "env_id": "ai4energy/electrolyzer-cfd/fluent-flowfield",
+  "env_name": "电解槽双极板流道与换热器多相流 CFD 优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-光氢直流直耦高效制氢",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "design",
+  "object_level": "subsystem",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM (twoPhaseEulerFoam)",
+    "esml-cli",
+    "Python 3.11 (scipy, numpy, pyomo)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "在不经过昂贵 DC/DC 变换器直接耦合条件（工作点由 PV 伏安曲线与电解池极化曲线交点确定）下，寻优光伏串并联片数匹配全解水催化槽实现最高年均 STH。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pv_cell_iv_curves.csv",
+      "format": "CSV",
+      "description": "代表全年典型辐射/温度分布的晶硅组件 I-V 特性与电解槽催化剂（<1.5 V 起步）极化特性参数。"
+    },
+    {
+      "path": "inputs/annual_irradiance_meteo.csv",
+      "format": "CSV",
+      "description": "全年 8760 小时辐照与组件背板温度序列及系统 LCOH 资本折现成本参数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "每个气象时刻的耦合电流电压必须严格求解两条非线性曲线交点方程，严禁假定恒定 MPPT 效率。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "电解槽单室最大安全电压及热功率密度不得突破催化电极耐久边界。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "目标制氢系统平准化成本（LCOH）基准须低于 15 元/kg 且年平均太阳能制氢效率 STH > 14%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/direct_coupling_config.json",
+      "/work/out/annual_sth_eval.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：无逆变直流直耦“光伏-质子电解”串并联匹配与 >14% STH 优化\n- **所属环境**：`S3` 电解槽双极板流道与换热器多相流 CFD 优化环境\n- **业务领域**：新能源（新能源-光氢直流直耦高效制氢）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在不经过昂贵 DC/DC 变换器直接耦合条件（工作点由 PV 伏安曲线与电解池极化曲线交点确定）下，寻优光伏串并联片数匹配全解水催化槽实现最高年均 STH。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pv_cell_iv_curves.csv` (`CSV`): 代表全年典型辐射/温度分布的晶硅组件 I-V 特性与电解槽催化剂（<1.5 V 起步）极化特性参数。\n  - `inputs/annual_irradiance_meteo.csv` (`CSV`): 全年 8760 小时辐照与组件背板温度序列及系统 LCOH 资本折现成本参数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 每个气象时刻的耦合电流电压必须严格求解两条非线性曲线交点方程，严禁假定恒定 MPPT 效率。\n  - **`R-02`**: 电解槽单室最大安全电压及热功率密度不得突破催化电极耐久边界。\n  - **`R-03`**: 目标制氢系统平准化成本（LCOH）基准须低于 15 元/kg 且年平均太阳能制氢效率 STH > 14%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/direct_coupling_config.json`\n  - `/work/out/annual_sth_eval.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

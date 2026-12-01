@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "tes-01-mvr-btes-seasonal-balance",
+  "title": "工业余热 MVR 提质（105 ℃）耦合半地下水池与 BTES 跨季节 10 年热平衡规划",
+  "env_code": "S29",
+  "env_id": "ai4energy/building-hvac-seasonal-tes/mvr-btes-hvac-rl-dr",
+  "env_name": "工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-园区工业余热跨季节储热",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "EnergyPlus / OpenModelica",
+    "esml-cli",
+    "Python 3.11 (gymnasium, torch, scipy, casadi, stable-baselines3)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "构建非采暖季（4–10 月）50/80 ℃ 低品位工业余热经补偿热泵+MVR 提质至 105 ℃、耦合 8 万 m3 半地下水体储热（HDPE/聚氨酯）与 >= 50 井地下 BTES 的长周期蓄放仿真模型（校核 300 万 GJ 规模与月热损 <= 3%），求解消除 10 年地下冷/热失衡最优配置。",
+  "inputs_spec": [
+    {
+      "path": "inputs/seasonal_waste_heat.csv",
+      "format": "CSV",
+      "description": "全年 8760 小时化工园区 50/80 ℃ 间歇余热量、采暖季（11-3 月）城镇建筑热负荷曲线及岩土物性边界。"
+    },
+    {
+      "path": "inputs/tes_tank_btes_spec.yaml",
+      "format": "YAML",
+      "description": "8x10^4 m3 半地下保温水池层厚绝缘特性与深 30-120 m BTES 钻井群换热阻容模型参数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须动态积分十年（87,600 h）土壤热响应温度场变化，不得仅算单年稳态假定地下边界固定恒温。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "保温水体储热月静置综合散热损失必须控制在 <= 3%（整个周期总损耗 ~15% 级物理校验一致），MVR+补偿热泵总功耗严格计入能效比较。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "连续第 10 年冬末土壤核心场均温相对初年漂移绝对值 <= 1.0 ℃，确保采暖供温 105/75 ℃ 品位无衰减。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/seasonal_sizing_10yr.json",
+      "/work/out/soil_water_temp_10yr.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：工业余热 MVR 提质（105 ℃）耦合半地下水池与 BTES 跨季节 10 年热平衡规划\n- **所属环境**：`S29` 工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-园区工业余热跨季节储热）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n构建非采暖季（4–10 月）50/80 ℃ 低品位工业余热经补偿热泵+MVR 提质至 105 ℃、耦合 8 万 m3 半地下水体储热（HDPE/聚氨酯）与 >= 50 井地下 BTES 的长周期蓄放仿真模型（校核 300 万 GJ 规模与月热损 <= 3%），求解消除 10 年地下冷/热失衡最优配置。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/seasonal_waste_heat.csv` (`CSV`): 全年 8760 小时化工园区 50/80 ℃ 间歇余热量、采暖季（11-3 月）城镇建筑热负荷曲线及岩土物性边界。\n  - `inputs/tes_tank_btes_spec.yaml` (`YAML`): 8x10^4 m3 半地下保温水池层厚绝缘特性与深 30-120 m BTES 钻井群换热阻容模型参数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须动态积分十年（87,600 h）土壤热响应温度场变化，不得仅算单年稳态假定地下边界固定恒温。\n  - **`R-02`**: 保温水体储热月静置综合散热损失必须控制在 <= 3%（整个周期总损耗 ~15% 级物理校验一致），MVR+补偿热泵总功耗严格计入能效比较。\n  - **`R-03`**: 连续第 10 年冬末土壤核心场均温相对初年漂移绝对值 <= 1.0 ℃，确保采暖供温 105/75 ℃ 品位无衰减。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/seasonal_sizing_10yr.json`\n  - `/work/out/soil_water_temp_10yr.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

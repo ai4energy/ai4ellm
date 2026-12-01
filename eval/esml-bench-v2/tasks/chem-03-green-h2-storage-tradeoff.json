@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "chem-03-green-h2-storage-tradeoff",
+  "title": "年产 4 万吨绿氢大基地：储氢球罐 vs 电化学储能 LCOH 非线性联合权衡",
+  "env_code": "S27",
+  "env_id": "ai4energy/coal-chemical-power/coal-chem-shift-integrated",
+  "env_name": "煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-万吨级绿氢经济储存优化",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, highs, phreeqpython, scipy, scikit-learn)",
+    "Julia 1.11 (JuMP, Oxygen.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "以年产 4 万吨合成原料用绿氢稳定连续输出为硬约束，对比“单一电化学储电平抑波动”与“大体积低成本球罐储氢耦合压缩协同”，求解非线性全周期 LCOH 最低配置点（复现 >= 25% 降本区间，逼近 23.46 元/kg 标尺）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/green_h2_40kt_params.yaml",
+      "format": "YAML",
+      "description": "年产 40,000 t 绿氢高风光大基地典型全年气象抽样小时曲线、电解槽/电池/储氢罐及氢压机单价能耗与全生命周期折现率。"
+    },
+    {
+      "path": "inputs/compressor_stages_capex.json",
+      "format": "JSON",
+      "description": "多级往复氢压缩机随压比变功耗曲线、化工连续用氢最小波动带与球罐高压储存造价参数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "下游化工厂每小时稳态耗氢需求必须全年 100% 满足（允许不超过 +/-5% 微型日缓冲但年产总量须 >= 40,000 t）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "储氢路径必须显式扣除多级活塞/隔膜压缩机随压比上升的非固定绝热功耗。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "方案比选报告必须严谨输出“纯电池缓冲基线”与“电-氢混合储优化方案”之间真实全生命周期 LCOH 降本比。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/h2_storage_tradeoff.json",
+      "/work/out/lcoh_pareto_configs.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：年产 4 万吨绿氢大基地：储氢球罐 vs 电化学储能 LCOH 非线性联合权衡\n- **所属环境**：`S27` 煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境\n- **业务领域**：新能源（新能源-万吨级绿氢经济储存优化）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n以年产 4 万吨合成原料用绿氢稳定连续输出为硬约束，对比“单一电化学储电平抑波动”与“大体积低成本球罐储氢耦合压缩协同”，求解非线性全周期 LCOH 最低配置点（复现 >= 25% 降本区间，逼近 23.46 元/kg 标尺）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/green_h2_40kt_params.yaml` (`YAML`): 年产 40,000 t 绿氢高风光大基地典型全年气象抽样小时曲线、电解槽/电池/储氢罐及氢压机单价能耗与全生命周期折现率。\n  - `inputs/compressor_stages_capex.json` (`JSON`): 多级往复氢压缩机随压比变功耗曲线、化工连续用氢最小波动带与球罐高压储存造价参数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 下游化工厂每小时稳态耗氢需求必须全年 100% 满足（允许不超过 +/-5% 微型日缓冲但年产总量须 >= 40,000 t）。\n  - **`R-02`**: 储氢路径必须显式扣除多级活塞/隔膜压缩机随压比上升的非固定绝热功耗。\n  - **`R-03`**: 方案比选报告必须严谨输出“纯电池缓冲基线”与“电-氢混合储优化方案”之间真实全生命周期 LCOH 降本比。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/h2_storage_tradeoff.json`\n  - `/work/out/lcoh_pareto_configs.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ems-01-stackelberg-4park-storage-game",
+  "title": "风-光-氢-氨-醇 4 园区与共享电氢储能主从博弈均衡求解",
+  "env_code": "S10",
+  "env_id": "ai4energy/ems-dispatch/multi-timescale-mpc",
+  "env_name": "零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-多园区电氢共享博弈",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, cvxpy, casadi, numpy)",
+    "Julia 1.11 (JuMP, HiGHS, Ipopt)",
+    "paho-mqtt / SQLite"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "建立共享电/氢储能运营商作为领导者、4 类产消园区作为跟随者的双层主从博弈模型并转化为单层 MPEC/KKT 求解。",
+  "inputs_spec": [
+    {
+      "path": "inputs/four_parks_profiles.json",
+      "format": "JSON",
+      "description": "4 个不同用能特征园区 24h 电/热/氢负荷及新能源曲线与独立自建成本基线。"
+    },
+    {
+      "path": "inputs/shared_storage_tariff.yaml",
+      "format": "YAML",
+      "description": "共享储电基准 0.33 元/kWh、共享储氢基准 10 元/kg 及运营商电/氢价格上下界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须严格满足每个跟随者园区的个体理性条件：共享后总用能成本 <= 独立运行基准成本。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "Kuhn-Tucker 对偶与互补松弛条件绝对违约度必须 < 1.0e-5。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "共享电储能与共享储氢罐 24h 内总注入与总提取损耗平衡必须严格守恒。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/equilibrium_prices.json",
+      "/work/out/park_welfare_comparison.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：风-光-氢-氨-醇 4 园区与共享电氢储能主从博弈均衡求解\n- **所属环境**：`S10` 零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-多园区电氢共享博弈）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n建立共享电/氢储能运营商作为领导者、4 类产消园区作为跟随者的双层主从博弈模型并转化为单层 MPEC/KKT 求解。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/four_parks_profiles.json` (`JSON`): 4 个不同用能特征园区 24h 电/热/氢负荷及新能源曲线与独立自建成本基线。\n  - `inputs/shared_storage_tariff.yaml` (`YAML`): 共享储电基准 0.33 元/kWh、共享储氢基准 10 元/kg 及运营商电/氢价格上下界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须严格满足每个跟随者园区的个体理性条件：共享后总用能成本 <= 独立运行基准成本。\n  - **`R-02`**: Kuhn-Tucker 对偶与互补松弛条件绝对违约度必须 < 1.0e-5。\n  - **`R-03`**: 共享电储能与共享储氢罐 24h 内总注入与总提取损耗平衡必须严格守恒。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/equilibrium_prices.json`\n  - `/work/out/park_welfare_comparison.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

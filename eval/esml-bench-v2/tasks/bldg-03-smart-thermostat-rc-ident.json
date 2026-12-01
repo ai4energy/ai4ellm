@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "bldg-03-smart-thermostat-rc-ident",
+  "title": "智能家居温控器采暖开关机脱敏时序在线 3R2C 热阻热容参数辨识",
+  "env_code": "S24",
+  "env_id": "ai4energy/hydro-building-hems/pumped-storage-foresee-mpc",
+  "env_name": "抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-分布式温控负荷参数辨识",
+  "difficulty": "easy",
+  "task_type": "modeling",
+  "task_stage": "commissioning",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "EnergyPlus / aixlib",
+    "Python 3.11 (cvxpy, casadi, scipy, numpy)",
+    "527-pumped-storage-book"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "参考智能温控器工程范式，仅利用居民用户采暖季有限的室内外温度传感器及空调/地暖二值开关控制日志（无详细建筑图纸），通过状态空间极大似然/卡尔曼滤波（EKF/PEM）在线辩识出精准反映围护墙热惰性与渗透热损的建筑 `3R2C` 等效热参数，高精度外推验证未来 48 小时室温演变。",
+  "inputs_spec": [
+    {
+      "path": "inputs/thermostat_train_7d.csv",
+      "format": "CSV",
+      "description": "前 5 天带测量随机传感器漂移的室内温度、室外气温、太阳辐射与供热开关状态时序，附后 48 小时留出验证集输入序列。"
+    },
+    {
+      "path": "inputs/rc_parameter_bounds.yaml",
+      "format": "YAML",
+      "description": "等效热阻 R（K/kW）与空气/墙体热容 C（kWh/K）合理正值先验物理上下限及不可透视测试标签说明。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "辨识得出的所有热阻、热容及太阳得热窗口有效系数必须严格为物理正值且符合建筑规模量级（严禁负热容/负传热系数）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "严格只可使用前 5 天（120 小时）观测完成辨识，禁止碰触验证窗口未来实际室内室温标签。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "48 小时盲测滚预测开环自由演进 RMSE 必须 <= 0.45 ℃（显著战胜单节点 1R1C 基准）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/identified_3r2c_params.json",
+      "/work/out/temp_forecast_48h.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：智能家居温控器采暖开关机脱敏时序在线 3R2C 热阻热容参数辨识\n- **所属环境**：`S24` 抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境\n- **业务领域**：电网领域（电网领域-分布式温控负荷参数辨识）｜**任务类型**：`modeling`｜**难度**：`easy`\n\n## 1. 核心能力目标\n参考智能温控器工程范式，仅利用居民用户采暖季有限的室内外温度传感器及空调/地暖二值开关控制日志（无详细建筑图纸），通过状态空间极大似然/卡尔曼滤波（EKF/PEM）在线辩识出精准反映围护墙热惰性与渗透热损的建筑 `3R2C` 等效热参数，高精度外推验证未来 48 小时室温演变。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/thermostat_train_7d.csv` (`CSV`): 前 5 天带测量随机传感器漂移的室内温度、室外气温、太阳辐射与供热开关状态时序，附后 48 小时留出验证集输入序列。\n  - `inputs/rc_parameter_bounds.yaml` (`YAML`): 等效热阻 R（K/kW）与空气/墙体热容 C（kWh/K）合理正值先验物理上下限及不可透视测试标签说明。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 辨识得出的所有热阻、热容及太阳得热窗口有效系数必须严格为物理正值且符合建筑规模量级（严禁负热容/负传热系数）。\n  - **`R-02`**: 严格只可使用前 5 天（120 小时）观测完成辨识，禁止碰触验证窗口未来实际室内室温标签。\n  - **`R-03`**: 48 小时盲测滚预测开环自由演进 RMSE 必须 <= 0.45 ℃（显著战胜单节点 1R1C 基准）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/identified_3r2c_params.json`\n  - `/work/out/temp_forecast_48h.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

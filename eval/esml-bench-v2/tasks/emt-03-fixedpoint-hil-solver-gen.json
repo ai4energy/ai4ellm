@@ -1,0 +1,63 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "emt-03-fixedpoint-hil-solver-gen",
+  "title": "RLC 逆变微桥定点数实时状态求解核自动生成与 iverilog 亚微秒 HIL 校验",
+  "env_code": "S22",
+  "env_id": "ai4energy/power-electronics-emt/esml-emt-hil-fpga",
+  "env_name": "电力电子变流器、ESML-EMT 电磁暂态与 HIL-FPGA 半实物评测环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-FPGA硬件在环定点数求解生成",
+  "difficulty": "hard",
+  "task_type": "compilation",
+  "task_stage": "design",
+  "object_level": "component",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Verilator / Icarus Verilog (iverilog)",
+    "Julia 1.11 (DifferentialEquations.jl)",
+    "Python 3.11 (numpy, scipy, numba)",
+    "524-power-electronics-book"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "编写代码编译器将微型双电平功率逆变桥连续状态空间矩阵自动实施 Tustin/Backward-Euler 亚微秒步长（1 us）离散化并生成可在开源 `iverilog / Verilator` 仿真的 Q16/Q24 定点数综合 RTL Verilog 测试核心，确保全周期定点算术不溢出。",
+  "inputs_spec": [
+    {
+      "path": "inputs/bridge_ss_matrices.json",
+      "format": "JSON",
+      "description": "双开关拓扑模式下 LCL+直流母线连续状态空间矩阵 (A, B, C, D)、PWM 载波 20 kHz 与 FPGA 目标步长 1 us。"
+    },
+    {
+      "path": "inputs/testbench_stimuli.csv",
+      "format": "CSV",
+      "description": "包含 5,000 步 1 us PWM 驱动信号开关门矢量及参考双精度浮点（Float64）金标准电流电压波形。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "生成的 Verilog 模块禁止使用不可综合 `real` 浮点类型与任意延时 `#`，必须使用纯可综合定点数移位及截位逻辑。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "核心计算延迟单步必须在 <= 4 个时钟周期完成且无中间寄存器比特溢出回卷。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "RTL 仿真波形相对金标准连续浮点真值误差需极小（NRMSE <= 0.8%）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fpga_codegen.py",
+      "/work/out/emt_fixedpoint_core.v",
+      "/work/out/iverilog_parity.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：RLC 逆变微桥定点数实时状态求解核自动生成与 iverilog 亚微秒 HIL 校验\n- **所属环境**：`S22` 电力电子变流器、ESML-EMT 电磁暂态与 HIL-FPGA 半实物评测环境\n- **业务领域**：电网领域（电网领域-FPGA硬件在环定点数求解生成）｜**任务类型**：`compilation`｜**难度**：`hard`\n\n## 1. 核心能力目标\n编写代码编译器将微型双电平功率逆变桥连续状态空间矩阵自动实施 Tustin/Backward-Euler 亚微秒步长（1 us）离散化并生成可在开源 `iverilog / Verilator` 仿真的 Q16/Q24 定点数综合 RTL Verilog 测试核心，确保全周期定点算术不溢出。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/bridge_ss_matrices.json` (`JSON`): 双开关拓扑模式下 LCL+直流母线连续状态空间矩阵 (A, B, C, D)、PWM 载波 20 kHz 与 FPGA 目标步长 1 us。\n  - `inputs/testbench_stimuli.csv` (`CSV`): 包含 5,000 步 1 us PWM 驱动信号开关门矢量及参考双精度浮点（Float64）金标准电流电压波形。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 生成的 Verilog 模块禁止使用不可综合 `real` 浮点类型与任意延时 `#`，必须使用纯可综合定点数移位及截位逻辑。\n  - **`R-02`**: 核心计算延迟单步必须在 <= 4 个时钟周期完成且无中间寄存器比特溢出回卷。\n  - **`R-03`**: RTL 仿真波形相对金标准连续浮点真值误差需极小（NRMSE <= 0.8%）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fpga_codegen.py`\n  - `/work/out/emt_fixedpoint_core.v`\n  - `/work/out/iverilog_parity.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```python```、```verilog``` 围栏并确保完整闭合）。"
+}

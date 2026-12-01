@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ems-04-cascade-hydro-storage-rolling",
+  "title": "梯级小水电群径流时滞传递与园区多能储能滚动协调调度",
+  "env_code": "S10",
+  "env_id": "ai4energy/ems-dispatch/multi-timescale-mpc",
+  "env_name": "零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-梯级小水电径流滞时协同",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "operation",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, cvxpy, casadi, numpy)",
+    "Julia 1.11 (JuMP, HiGHS, Ipopt)",
+    "paho-mqtt / SQLite"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "将上游电站向中下游长达数小时的水力滞时传导方程与园区电池/蓄热滚动 MPC 紧耦合优化。",
+  "inputs_spec": [
+    {
+      "path": "inputs/cascade_3stations.json",
+      "format": "JSON",
+      "description": "三级梯级水电站河道滞时（2h/3h）、发电水耗系数（m3/kWh）、库容边界与园区电价曲线。"
+    },
+    {
+      "path": "inputs/natural_runoff_72h.csv",
+      "format": "CSV",
+      "description": "72 小时区间天然来水流量（m3/s）与局部新能源及热负荷序列。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "各级水库蓄水量变化严格服从时段初库容 + 滞后上游出库流 + 区间径流 - 本级发电与弃水流量。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "全周期不允许任何无客观汛期原因的高水头空弃水，末库容水位低于初值时须按边际水值补偿核算。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "电化学储能充放电不同时发生（采用互补变量或精确罚项检验）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/cascade_dispatch_72h.csv",
+      "/work/out/water_balance_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：梯级小水电群径流时滞传递与园区多能储能滚动协调调度\n- **所属环境**：`S10` 零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境\n- **业务领域**：水电领域（水电领域-梯级小水电径流滞时协同）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n将上游电站向中下游长达数小时的水力滞时传导方程与园区电池/蓄热滚动 MPC 紧耦合优化。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/cascade_3stations.json` (`JSON`): 三级梯级水电站河道滞时（2h/3h）、发电水耗系数（m3/kWh）、库容边界与园区电价曲线。\n  - `inputs/natural_runoff_72h.csv` (`CSV`): 72 小时区间天然来水流量（m3/s）与局部新能源及热负荷序列。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 各级水库蓄水量变化严格服从时段初库容 + 滞后上游出库流 + 区间径流 - 本级发电与弃水流量。\n  - **`R-02`**: 全周期不允许任何无客观汛期原因的高水头空弃水，末库容水位低于初值时须按边际水值补偿核算。\n  - **`R-03`**: 电化学储能充放电不同时发生（采用互补变量或精确罚项检验）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/cascade_dispatch_72h.csv`\n  - `/work/out/water_balance_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

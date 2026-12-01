@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "p2x-01-hen-pinch-composite-synth",
+  "title": "化工绿色合成换热网络（HEN）夹点位置解析与最小公用工程热集成",
+  "env_code": "S8",
+  "env_id": "ai4energy/chemical-process/green-p2x-flowsheet",
+  "env_name": "绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-流程工业夹点余热集成",
+  "difficulty": "easy",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS / Ipopt",
+    "DWSIM CLI",
+    "esml-cli",
+    "Python 3.11 (CoolProp, scipy, networkx)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "依据 `529-pinch` 夹点分析方法，构建含相变潜热放热/吸热流股的大规模问题表（Problem Table）并设计不跨越夹点传递热量的最大热回收网络（MER）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pinch_streams_10.json",
+      "format": "JSON",
+      "description": "含 10 条热冷工艺流股（含相变蒸汽冷凝及反应器冷却带）、最小传热逼近温差 ΔT_min=10 K 边界。"
+    },
+    {
+      "path": "inputs/utility_costs.yaml",
+      "format": "YAML",
+      "description": "高中低压蒸汽加热公用工程与循环冷却水/深冷冷媒单位热成本表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "严禁将热端热量直接跨过夹点传递到冷端（零夹点违规传热或利用热公用工程向夹点下方供热）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须达到理论最大热回收极限（MER），冷热公用工程最小需求量须严格符合问题表复合曲线边界。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "每个匹配换热器严格遵守热力学对数平均温差与最小温差极限 >= 10.0 K。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/pinch_summary.json",
+      "/work/out/hen_matches.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：化工绿色合成换热网络（HEN）夹点位置解析与最小公用工程热集成\n- **所属环境**：`S8` 绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-流程工业夹点余热集成）｜**任务类型**：`modeling`｜**难度**：`easy`\n\n## 1. 核心能力目标\n依据 `529-pinch` 夹点分析方法，构建含相变潜热放热/吸热流股的大规模问题表（Problem Table）并设计不跨越夹点传递热量的最大热回收网络（MER）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pinch_streams_10.json` (`JSON`): 含 10 条热冷工艺流股（含相变蒸汽冷凝及反应器冷却带）、最小传热逼近温差 ΔT_min=10 K 边界。\n  - `inputs/utility_costs.yaml` (`YAML`): 高中低压蒸汽加热公用工程与循环冷却水/深冷冷媒单位热成本表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 严禁将热端热量直接跨过夹点传递到冷端（零夹点违规传热或利用热公用工程向夹点下方供热）。\n  - **`R-02`**: 必须达到理论最大热回收极限（MER），冷热公用工程最小需求量须严格符合问题表复合曲线边界。\n  - **`R-03`**: 每个匹配换热器严格遵守热力学对数平均温差与最小温差极限 >= 10.0 K。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/pinch_summary.json`\n  - `/work/out/hen_matches.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

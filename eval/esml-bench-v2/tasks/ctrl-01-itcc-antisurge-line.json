@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ctrl-01-itcc-antisurge-line",
+  "title": "变转速变分子量离心压缩机自适应防喘振线标定与无扰回流控制",
+  "env_code": "S18",
+  "env_id": "ai4energy/industrial-control-safety/itcc-antisurge-nuclear-waterchem",
+  "env_name": "透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-离心压缩机防喘振控制",
+  "difficulty": "medium",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "phreeqc / phreeqpython",
+    "esml-cli / OpenModelica",
+    "Python 3.11 (scipy, control, networkx, numpy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "依据压缩机多转速性能图谱与入口气体变分子量参数在坐标降维空间重构自适应防喘振控制线，在下游突堵冲击工况实现回流阀 PID 无扰快开防喘保护。",
+  "inputs_spec": [
+    {
+      "path": "inputs/compressor_map.json",
+      "format": "JSON",
+      "description": "覆盖多条等转速线的压比-容积流量极限喘振点集及 ITCC 10% 安全控制裕度要求。"
+    },
+    {
+      "path": "inputs/down_blockage_scenario.csv",
+      "format": "CSV",
+      "description": "包含组分分子量从 28.9 突变至 18.2 且伴随出口背压骤升 45% 的 120 s 高频瞬态工况序列。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "防喘控制判定必须基于无量纲绝热能头 vs 折算孔板差压或真实折合马赫数，严禁使用固定质量流量固定阈值。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "下游突堵瞬间防喘回流阀（ASV）需于 <= 0.8 s 内平滑介入打开，机组实际工作点全程不得跨越喘振限制线。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "防喘振控制切换及稳态正常工况放空能量浪费需满足手/自动无扰 bumpless 条件。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/itcc_controller.py",
+      "/work/out/antisurge_trace_120s.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：变转速变分子量离心压缩机自适应防喘振线标定与无扰回流控制\n- **所属环境**：`S18` 透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-离心压缩机防喘振控制）｜**任务类型**：`control`｜**难度**：`medium`\n\n## 1. 核心能力目标\n依据压缩机多转速性能图谱与入口气体变分子量参数在坐标降维空间重构自适应防喘振控制线，在下游突堵冲击工况实现回流阀 PID 无扰快开防喘保护。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/compressor_map.json` (`JSON`): 覆盖多条等转速线的压比-容积流量极限喘振点集及 ITCC 10% 安全控制裕度要求。\n  - `inputs/down_blockage_scenario.csv` (`CSV`): 包含组分分子量从 28.9 突变至 18.2 且伴随出口背压骤升 45% 的 120 s 高频瞬态工况序列。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 防喘控制判定必须基于无量纲绝热能头 vs 折算孔板差压或真实折合马赫数，严禁使用固定质量流量固定阈值。\n  - **`R-02`**: 下游突堵瞬间防喘回流阀（ASV）需于 <= 0.8 s 内平滑介入打开，机组实际工作点全程不得跨越喘振限制线。\n  - **`R-03`**: 防喘振控制切换及稳态正常工况放空能量浪费需满足手/自动无扰 bumpless 条件。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/itcc_controller.py`\n  - `/work/out/antisurge_trace_120s.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```python``` 围栏并确保完整闭合）。"
+}

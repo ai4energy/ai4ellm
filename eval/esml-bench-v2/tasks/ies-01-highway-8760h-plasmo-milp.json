@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ies-01-highway-8760h-plasmo-milp",
+  "title": "高速公路零碳服务区风光储充 8760h Plasmo/MILP 容量规划",
+  "env_code": "S7",
+  "env_id": "ai4energy/energy-systems/ies-planning-solver-swe",
+  "env_name": "风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-光储充一体化高速服务区",
+  "difficulty": "easy",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Julia 1.11 (JuMP, Plasmo.jl, HiGHS, Ipopt)",
+    "Python 3.11 (pyomo, scipy, pymoo)",
+    "Rust 1.80+ / cargo"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "建立含新能源车直流快充随机负荷的高速公路服务区 8760h 全年逐时耦合储充 MILP 容量配置模型。",
+  "inputs_spec": [
+    {
+      "path": "inputs/service_area_8760h.csv",
+      "format": "CSV",
+      "description": "8760 小时辐照、风速、交通快充需求（kW）、峰谷电价（元/kWh）。"
+    },
+    {
+      "path": "inputs/equipment_capex.json",
+      "format": "JSON",
+      "description": "光伏、分散风电、磷酸铁锂储能与充电桩投资及运维寿命参数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "储能年末 SOC 必须等于或高于年初基准值，禁止通过单向放电虚增收益。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "节假日高速拥堵尖峰时段充电需求不可削减率 >= 98%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须满足并网变压器额定容量约束，不允许逆功率反送超过给定阈值。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/optimal_sizing.json",
+      "/work/out/hourly_dispatch_8760.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：高速公路零碳服务区风光储充 8760h Plasmo/MILP 容量规划\n- **所属环境**：`S7` 风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境\n- **业务领域**：能源新业态（能源新业态-光储充一体化高速服务区）｜**任务类型**：`optimization`｜**难度**：`easy`\n\n## 1. 核心能力目标\n建立含新能源车直流快充随机负荷的高速公路服务区 8760h 全年逐时耦合储充 MILP 容量配置模型。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/service_area_8760h.csv` (`CSV`): 8760 小时辐照、风速、交通快充需求（kW）、峰谷电价（元/kWh）。\n  - `inputs/equipment_capex.json` (`JSON`): 光伏、分散风电、磷酸铁锂储能与充电桩投资及运维寿命参数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 储能年末 SOC 必须等于或高于年初基准值，禁止通过单向放电虚增收益。\n  - **`R-02`**: 节假日高速拥堵尖峰时段充电需求不可削减率 >= 98%。\n  - **`R-03`**: 必须满足并网变压器额定容量约束，不允许逆功率反送超过给定阈值。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/optimal_sizing.json`\n  - `/work/out/hourly_dispatch_8760.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

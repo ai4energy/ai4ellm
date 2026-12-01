@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "elec-06-hrs-45mpa-cascade-filling",
+  "title": "加氢站 45/90 MPa 多级储氢瓶组级联快充绝热温升控制（防车载瓶 >85℃ 过热）",
+  "env_code": "S3",
+  "env_id": "ai4energy/electrolyzer-cfd/fluent-flowfield",
+  "env_name": "电解槽双极板流道与换热器多相流 CFD 优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-高压加氢站安全快速充装控制",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM (twoPhaseEulerFoam)",
+    "esml-cli",
+    "Python 3.11 (scipy, numpy, pyomo)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "对照 SAE J2601 高压氢气快充规程构建含负焦耳-汤姆逊系数升温反常效应（高压氢气节流非但不冷反而显著升温！）的多级缓冲瓶组（高/中/低三级 45–90 MPa）级联开关切换充装热力学模型，寻优分级压差切换点与流率减压坡度（APRR）控制在 3–5 分钟快充内保护车载碳纤维 IV 型瓶内部绝不越过 85 ℃ 耐受红线且能耗最省。",
+  "inputs_spec": [
+    {
+      "path": "inputs/hrs_cascade_tanks.json",
+      "format": "JSON",
+      "description": "三级储氢缓冲罐初压/容积边界、车载 70 MPa IV 型缠绕瓶气胆比热/外壳换热特性与预冷温度（-40/-20 ℃）可选范围。"
+    },
+    {
+      "path": "inputs/sae_j2601_bounds.yaml",
+      "format": "YAML",
+      "description": "目标加注满态 SOC >= 95%（对应密度压温补偿）、绝对安全气温上限（<= 85.0 ℃）与最慢允许充装总时长。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须采用 CoolProp 真实超高压（至 90 MPa）氢气状态方程核算充气与减压阀负焦耳-汤姆逊逆降温温升叠加项！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "整个快充过程直到终止截止时车用储氢瓶中心与衬层温度始终严格保持 <= 85.0 ℃，最低不可跌破 -40 ℃ 材料脆化门限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "优先压差梯级充分压榨中/低压站内储氢瓶取气比例，最小化直接消耗最高压力（90 MPa）罐与强冷预冷压缩机的附加电力浪费。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/cascade_filling_ctrl.json",
+      "/work/out/tank_temp_pressure_trace.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：加氢站 45/90 MPa 多级储氢瓶组级联快充绝热温升控制（防车载瓶 >85℃ 过热）\n- **所属环境**：`S3` 电解槽双极板流道与换热器多相流 CFD 优化环境\n- **业务领域**：能源新业态（能源新业态-高压加氢站安全快速充装控制）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n对照 SAE J2601 高压氢气快充规程构建含负焦耳-汤姆逊系数升温反常效应（高压氢气节流非但不冷反而显著升温！）的多级缓冲瓶组（高/中/低三级 45–90 MPa）级联开关切换充装热力学模型，寻优分级压差切换点与流率减压坡度（APRR）控制在 3–5 分钟快充内保护车载碳纤维 IV 型瓶内部绝不越过 85 ℃ 耐受红线且能耗最省。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/hrs_cascade_tanks.json` (`JSON`): 三级储氢缓冲罐初压/容积边界、车载 70 MPa IV 型缠绕瓶气胆比热/外壳换热特性与预冷温度（-40/-20 ℃）可选范围。\n  - `inputs/sae_j2601_bounds.yaml` (`YAML`): 目标加注满态 SOC >= 95%（对应密度压温补偿）、绝对安全气温上限（<= 85.0 ℃）与最慢允许充装总时长。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须采用 CoolProp 真实超高压（至 90 MPa）氢气状态方程核算充气与减压阀负焦耳-汤姆逊逆降温温升叠加项！\n  - **`R-02`**: 整个快充过程直到终止截止时车用储氢瓶中心与衬层温度始终严格保持 <= 85.0 ℃，最低不可跌破 -40 ℃ 材料脆化门限。\n  - **`R-03`**: 优先压差梯级充分压榨中/低压站内储氢瓶取气比例，最小化直接消耗最高压力（90 MPa）罐与强冷预冷压缩机的附加电力浪费。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/cascade_filling_ctrl.json`\n  - `/work/out/tank_temp_pressure_trace.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

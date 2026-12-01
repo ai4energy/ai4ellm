@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "base-06-two-stage-30pct-rolling-ems",
+  "title": "面对 +/-30% 突发新能源骤变的多能基地“日前-日内状态感知”两阶段滚动调控",
+  "env_code": "S17",
+  "env_id": "ai4energy/large-base-renewables/base-storage-wake-polysilicon",
+  "env_name": "沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-大基地日前日内抗骤变滚动调控",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (scipy.optimize, pyomo, highs, torch)",
+    "Julia 1.11 (JuMP, Plasmo.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "面向大型多能外送基地遭遇极端气象冷锋引起实测风光出力较日前预测突现 +/- 30% 持续偏离冲击的场景，开发融合前瞻经济性的“日前计划基线”与计及实时设备寿命老化/爬坡约束的“日内 15 min 状态感知滚动修正”两阶段闭环控制系统，最大限度消弭失衡惩罚兼顾绿氨化工厂恒定稳定进料。",
+  "inputs_spec": [
+    {
+      "path": "inputs/base_two_stage_30pct.csv",
+      "format": "CSV",
+      "description": "96 步含日前基线预测、日内 15 min 更新超短期预报以及带 +/-30% 阶跃突变实测净风光出力数据序列。"
+    },
+    {
+      "path": "inputs/rolling_stage_specs.yaml",
+      "format": "YAML",
+      "description": "风光火储氢氨核心设备爬坡极限、日内储能目标修正罚项系数及外送偏差考核价格契约。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "日内每个 15 min 滚窗（展望未来 4 小时）只能读取当前时刻之前真实输出和当下递推更新的超短期滚动预报，严禁偷窥后续突跌真值。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须完整满足化工合成段持续稳定供氢、火电爬坡限值以及电/氢缓冲设备老化退化惩罚边界。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全周期能量失衡缺额惩罚与外送通道偏差违约费用较无日内调整开环计划基准必须降低 >= 60%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/two_stage_rolling_ctrl.py",
+      "/work/out/intraday_deviation_kpi.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：面对 +/-30% 突发新能源骤变的多能基地“日前-日内状态感知”两阶段滚动调控\n- **所属环境**：`S17` 沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境\n- **业务领域**：电网领域（电网领域-大基地日前日内抗骤变滚动调控）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n面向大型多能外送基地遭遇极端气象冷锋引起实测风光出力较日前预测突现 +/- 30% 持续偏离冲击的场景，开发融合前瞻经济性的“日前计划基线”与计及实时设备寿命老化/爬坡约束的“日内 15 min 状态感知滚动修正”两阶段闭环控制系统，最大限度消弭失衡惩罚兼顾绿氨化工厂恒定稳定进料。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/base_two_stage_30pct.csv` (`CSV`): 96 步含日前基线预测、日内 15 min 更新超短期预报以及带 +/-30% 阶跃突变实测净风光出力数据序列。\n  - `inputs/rolling_stage_specs.yaml` (`YAML`): 风光火储氢氨核心设备爬坡极限、日内储能目标修正罚项系数及外送偏差考核价格契约。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 日内每个 15 min 滚窗（展望未来 4 小时）只能读取当前时刻之前真实输出和当下递推更新的超短期滚动预报，严禁偷窥后续突跌真值。\n  - **`R-02`**: 必须完整满足化工合成段持续稳定供氢、火电爬坡限值以及电/氢缓冲设备老化退化惩罚边界。\n  - **`R-03`**: 全周期能量失衡缺额惩罚与外送通道偏差违约费用较无日内调整开环计划基准必须降低 >= 60%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/two_stage_rolling_ctrl.py`\n  - `/work/out/intraday_deviation_kpi.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

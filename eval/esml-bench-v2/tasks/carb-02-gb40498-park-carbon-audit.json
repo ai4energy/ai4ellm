@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "carb-02-gb40498-park-carbon-audit",
+  "title": "对照 GB/T 40498 及电碳 20+1 标准的工业园区范围 1/2/3 温室气体边界审查",
+  "env_code": "S11",
+  "env_id": "ai4energy/carbon-compliance/zero-carbon-park-audit",
+  "env_name": "零碳智慧园区双碳核算、四市场耦合与国标合规审查环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-碳排放合规盘查",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "audit",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Python 3.11 (pyomo, highs, networkx, jsonschema, pandas)",
+    "502-carbon-book Benchmark"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "依循国家标准及电碳耦合 20+1 标准核算体系，审计大型生产园区的碳盘查原始清单，准确纠偏“范围一自备锅炉与范围二购入电/蒸汽错位归类”、缺算碳捕集逸散与错引区域电网平均因子等合规差错。",
+  "inputs_spec": [
+    {
+      "path": "inputs/draft_ghg_inventory.json",
+      "format": "JSON",
+      "description": "含 35 项园区能源消费台账及人为埋设了 9 类边界误分/因子错引/遗漏排放源的问题初稿盘查报告。"
+    },
+    {
+      "path": "inputs/emission_factor_library.yaml",
+      "format": "YAML",
+      "description": "依据 GB/T 40498 规范化分类的国家电网最新电力因子、各化石燃料实测低位发热量及碳氧化率字典。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "任何自主控制的物理燃烧炉窑与移动内燃机燃料燃烧排放均必须归入范围一，严禁划归范围二。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "非市场化直供绿电且无对应可追溯唯一编码核销凭据网电必须按缺省电网排放因子严格计提。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "输出更正后的汇总核查总排放（tCO2e）精度误差需低于基准参考答案 0.2%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/ghg_audit_corrections.json",
+      "/work/out/corrected_scope123_summary.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：对照 GB/T 40498 及电碳 20+1 标准的工业园区范围 1/2/3 温室气体边界审查\n- **所属环境**：`S11` 零碳智慧园区双碳核算、四市场耦合与国标合规审查环境\n- **业务领域**：能源新业态（能源新业态-碳排放合规盘查）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n依循国家标准及电碳耦合 20+1 标准核算体系，审计大型生产园区的碳盘查原始清单，准确纠偏“范围一自备锅炉与范围二购入电/蒸汽错位归类”、缺算碳捕集逸散与错引区域电网平均因子等合规差错。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/draft_ghg_inventory.json` (`JSON`): 含 35 项园区能源消费台账及人为埋设了 9 类边界误分/因子错引/遗漏排放源的问题初稿盘查报告。\n  - `inputs/emission_factor_library.yaml` (`YAML`): 依据 GB/T 40498 规范化分类的国家电网最新电力因子、各化石燃料实测低位发热量及碳氧化率字典。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 任何自主控制的物理燃烧炉窑与移动内燃机燃料燃烧排放均必须归入范围一，严禁划归范围二。\n  - **`R-02`**: 非市场化直供绿电且无对应可追溯唯一编码核销凭据网电必须按缺省电网排放因子严格计提。\n  - **`R-03`**: 输出更正后的汇总核查总排放（tCO2e）精度误差需低于基准参考答案 0.2%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/ghg_audit_corrections.json`\n  - `/work/out/corrected_scope123_summary.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

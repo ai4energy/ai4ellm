@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ems-05-blackstart-island-restoration",
+  "title": "断网全黑孤岛零碳园区构网储能带载黑启动序列与冲击涌流避峰恢复",
+  "env_code": "S10",
+  "env_id": "ai4energy/ems-dispatch/multi-timescale-mpc",
+  "env_name": "零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-微电网离网安全黑启动与供电恢复",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "commissioning",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, cvxpy, casadi, numpy)",
+    "Julia 1.11 (JuMP, HiGHS, Ipopt)",
+    "paho-mqtt / SQLite"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "应对外部主电网失压跳闸导致整个多微网园区失电进入全黑（Blackout）故障，规划“构网型储能建立电压频率基准 -> 分步分级合闸重要负荷及冷启动电机（含变压器/异步机冷态 3–5 倍启动励磁冲击涌流） -> 恢复光伏柴发并机同期”的时序恢复最优操作序列，严防合闸瞬间电流超变流器承受门槛导致二次黑启动崩溃。",
+  "inputs_spec": [
+    {
+      "path": "inputs/blackstart_feeders.json",
+      "format": "JSON",
+      "description": "构网储能最大短路/过流限额（1.25 pu, 2s 容忍）与 12 条待恢复馈线冷加载有功/无功涌流倍数特性、供电优先级权重与依赖拓扑。"
+    },
+    {
+      "path": "inputs/restoration_timeline.yaml",
+      "format": "YAML",
+      "description": "60 分钟恢复窗口约束、馈线重合闸间隙保护延时与压频暂态偏离安全下限。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须遵守馈线树状供电拓扑上游先合规则（父开关未合闸禁止直接越级带子网，否则判定结构失误）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "任意 200 ms 级加载瞬间总视在功率（稳态叠加启动倍增涌流衰减函数）不得突破构网储能暂态过载极限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "优先尽快恢复矿区排水/医院核心一类高权重保安负荷加权积分最大化。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/blackstart_sequence.json",
+      "/work/out/inrush_current_trace.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：断网全黑孤岛零碳园区构网储能带载黑启动序列与冲击涌流避峰恢复\n- **所属环境**：`S10` 零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境\n- **业务领域**：电网领域（电网领域-微电网离网安全黑启动与供电恢复）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n应对外部主电网失压跳闸导致整个多微网园区失电进入全黑（Blackout）故障，规划“构网型储能建立电压频率基准 -> 分步分级合闸重要负荷及冷启动电机（含变压器/异步机冷态 3–5 倍启动励磁冲击涌流） -> 恢复光伏柴发并机同期”的时序恢复最优操作序列，严防合闸瞬间电流超变流器承受门槛导致二次黑启动崩溃。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/blackstart_feeders.json` (`JSON`): 构网储能最大短路/过流限额（1.25 pu, 2s 容忍）与 12 条待恢复馈线冷加载有功/无功涌流倍数特性、供电优先级权重与依赖拓扑。\n  - `inputs/restoration_timeline.yaml` (`YAML`): 60 分钟恢复窗口约束、馈线重合闸间隙保护延时与压频暂态偏离安全下限。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须遵守馈线树状供电拓扑上游先合规则（父开关未合闸禁止直接越级带子网，否则判定结构失误）。\n  - **`R-02`**: 任意 200 ms 级加载瞬间总视在功率（稳态叠加启动倍增涌流衰减函数）不得突破构网储能暂态过载极限。\n  - **`R-03`**: 优先尽快恢复矿区排水/医院核心一类高权重保安负荷加权积分最大化。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/blackstart_sequence.json`\n  - `/work/out/inrush_current_trace.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

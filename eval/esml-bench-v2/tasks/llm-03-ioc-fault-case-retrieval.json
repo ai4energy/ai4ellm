@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "llm-03-ioc-fault-case-retrieval",
+  "title": "煤化工与火电装置专家会诊多模态知识库根因检索排序",
+  "env_code": "S4",
+  "env_id": "ai4energy/domain-llm/ai4ellm-energy",
+  "env_name": "能源垂域大模型能力增强与防泄露审计环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-智能专家会诊检索",
+  "difficulty": "hard",
+  "task_type": "diagnosis",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (fastapi, pydantic, chromadb/faiss, httpx)",
+    "JSONSchema / pytest",
+    "SQLite FTS5",
+    "regex / AST PII Guard"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "融合装置运行时序异常特征签名与历史专家会诊文本图谱，实现 Top-3 故障根因高精度召回与处置排序。",
+  "inputs_spec": [
+    {
+      "path": "inputs/historical_consultations.json",
+      "format": "JSON",
+      "description": "150 例脱敏专家会诊工单（含设备单元、触发征兆、介质条件与根因处置链路）。"
+    },
+    {
+      "path": "inputs/test_incidents.json",
+      "format": "JSON",
+      "description": "25 起在线 DCS 异常摘要（含采样时间窗口斜率与化验漂移特征）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "检索排序必须综合介质类型、温度/压力分段区间与化学指标突变量，禁止仅做词袋表面匹配。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "输出的每项应急处置建议必须绑定至工单中真实存在的操作步骤编号，不得幻觉外推阀门位号。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "针对复合多故障工况需明确主因与次因传导路径顺序。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/diagnosis_ranking.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：煤化工与火电装置专家会诊多模态知识库根因检索排序\n- **所属环境**：`S4` 能源垂域大模型能力增强与防泄露审计环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-智能专家会诊检索）｜**任务类型**：`diagnosis`｜**难度**：`hard`\n\n## 1. 核心能力目标\n融合装置运行时序异常特征签名与历史专家会诊文本图谱，实现 Top-3 故障根因高精度召回与处置排序。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/historical_consultations.json` (`JSON`): 150 例脱敏专家会诊工单（含设备单元、触发征兆、介质条件与根因处置链路）。\n  - `inputs/test_incidents.json` (`JSON`): 25 起在线 DCS 异常摘要（含采样时间窗口斜率与化验漂移特征）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 检索排序必须综合介质类型、温度/压力分段区间与化学指标突变量，禁止仅做词袋表面匹配。\n  - **`R-02`**: 输出的每项应急处置建议必须绑定至工单中真实存在的操作步骤编号，不得幻觉外推阀门位号。\n  - **`R-03`**: 针对复合多故障工况需明确主因与次因传导路径顺序。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/diagnosis_ranking.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

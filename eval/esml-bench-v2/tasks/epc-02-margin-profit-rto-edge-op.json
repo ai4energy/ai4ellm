@@ -1,0 +1,59 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "epc-02-margin-profit-rto-edge-op",
+  "title": "高能耗化工反应器日边际利润核查与先进过程卡边操作（APC）约束寻优",
+  "env_code": "S25",
+  "env_id": "ai4energy/process-factory/epc-pid-steam-opt",
+  "env_name": "大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-化工装置APC卡边收益寻优",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "subsystem",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (control, scipy, pyomo, highs, networkx, lxml)",
+    "esml-cli / OpenModelica"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "融合原料进料物性波动、公用工程折算成本与装置物性安全红线，构建流程装置日边际效益核算模型并在 APC 卡边操作区间推进产率收益逼近工艺极限。",
+  "inputs_spec": [
+    {
+      "path": "inputs/reactor_response_surface.json",
+      "format": "JSON",
+      "description": "主反应转化率、副反应选择性与床层热点温度及产品价格-原料成本参数集合。"
+    },
+    {
+      "path": "inputs/feed_disturbance_stats.csv",
+      "format": "CSV",
+      "description": "历史 200 小时进料组分波动测量方差特征与安全联锁跳闸温度上限。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "稳态设定点向高利润约束边界推动时必须内缩不低于 $2.5\\sigma$ 过程扰动方差缓冲退避余量（Back-off Margin）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "日边际利润测算须包含副产物净回收值、触媒老化折损及动力/蒸汽单耗全项。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "200 步随机进料波动蒙特卡洛评估下的超温安全联锁违规次数须 == 0。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/edge_op_setpoints.json",
+      "/work/out/daily_margin_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：高能耗化工反应器日边际利润核查与先进过程卡边操作（APC）约束寻优\n- **所属环境**：`S25` 大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-化工装置APC卡边收益寻优）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n融合原料进料物性波动、公用工程折算成本与装置物性安全红线，构建流程装置日边际效益核算模型并在 APC 卡边操作区间推进产率收益逼近工艺极限。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/reactor_response_surface.json` (`JSON`): 主反应转化率、副反应选择性与床层热点温度及产品价格-原料成本参数集合。\n  - `inputs/feed_disturbance_stats.csv` (`CSV`): 历史 200 小时进料组分波动测量方差特征与安全联锁跳闸温度上限。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 稳态设定点向高利润约束边界推动时必须内缩不低于 $2.5\\sigma$ 过程扰动方差缓冲退避余量（Back-off Margin）。\n  - **`R-02`**: 日边际利润测算须包含副产物净回收值、触媒老化折损及动力/蒸汽单耗全项。\n  - **`R-03`**: 200 步随机进料波动蒙特卡洛评估下的超温安全联锁违规次数须 == 0。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/edge_op_setpoints.json`\n  - `/work/out/daily_margin_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

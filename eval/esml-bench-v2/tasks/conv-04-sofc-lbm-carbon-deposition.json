@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "conv-04-sofc-lbm-carbon-deposition",
+  "title": "SOFC 阳极多孔介质介观 LBM/反应扩散积炭演化模拟与防积炭 S/C 边界确定",
+  "env_code": "S20",
+  "env_id": "ai4energy/advanced-conversion/sofc-fenc-ammonia-calypso",
+  "env_name": "SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-碳氢直供燃料电池积炭控制",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "modeling",
+  "object_level": "component",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (ASE, pymatgen, cantera, scipy, numpy)",
+    "Quantum ESPRESSO (pw.x)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "采用基于 D2Q9 格子玻尔兹曼（LBM）孔隙尺度反应输运离散模型耦合甲烷水蒸气裂解与积炭边界动力学，定量预测多孔 Ni-YSZ 阳极在不同水碳比（S/C）与电流密度下的局域碳沉积致孔隙堵死演化过程，精确划定长期无积炭运行边界。",
+  "inputs_spec": [
+    {
+      "path": "inputs/porous_anode_2d.npy",
+      "format": "NPY",
+      "description": "二维重构 Ni-YSZ 多孔阴极微通道固-气二值像素网格（孔隙率 ~0.35）与边界条件。"
+    },
+    {
+      "path": "inputs/reforming_kinetics.yaml",
+      "format": "YAML",
+      "description": "CH4 水蒸气重整、Boudouard 歧化反应碳生成动力学及水气逆变电化学耗氧速率常数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "LBM 渗流输运计算必须满足马赫数极限条件 $Ma \\ll 0.1$ 保证不可压缩近似与多组分扩散质量守恒。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "阳极三相界面电流抽提形成的局域 H2O/CO2 产氧源项必须按法拉第定律实时改变局域气相碳活度（$a_c$）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "基于微观碳沉积体积分率变化趋势严格推导全运行区无积炭最小临界进料 S/C 线。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/lbm_deposition_map.json",
+      "/work/out/critical_sc_boundary.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：SOFC 阳极多孔介质介观 LBM/反应扩散积炭演化模拟与防积炭 S/C 边界确定\n- **所属环境**：`S20` SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-碳氢直供燃料电池积炭控制）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n采用基于 D2Q9 格子玻尔兹曼（LBM）孔隙尺度反应输运离散模型耦合甲烷水蒸气裂解与积炭边界动力学，定量预测多孔 Ni-YSZ 阳极在不同水碳比（S/C）与电流密度下的局域碳沉积致孔隙堵死演化过程，精确划定长期无积炭运行边界。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/porous_anode_2d.npy` (`NPY`): 二维重构 Ni-YSZ 多孔阴极微通道固-气二值像素网格（孔隙率 ~0.35）与边界条件。\n  - `inputs/reforming_kinetics.yaml` (`YAML`): CH4 水蒸气重整、Boudouard 歧化反应碳生成动力学及水气逆变电化学耗氧速率常数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: LBM 渗流输运计算必须满足马赫数极限条件 $Ma \\ll 0.1$ 保证不可压缩近似与多组分扩散质量守恒。\n  - **`R-02`**: 阳极三相界面电流抽提形成的局域 H2O/CO2 产氧源项必须按法拉第定律实时改变局域气相碳活度（$a_c$）。\n  - **`R-03`**: 基于微观碳沉积体积分率变化趋势严格推导全运行区无积炭最小临界进料 S/C 线。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/lbm_deposition_map.json`\n  - `/work/out/critical_sc_boundary.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "elec-05-hx-fouling-condensation-cfd",
+  "title": "管壳式蒸汽冷凝换热器壁面结垢热阻识别诊断与清洗周期优化",
+  "env_code": "S3",
+  "env_id": "ai4energy/electrolyzer-cfd/fluent-flowfield",
+  "env_name": "电解槽双极板流道与换热器多相流 CFD 优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-换热器结垢诊断与预防维护",
+  "difficulty": "easy",
+  "task_type": "diagnosis",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM (twoPhaseEulerFoam)",
+    "esml-cli",
+    "Python 3.11 (scipy, numpy, pyomo)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "基于高精工业管壳式换热器长期冷热端温度-流量测量数据，结合 Kern/Bell-Delaware 变流量单相/膜状冷凝对流经验关联剥离负荷流量干扰，反演计算当前真实污垢热阻（Fouling Factor $R_f$）时变增长曲线并求最优在线/离线清洗时机降低维护及热损失。",
+  "inputs_spec": [
+    {
+      "path": "inputs/hx_fouling_180d.csv",
+      "format": "CSV",
+      "description": "连续 180 天冷热端进出口四点实时温度、流量计与压差测量序列（伴随渐近结垢老化退化特征）。"
+    },
+    {
+      "path": "inputs/hx_geometry_and_cleaning.yaml",
+      "format": "YAML",
+      "description": "管束几何数量壁厚、清洁基础总传热系数基准及离线化学清洗一次停机损耗成本。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "反算纯污垢热阻 $R_f(t) = 1/U_{real}(t) - 1/U_{clean}(m_{cold}, m_{hot})$ 必须显式根据当下实际流量动态更新干净传热基准 $U_{clean}$，不得以定常数代替！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "反演污垢曲线应当合理滤除传感白噪声呈现渐进增厚单调趋势特征。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须联合考量因积垢带来的换热面积效能退化热废损失与单次停车清洗停产人工物料费用找出年总花费最省最优清洗间隔。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fouling_resistance_curve.csv",
+      "/work/out/optimal_cleaning_cycle.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：管壳式蒸汽冷凝换热器壁面结垢热阻识别诊断与清洗周期优化\n- **所属环境**：`S3` 电解槽双极板流道与换热器多相流 CFD 优化环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-换热器结垢诊断与预防维护）｜**任务类型**：`diagnosis`｜**难度**：`easy`\n\n## 1. 核心能力目标\n基于高精工业管壳式换热器长期冷热端温度-流量测量数据，结合 Kern/Bell-Delaware 变流量单相/膜状冷凝对流经验关联剥离负荷流量干扰，反演计算当前真实污垢热阻（Fouling Factor $R_f$）时变增长曲线并求最优在线/离线清洗时机降低维护及热损失。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/hx_fouling_180d.csv` (`CSV`): 连续 180 天冷热端进出口四点实时温度、流量计与压差测量序列（伴随渐近结垢老化退化特征）。\n  - `inputs/hx_geometry_and_cleaning.yaml` (`YAML`): 管束几何数量壁厚、清洁基础总传热系数基准及离线化学清洗一次停机损耗成本。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 反算纯污垢热阻 $R_f(t) = 1/U_{real}(t) - 1/U_{clean}(m_{cold}, m_{hot})$ 必须显式根据当下实际流量动态更新干净传热基准 $U_{clean}$，不得以定常数代替！\n  - **`R-02`**: 反演污垢曲线应当合理滤除传感白噪声呈现渐进增厚单调趋势特征。\n  - **`R-03`**: 必须联合考量因积垢带来的换热面积效能退化热废损失与单次停车清洗停产人工物料费用找出年总花费最省最优清洗间隔。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fouling_resistance_curve.csv`\n  - `/work/out/optimal_cleaning_cycle.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "base-03-polysilicon-6phase-dispatch",
+  "title": "高载能多晶硅 6 相调压还原炉与自备电厂 15 min 双层滚动调度",
+  "env_code": "S17",
+  "env_id": "ai4energy/large-base-renewables/base-storage-wake-polysilicon",
+  "env_name": "沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-多晶硅高载能产线调度",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (scipy.optimize, pyomo, highs, torch)",
+    "Julia 1.11 (JuMP, Plasmo.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "基于“成品/还原/原料/冷氢化/辅助”五车间能量流图及 10 kV/6 相分裂调压还原炉工艺-电气双重边界，求解自备电厂+网电分时+溴化锂余热协调调度，复现 <= 5% 基线偏差。",
+  "inputs_spec": [
+    {
+      "path": "inputs/polysilicon_workshop_96.json",
+      "format": "JSON",
+      "description": "96 步（15 min）硅棒生长周期需电/用汽/冷媒需求与谷平峰尖四段网价及过网费参数。"
+    },
+    {
+      "path": "inputs/furnace_6phase_curves.yaml",
+      "format": "YAML",
+      "description": "6 相调压还原炉生长电热负荷包络、最小不断电保温率及 5 台溴化锂余热制冷机组映射曲线。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "还原炉正在拉晶周期内不得发生超界阶跃断电，各相调压电流偏差与最低表面反应能耗率必须绝对保持。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "自备电厂全上全下交互需严格计入过网费用并匹配谷/平/峰/尖四段分时电价结算。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "还原余热驱动溴化锂冷水机产冷必须按真实热质比 COP <= 理论极限扣减车间总用电负荷。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/workshop_schedule_96.csv",
+      "/work/out/reduction_cost_kpi.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：高载能多晶硅 6 相调压还原炉与自备电厂 15 min 双层滚动调度\n- **所属环境**：`S17` 沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-多晶硅高载能产线调度）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n基于“成品/还原/原料/冷氢化/辅助”五车间能量流图及 10 kV/6 相分裂调压还原炉工艺-电气双重边界，求解自备电厂+网电分时+溴化锂余热协调调度，复现 <= 5% 基线偏差。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/polysilicon_workshop_96.json` (`JSON`): 96 步（15 min）硅棒生长周期需电/用汽/冷媒需求与谷平峰尖四段网价及过网费参数。\n  - `inputs/furnace_6phase_curves.yaml` (`YAML`): 6 相调压还原炉生长电热负荷包络、最小不断电保温率及 5 台溴化锂余热制冷机组映射曲线。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 还原炉正在拉晶周期内不得发生超界阶跃断电，各相调压电流偏差与最低表面反应能耗率必须绝对保持。\n  - **`R-02`**: 自备电厂全上全下交互需严格计入过网费用并匹配谷/平/峰/尖四段分时电价结算。\n  - **`R-03`**: 还原余热驱动溴化锂冷水机产冷必须按真实热质比 COP <= 理论极限扣减车间总用电负荷。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/workshop_schedule_96.csv`\n  - `/work/out/reduction_cost_kpi.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

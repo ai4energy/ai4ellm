@@ -1,0 +1,65 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mm-02-slide-redline-spec-extract",
+  "title": "会议录屏红字批注与口头补充跨模态反构 XSD 规格说明书",
+  "env_code": "S12",
+  "env_id": "ai4energy/multimodal-solution/video-to-spec-pipeline",
+  "env_name": "多模态工程音视频拆解、隐性规格反构与方案生成环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-批注与语音反构XSD规格",
+  "difficulty": "hard",
+  "task_type": "data_extraction",
+  "task_stage": "design",
+  "object_level": "unit",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lxml, jsonschema, rapidfuzz, opencv-python-headless)",
+    "FFmpeg",
+    "XSD Validator"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "结合高分屏红字批注区域框检测与同时间戳口头阐释记录，反构出完全符合官方 XSD 约束的结构化环境规格书。",
+  "inputs_spec": [
+    {
+      "path": "inputs/slides_annotations.json",
+      "format": "JSON",
+      "description": "含正文版面结构与红色高光批注框坐标的 18 页会议截图视觉解析输入。"
+    },
+    {
+      "path": "inputs/meeting_asr_aligned.jsonl",
+      "format": "JSONL",
+      "description": "带秒级时间戳与说话人角色区分（需求方/架构师）的语音逐字稿。"
+    },
+    {
+      "path": "inputs/spec_schema.xsd",
+      "format": "XSD",
+      "description": "规范产业环境反构 XML 格式、字段类型与必填约束的正式模式文件。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须将口头补充的例外规则与红字批注约束提升为最高优先级覆盖正文中过期描述。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须明确区分原文实证条目与交叉引用推断条目，严禁混写标签。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "生成 XML 文档必须一步通过 XSD 强类型校验。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/reconstructed_spec.xml",
+      "/work/out/revision_trace.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：会议录屏红字批注与口头补充跨模态反构 XSD 规格说明书\n- **所属环境**：`S12` 多模态工程音视频拆解、隐性规格反构与方案生成环境\n- **业务领域**：电网领域（电网领域-批注与语音反构XSD规格）｜**任务类型**：`data_extraction`｜**难度**：`hard`\n\n## 1. 核心能力目标\n结合高分屏红字批注区域框检测与同时间戳口头阐释记录，反构出完全符合官方 XSD 约束的结构化环境规格书。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/slides_annotations.json` (`JSON`): 含正文版面结构与红色高光批注框坐标的 18 页会议截图视觉解析输入。\n  - `inputs/meeting_asr_aligned.jsonl` (`JSONL`): 带秒级时间戳与说话人角色区分（需求方/架构师）的语音逐字稿。\n  - `inputs/spec_schema.xsd` (`XSD`): 规范产业环境反构 XML 格式、字段类型与必填约束的正式模式文件。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须将口头补充的例外规则与红字批注约束提升为最高优先级覆盖正文中过期描述。\n  - **`R-02`**: 必须明确区分原文实证条目与交叉引用推断条目，严禁混写标签。\n  - **`R-03`**: 生成 XML 文档必须一步通过 XSD 强类型校验。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/reconstructed_spec.xml`\n  - `/work/out/revision_trace.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```xml``` 围栏并确保完整闭合）。"
+}

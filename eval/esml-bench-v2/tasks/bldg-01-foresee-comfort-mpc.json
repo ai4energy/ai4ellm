@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "bldg-01-foresee-comfort-mpc",
+  "title": "复现 Foresee 多目标用户热舒适偏好与分时电价 HEMS-MPC 帕累托控制",
+  "env_code": "S24",
+  "env_id": "ai4energy/hydro-building-hems/pumped-storage-foresee-mpc",
+  "env_name": "抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-需求侧建筑家庭能量管理",
+  "difficulty": "medium",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "EnergyPlus / aixlib",
+    "Python 3.11 (cvxpy, casadi, scipy, numpy)",
+    "527-pumped-storage-book"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "复现典型家庭能量管理系统（HEMS `Foresee`）的“经济用能成本 vs 用户个性化热舒适退化惩罚（PMV/偏离指数）”多目标权衡 MPC 框架，利用 `1R1C/3R2C`（`aixlib/esml`）建筑热容模型实现分时电价下冷暖预存及车载 V2H 联合优化并绘出完整帕累托权衡曲线。",
+  "inputs_spec": [
+    {
+      "path": "inputs/house_3r2c_and_v2h.json",
+      "format": "JSON",
+      "description": "住宅围护墙/空气 3R2C 状态矩阵、变频热泵功率 COP 曲率、屋顶 PV 及 EV 离网通勤 SOC 约束。"
+    },
+    {
+      "path": "inputs/preference_tou_week.csv",
+      "format": "CSV",
+      "description": "连续 7 天室外气温与太阳得热、高价峰谷电价分布及不同偏好权重组合样本清单。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全周期 MPC 每一步严格依序滚动 24 小时前瞻计算，且汽车离家用车时段 SOC 须 >= 规定通勤所需最小电量。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "至少对 6 组不同用户舒适度权重 $\\lambda \\in [0, 1]$ 求出互不支配的有效电费 vs 不舒适度（degree-hours）帕累托权衡解集。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "严禁向非住宅夜间/离家免惩罚时段虚假外推室内超限高温损坏家电安全极限。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/foresee_pareto_front.csv",
+      "/work/out/mpc_weekly_sim.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：复现 Foresee 多目标用户热舒适偏好与分时电价 HEMS-MPC 帕累托控制\n- **所属环境**：`S24` 抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境\n- **业务领域**：能源新业态（能源新业态-需求侧建筑家庭能量管理）｜**任务类型**：`control`｜**难度**：`medium`\n\n## 1. 核心能力目标\n复现典型家庭能量管理系统（HEMS `Foresee`）的“经济用能成本 vs 用户个性化热舒适退化惩罚（PMV/偏离指数）”多目标权衡 MPC 框架，利用 `1R1C/3R2C`（`aixlib/esml`）建筑热容模型实现分时电价下冷暖预存及车载 V2H 联合优化并绘出完整帕累托权衡曲线。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/house_3r2c_and_v2h.json` (`JSON`): 住宅围护墙/空气 3R2C 状态矩阵、变频热泵功率 COP 曲率、屋顶 PV 及 EV 离网通勤 SOC 约束。\n  - `inputs/preference_tou_week.csv` (`CSV`): 连续 7 天室外气温与太阳得热、高价峰谷电价分布及不同偏好权重组合样本清单。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全周期 MPC 每一步严格依序滚动 24 小时前瞻计算，且汽车离家用车时段 SOC 须 >= 规定通勤所需最小电量。\n  - **`R-02`**: 至少对 6 组不同用户舒适度权重 $\\lambda \\in [0, 1]$ 求出互不支配的有效电费 vs 不舒适度（degree-hours）帕累托权衡解集。\n  - **`R-03`**: 严禁向非住宅夜间/离家免惩罚时段虚假外推室内超限高温损坏家电安全极限。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/foresee_pareto_front.csv`\n  - `/work/out/mpc_weekly_sim.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

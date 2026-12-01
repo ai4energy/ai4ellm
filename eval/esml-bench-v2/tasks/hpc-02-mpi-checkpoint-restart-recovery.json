@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hpc-02-mpi-checkpoint-restart-recovery",
+  "title": "超长时多物理场仿真作业集群节点掉线断点感知与幂等续算包装",
+  "env_code": "S16",
+  "env_id": "ai4energy/hpc-orchestration/hpc-slurm-scicomp",
+  "env_name": "HPC/Slurm 异构科学计算编排、打包与容错调度环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-长时仿真断点幂等续算",
+  "difficulty": "hard",
+  "task_type": "debugging",
+  "task_stage": "commissioning",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "slurm-in-docker (slurmctld/slurmd)",
+    "Apptainer / MPI (OpenMPI)",
+    "Python 3.11 (pytest, psutil, pyyaml)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "编写兼容 Slurm Preempt/SIGTERM 信号的科学计算防中断守护与幂等续算包装器，实现运行中 SIGTERM 抢占杀伤后自动由最近 Checkpoint 无损续算并给出等价结果。",
+  "inputs_spec": [
+    {
+      "path": "inputs/mock_long_solver.py",
+      "format": "Python",
+      "description": "模拟耗时迭代步并与核反应堆热工计算同结构的长时基准求解器源码（含故障注入开关）。"
+    },
+    {
+      "path": "inputs/preemption_fault_schedule.json",
+      "format": "JSON",
+      "description": "Slurm SIGUSR1 预警提前量、两次随机异步 SIGTERM 强杀注入时序与校验基准状态。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须实现原子级临时文件重命名写入（write-tmp + fsync + os.replace），防止落盘半截遭遇强杀损坏 Checkpoint。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "捕获 SIGUSR1/SIGTERM 后须在 5 秒内平滑完成当前步检查点保存并优雅退出（exit 0 或可重入标记）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "经历随机两次中途强杀与重启续算后，终态全部物理标量与连续无中断参考运行须严格等价。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/resilient_wrapper.py",
+      "/work/out/fault_injection_verify.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：超长时多物理场仿真作业集群节点掉线断点感知与幂等续算包装\n- **所属环境**：`S16` HPC/Slurm 异构科学计算编排、打包与容错调度环境\n- **业务领域**：核电领域（核电领域-长时仿真断点幂等续算）｜**任务类型**：`debugging`｜**难度**：`hard`\n\n## 1. 核心能力目标\n编写兼容 Slurm Preempt/SIGTERM 信号的科学计算防中断守护与幂等续算包装器，实现运行中 SIGTERM 抢占杀伤后自动由最近 Checkpoint 无损续算并给出等价结果。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/mock_long_solver.py` (`Python`): 模拟耗时迭代步并与核反应堆热工计算同结构的长时基准求解器源码（含故障注入开关）。\n  - `inputs/preemption_fault_schedule.json` (`JSON`): Slurm SIGUSR1 预警提前量、两次随机异步 SIGTERM 强杀注入时序与校验基准状态。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须实现原子级临时文件重命名写入（write-tmp + fsync + os.replace），防止落盘半截遭遇强杀损坏 Checkpoint。\n  - **`R-02`**: 捕获 SIGUSR1/SIGTERM 后须在 5 秒内平滑完成当前步检查点保存并优雅退出（exit 0 或可重入标记）。\n  - **`R-03`**: 经历随机两次中途强杀与重启续算后，终态全部物理标量与连续无中断参考运行须严格等价。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/resilient_wrapper.py`\n  - `/work/out/fault_injection_verify.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

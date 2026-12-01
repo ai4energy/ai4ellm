@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "co2-02-ethylene-wasteheat-lco2-es",
+  "title": "耦合乙烯工艺余热的气液互转压缩二氧化碳储能系统（CCES）热力往返寻优",
+  "env_code": "S30",
+  "env_id": "ai4energy/negative-carbon-conversion/scwg-co2-to-methanol-syngas",
+  "env_name": "煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-化工余热耦合压缩二氧化碳储能",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS",
+    "CoolProp / MMProps",
+    "DWSIM CLI / esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "围绕石化乙烯工艺海量中低温余热资源与大型电力移峰储放需求，搭建“常压/低压气囊 <-> 压缩液化高密高压液态 CO2 储罐 <-> 跨临界膨胀发电”耦合化工工艺余热跨尺度补热的压缩二氧化碳储能（CCES）热力系统，在给定高密储容体积约束下优化多级压缩压比及透平进口过热度最大化电电 RTE 与能量密度。",
+  "inputs_spec": [
+    {
+      "path": "inputs/ethylene_cces_cycle.yaml",
+      "format": "YAML",
+      "description": "乙烯裂解/急冷工段 90–145 ℃ 工艺余热可用流率、CO2 低压气囊（~0.2–0.5 MPa）与液罐（6–7 MPa）设计边界。"
+    },
+    {
+      "path": "inputs/cces_turbomachinery.json",
+      "format": "JSON",
+      "description": "三级CO2压缩机/多级膨胀机等熵效率、蓄冷蓄热储罐换热端差与避免出口干冰或两相液滴打叶边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全部热力学压缩液化-蒸发膨胀相点必须调用真实 CO2 状态方程（Span-Wagner via CoolProp），绝对禁止理想气体近似处理液CO2区！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "透平每一膨胀级出口工质严禁落入固态干冰区或含液滴率 > 2%（防叶栅严重水蚀/冰击断裂）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "协同计算考虑乙烯余热介入后的系统净电电往返效率（RTE_elec）与单位高压罐储能密度（kWh/m3）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/cces_cycle_states.csv",
+      "/work/out/cces_rte_and_density.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：耦合乙烯工艺余热的气液互转压缩二氧化碳储能系统（CCES）热力往返寻优\n- **所属环境**：`S30` 煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-化工余热耦合压缩二氧化碳储能）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n围绕石化乙烯工艺海量中低温余热资源与大型电力移峰储放需求，搭建“常压/低压气囊 <-> 压缩液化高密高压液态 CO2 储罐 <-> 跨临界膨胀发电”耦合化工工艺余热跨尺度补热的压缩二氧化碳储能（CCES）热力系统，在给定高密储容体积约束下优化多级压缩压比及透平进口过热度最大化电电 RTE 与能量密度。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/ethylene_cces_cycle.yaml` (`YAML`): 乙烯裂解/急冷工段 90–145 ℃ 工艺余热可用流率、CO2 低压气囊（~0.2–0.5 MPa）与液罐（6–7 MPa）设计边界。\n  - `inputs/cces_turbomachinery.json` (`JSON`): 三级CO2压缩机/多级膨胀机等熵效率、蓄冷蓄热储罐换热端差与避免出口干冰或两相液滴打叶边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全部热力学压缩液化-蒸发膨胀相点必须调用真实 CO2 状态方程（Span-Wagner via CoolProp），绝对禁止理想气体近似处理液CO2区！\n  - **`R-02`**: 透平每一膨胀级出口工质严禁落入固态干冰区或含液滴率 > 2%（防叶栅严重水蚀/冰击断裂）。\n  - **`R-03`**: 协同计算考虑乙烯余热介入后的系统净电电往返效率（RTE_elec）与单位高压罐储能密度（kWh/m3）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/cces_cycle_states.csv`\n  - `/work/out/cces_rte_and_density.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

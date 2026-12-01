@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "proc-05-cold-hydro-fluidbed-opt",
+  "title": "多晶硅冷氢化流化床温度分布建模与四氯化硅单程转化率闭环优化",
+  "env_code": "S28",
+  "env_id": "ai4energy/precision-thermal-process/polysilicon-asu-bess-thermal",
+  "env_name": "多晶硅高频趋肤反应、深冷空分大延时 MPC 与储能柜液冷热管理环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-冷氢化核心流化床反应寻优",
+  "difficulty": "easy",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (casadi, control, scipy, numpy)",
+    "OpenFOAM / FiPy",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "围绕高纯多晶硅制造关键降本闭环工段（将海量副产 SiCl4 在 500–580 ℃、3.0 MPa 下加氢氢化还原循环成核心原料 SiHCl3），构建包含气固两相鼓泡/湍动流化传质与热力学平衡转换限制的流化床反应器稳态分析器，寻优压力、氢氯硅进料摩尔比与分布器气体空速优化单程转化率（>= 24%）同时杜绝超温硅粉结块烧结。",
+  "inputs_spec": [
+    {
+      "path": "inputs/cold_hydro_fluidbed.yaml",
+      "format": "YAML",
+      "description": "冷氢化高压流化床直径高径比、硅粉颗粒粒径（d50）、热力学化学平衡表达式及最小流化速度边界。"
+    },
+    {
+      "path": "inputs/sicl4_feed_bounds.json",
+      "format": "JSON",
+      "description": "工作温度窗口（480–580 ℃）、总压许可范围（2.0–3.5 MPa）与 H2/SiCl4 进料摩尔比工艺安全带。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须遵守化学反应动力学受限于对应温度压力的吉布斯平衡最高理论上限，绝不允许超越对应工况热力学平衡转化率天花板！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "入口操作空速必须维持在 [1.8*U_mf, 0.7*U_t] 正常流畅流态化安全窗内，既防死床塌陷烧结又防细硅粉大量逃逸带出。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "综合考虑未转化物料循环再加热精馏消耗，优化净单位产出 SiHCl3 能耗最低点。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fluidbed_optimal_op.json",
+      "/work/out/conversion_sensitivity.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：多晶硅冷氢化流化床温度分布建模与四氯化硅单程转化率闭环优化\n- **所属环境**：`S28` 多晶硅高频趋肤反应、深冷空分大延时 MPC 与储能柜液冷热管理环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-冷氢化核心流化床反应寻优）｜**任务类型**：`optimization`｜**难度**：`easy`\n\n## 1. 核心能力目标\n围绕高纯多晶硅制造关键降本闭环工段（将海量副产 SiCl4 在 500–580 ℃、3.0 MPa 下加氢氢化还原循环成核心原料 SiHCl3），构建包含气固两相鼓泡/湍动流化传质与热力学平衡转换限制的流化床反应器稳态分析器，寻优压力、氢氯硅进料摩尔比与分布器气体空速优化单程转化率（>= 24%）同时杜绝超温硅粉结块烧结。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/cold_hydro_fluidbed.yaml` (`YAML`): 冷氢化高压流化床直径高径比、硅粉颗粒粒径（d50）、热力学化学平衡表达式及最小流化速度边界。\n  - `inputs/sicl4_feed_bounds.json` (`JSON`): 工作温度窗口（480–580 ℃）、总压许可范围（2.0–3.5 MPa）与 H2/SiCl4 进料摩尔比工艺安全带。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须遵守化学反应动力学受限于对应温度压力的吉布斯平衡最高理论上限，绝不允许超越对应工况热力学平衡转化率天花板！\n  - **`R-02`**: 入口操作空速必须维持在 [1.8*U_mf, 0.7*U_t] 正常流畅流态化安全窗内，既防死床塌陷烧结又防细硅粉大量逃逸带出。\n  - **`R-03`**: 综合考虑未转化物料循环再加热精馏消耗，优化净单位产出 SiHCl3 能耗最低点。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fluidbed_optimal_op.json`\n  - `/work/out/conversion_sensitivity.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

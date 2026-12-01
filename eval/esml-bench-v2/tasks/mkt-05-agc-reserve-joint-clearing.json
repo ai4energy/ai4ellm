@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mkt-05-agc-reserve-joint-clearing",
+  "title": "虚拟电厂聚合储充参与现货电能、AGC 调频与旋转备用辅助服务联合出清",
+  "env_code": "S9",
+  "env_id": "ai4energy/power-market/vpp-lmp-forecast",
+  "env_name": "VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-虚拟电厂多品种辅助服务协同交易",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lightgbm, torch, scikit-learn, scipy, pyomo)",
+    "NATS / Timescale Mock Harness",
+    "HiGHS"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "针对聚合了分散工商锂电与柔性负荷的虚拟电厂（VPP），建立同时申报电能量出清曲线、二次调频（AGC）双向调频里程申报容量与 10 分钟旋转备用容量的耦合多市场联合出清模型，保证极端双边连续调用下储能依然不突破上下 SOC 边界违约罚款。",
+  "inputs_spec": [
+    {
+      "path": "inputs/vpp_joint_market_bids.yaml",
+      "format": "YAML",
+      "description": "能量日前分时电价、AGC 调频里程价格与性能系数 K_p、旋转备用容量补偿及未履约违约百倍惩罚规则。"
+    },
+    {
+      "path": "inputs/agc_mileage_scenarios.csv",
+      "format": "CSV",
+      "description": "96 时段网格实际历史调频净穿零累积荷电漂移系数及可中断柔性负载容量上限边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "储能任一时段的基准放电功率 + 向上旋转备用 + AGC 上调频容量不得超越逆变器最大额定功率并受限于实际可用能量余量（最坏持续全呼 SOC >= SOC_min）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "AGC 上下双向对称调频申报必须严守充放对侧双向 SOC 安全裕度包络约束，禁止超卖重叠容量。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "联合多市场总净期望回报需显著优于只做峰谷电能量单一市场的收益基线。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/vpp_joint_bid_96.csv",
+      "/work/out/joint_clearing_pnl.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：虚拟电厂聚合储充参与现货电能、AGC 调频与旋转备用辅助服务联合出清\n- **所属环境**：`S9` VPP 聚合、现货电价与风光荷联合注意力多市场复合收益环境\n- **业务领域**：电网领域（电网领域-虚拟电厂多品种辅助服务协同交易）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n针对聚合了分散工商锂电与柔性负荷的虚拟电厂（VPP），建立同时申报电能量出清曲线、二次调频（AGC）双向调频里程申报容量与 10 分钟旋转备用容量的耦合多市场联合出清模型，保证极端双边连续调用下储能依然不突破上下 SOC 边界违约罚款。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/vpp_joint_market_bids.yaml` (`YAML`): 能量日前分时电价、AGC 调频里程价格与性能系数 K_p、旋转备用容量补偿及未履约违约百倍惩罚规则。\n  - `inputs/agc_mileage_scenarios.csv` (`CSV`): 96 时段网格实际历史调频净穿零累积荷电漂移系数及可中断柔性负载容量上限边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 储能任一时段的基准放电功率 + 向上旋转备用 + AGC 上调频容量不得超越逆变器最大额定功率并受限于实际可用能量余量（最坏持续全呼 SOC >= SOC_min）。\n  - **`R-02`**: AGC 上下双向对称调频申报必须严守充放对侧双向 SOC 安全裕度包络约束，禁止超卖重叠容量。\n  - **`R-03`**: 联合多市场总净期望回报需显著优于只做峰谷电能量单一市场的收益基线。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/vpp_joint_bid_96.csv`\n  - `/work/out/joint_clearing_pnl.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

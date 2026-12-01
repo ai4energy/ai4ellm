@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hydro-03-variable-speed-dfig-pump",
+  "title": "双馈可变速抽水蓄能机组（DFIM）水泵工况宽域调节与最优单位转速追优",
+  "env_code": "S24",
+  "env_id": "ai4energy/hydro-building-hems/pumped-storage-foresee-mpc",
+  "env_name": "抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-变速抽蓄消纳新能源高精度建模",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "modeling",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "EnergyPlus / aixlib",
+    "Python 3.11 (cvxpy, casadi, scipy, numpy)",
+    "527-pumped-storage-book"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "与传统恒速机组只能固定吃下恒定功率抽水不同，基于双馈感应异步电机（DFIM）励磁变频宽转差（+/- 10% 转速范围）数学模型联动水泵最优水力单位转速曲面，实现低风光波动区间的抽水输入功率连续深度平抑消纳调节同时最大化泵效。",
+  "inputs_spec": [
+    {
+      "path": "inputs/dfim_pump_characteristics.json",
+      "format": "JSON",
+      "description": "300 MW 变速可逆式机组在不同水头下的泵高效区等高线曲面、马鞍不稳定区边界及转差变频容量门槛。"
+    },
+    {
+      "path": "inputs/wind_tracking_target_3h.csv",
+      "format": "CSV",
+      "description": "3 小时快速剧烈波动的弃风待消纳目标调节功率与实时变动上下游毛水头序列。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "机械转速调控绝对区间必须严格控制在同步转速 +/- 10% 允许转差极限之内。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "全运行时段水泵工况点不得陷入高振动“马鞍（Hump）驼峰”失稳低压禁区。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "定子与转子双通道电气功率耦合必须遵守电磁转矩与滑差功率 $\\Delta P = -s \\cdot P_{stator}$ 精确分配。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/dfim_speed_opt_trace.csv",
+      "/work/out/pump_efficiency_summary.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：双馈可变速抽水蓄能机组（DFIM）水泵工况宽域调节与最优单位转速追优\n- **所属环境**：`S24` 抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境\n- **业务领域**：水电领域（水电领域-变速抽蓄消纳新能源高精度建模）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n与传统恒速机组只能固定吃下恒定功率抽水不同，基于双馈感应异步电机（DFIM）励磁变频宽转差（+/- 10% 转速范围）数学模型联动水泵最优水力单位转速曲面，实现低风光波动区间的抽水输入功率连续深度平抑消纳调节同时最大化泵效。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/dfim_pump_characteristics.json` (`JSON`): 300 MW 变速可逆式机组在不同水头下的泵高效区等高线曲面、马鞍不稳定区边界及转差变频容量门槛。\n  - `inputs/wind_tracking_target_3h.csv` (`CSV`): 3 小时快速剧烈波动的弃风待消纳目标调节功率与实时变动上下游毛水头序列。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 机械转速调控绝对区间必须严格控制在同步转速 +/- 10% 允许转差极限之内。\n  - **`R-02`**: 全运行时段水泵工况点不得陷入高振动“马鞍（Hump）驼峰”失稳低压禁区。\n  - **`R-03`**: 定子与转子双通道电气功率耦合必须遵守电磁转矩与滑差功率 $\\Delta P = -s \\cdot P_{stator}$ 精确分配。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/dfim_speed_opt_trace.csv`\n  - `/work/out/pump_efficiency_summary.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

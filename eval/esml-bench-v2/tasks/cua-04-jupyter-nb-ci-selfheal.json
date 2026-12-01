@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "cua-04-jupyter-nb-ci-selfheal",
+  "title": "教学实验 Jupyter Notebook 批量脱机沙箱自动复现与依赖漂移修复",
+  "env_code": "S5",
+  "env_id": "ai4energy/aigc-teaching/course-factory",
+  "env_name": "CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-科研教学笔记本可复现审计",
+  "difficulty": "medium",
+  "task_type": "debugging",
+  "task_stage": "commissioning",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Manim Community / FFmpeg",
+    "Jupyter / nbconvert",
+    "Python 3.11 (playwright, pillow, scipy)",
+    "TTS/ASR Alignment Evaluator"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在断网容器环境自动重放包含反应堆中子点堆动力学与散热计算的 10 份过期教学 Notebook，修复已废弃 API 报错与随机种子缺失导致的不确定输出。",
+  "inputs_spec": [
+    {
+      "path": "inputs/broken_notebooks/",
+      "format": "IPYNB Set",
+      "description": "10 份因 SciPy/NumPy 升级接口弃用、相对路径失效及缺固定 Seed 而报错的科研教学笔记本。"
+    },
+    {
+      "path": "inputs/offline_wheelhouse_manifest.json",
+      "format": "JSON",
+      "description": "目标 Ubuntu 22.04 离线容器预装包清单与点堆中子学基准检验真值。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "每份修复后的 Notebook 必须从 Cell 0 到末行完整 `nbconvert --execute` 无异常跑通，严禁允许 allow_errors。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "固定随机种子后，连续两次重新执行的全部数值产物向量偏差必须 < 1.0e-12。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不得篡改原始计算公式以凑合跳过异常，所有公式物理结果需对齐预期真值容差。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fixed_notebooks/",
+      "/work/out/ci_repro_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：教学实验 Jupyter Notebook 批量脱机沙箱自动复现与依赖漂移修复\n- **所属环境**：`S5` CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境\n- **业务领域**：核电领域（核电领域-科研教学笔记本可复现审计）｜**任务类型**：`debugging`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在断网容器环境自动重放包含反应堆中子点堆动力学与散热计算的 10 份过期教学 Notebook，修复已废弃 API 报错与随机种子缺失导致的不确定输出。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/broken_notebooks/` (`IPYNB Set`): 10 份因 SciPy/NumPy 升级接口弃用、相对路径失效及缺固定 Seed 而报错的科研教学笔记本。\n  - `inputs/offline_wheelhouse_manifest.json` (`JSON`): 目标 Ubuntu 22.04 离线容器预装包清单与点堆中子学基准检验真值。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 每份修复后的 Notebook 必须从 Cell 0 到末行完整 `nbconvert --execute` 无异常跑通，严禁允许 allow_errors。\n  - **`R-02`**: 固定随机种子后，连续两次重新执行的全部数值产物向量偏差必须 < 1.0e-12。\n  - **`R-03`**: 不得篡改原始计算公式以凑合跳过异常，所有公式物理结果需对齐预期真值容差。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fixed_notebooks/`\n  - `/work/out/ci_repro_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

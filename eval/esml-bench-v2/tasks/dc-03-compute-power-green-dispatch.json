@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "dc-03-compute-power-green-dispatch",
+  "title": "可延迟 AI 算力批队列迁移与“风光锂电直连”算电协同 24h 双最优调度",
+  "env_code": "S21",
+  "env_id": "ai4energy/datacenter-energy/liquid-cooling-compute-power",
+  "env_name": "智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-算力批调度与绿电直连协同",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (SALib, casadi, acados, lightgbm, numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "耦合具备最晚截止时间（SLA Deadline）的可延迟训练/离线推理任务队列弹性调度与园内风光锂电直连微网模型，联合最小化全天用能购电成本与边界碳排放。",
+  "inputs_spec": [
+    {
+      "path": "inputs/compute_jobs_queue.json",
+      "format": "JSON",
+      "description": "80 个包含到达时间、运行时长、可否抢占中断标识、算力功耗（kW）与最晚 SLA 截止期的数据中心任务群。"
+    },
+    {
+      "path": "inputs/green_microgrid_day.csv",
+      "format": "CSV",
+      "description": "24 小时 15 min 级绿电直连风光出力、网电动态碳排放因子（kgCO2/kWh）及工商业电价。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全部 80 个计算作业必须在各自截止时刻前 100% 完成，非抢占标识作业一旦开启须连续执行不得切片中止。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "各时段总服务器 IT 功耗（含基础静态待机 + 运行动载）加上随行制冷散热倍率（由动态 PUE 决定）不可越过机房供电变压器最大容量。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "实现碳排与购电成本 Pareto 优化，绿电就地直连消纳率显著跃升。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/job_power_schedule.json",
+      "/work/out/compute_carbon_kpi.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：可延迟 AI 算力批队列迁移与“风光锂电直连”算电协同 24h 双最优调度\n- **所属环境**：`S21` 智算/数据中心液冷热管理、配电 PUE 寻优与算电协同环境\n- **业务领域**：能源新业态（能源新业态-算力批调度与绿电直连协同）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n耦合具备最晚截止时间（SLA Deadline）的可延迟训练/离线推理任务队列弹性调度与园内风光锂电直连微网模型，联合最小化全天用能购电成本与边界碳排放。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/compute_jobs_queue.json` (`JSON`): 80 个包含到达时间、运行时长、可否抢占中断标识、算力功耗（kW）与最晚 SLA 截止期的数据中心任务群。\n  - `inputs/green_microgrid_day.csv` (`CSV`): 24 小时 15 min 级绿电直连风光出力、网电动态碳排放因子（kgCO2/kWh）及工商业电价。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全部 80 个计算作业必须在各自截止时刻前 100% 完成，非抢占标识作业一旦开启须连续执行不得切片中止。\n  - **`R-02`**: 各时段总服务器 IT 功耗（含基础静态待机 + 运行动载）加上随行制冷散热倍率（由动态 PUE 决定）不可越过机房供电变压器最大容量。\n  - **`R-03`**: 实现碳排与购电成本 Pareto 优化，绿电就地直连消纳率显著跃升。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/job_power_schedule.json`\n  - `/work/out/compute_carbon_kpi.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

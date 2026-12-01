@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "esml-03-mtk-bayesian-heatpump-calib",
+  "title": "烟气余热热泵变工况物理参数贝叶斯校核与两相传热误差压降",
+  "env_code": "S1",
+  "env_id": "ai4energy/energy-systems/esml-modeling",
+  "env_name": "声明式能源系统（ESML/Modelica）建模与故障排错环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-余热热泵数字孪生标定",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "commissioning",
+  "object_level": "subsystem",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Julia 1.11 (ModelingToolkit.jl, Symbolics.jl, HiGHS)",
+    "Python 3.11 (numpy, scipy, lxml, jsonschema)",
+    "MMProps"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "基于有限现场变工况测点对直膨式烟气余热热泵关键换热与压缩机效率参数实施 MTK 贝叶斯校核。",
+  "inputs_spec": [
+    {
+      "path": "inputs/heatpump_model.esml",
+      "format": "ESML/Modelica",
+      "description": "直膨式烟气余热热泵机理模型（含蒸发器两相区、压缩机与冷凝器）。"
+    },
+    {
+      "path": "inputs/field_measurements.csv",
+      "format": "CSV",
+      "description": "30 组含噪声变工况现场采集数据（烟气流量 kg/s、入口/出口温度 ℃、功耗 kW）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "校核后的压缩机等熵效率必须在 [0.55, 0.90] 内，总传热系数修正因子不得突破 [0.4, 2.2] 物理合理带。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "禁止引入无物理量纲的黑盒多项式直接替代热量衡算或换热方程。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "校核模型必须通过未参与训练的后 10 组预留变工况测试验证。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/calibrated_params.json",
+      "/work/out/validation_predictions.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：烟气余热热泵变工况物理参数贝叶斯校核与两相传热误差压降\n- **所属环境**：`S1` 声明式能源系统（ESML/Modelica）建模与故障排错环境\n- **业务领域**：能源新业态（能源新业态-余热热泵数字孪生标定）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n基于有限现场变工况测点对直膨式烟气余热热泵关键换热与压缩机效率参数实施 MTK 贝叶斯校核。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/heatpump_model.esml` (`ESML/Modelica`): 直膨式烟气余热热泵机理模型（含蒸发器两相区、压缩机与冷凝器）。\n  - `inputs/field_measurements.csv` (`CSV`): 30 组含噪声变工况现场采集数据（烟气流量 kg/s、入口/出口温度 ℃、功耗 kW）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 校核后的压缩机等熵效率必须在 [0.55, 0.90] 内，总传热系数修正因子不得突破 [0.4, 2.2] 物理合理带。\n  - **`R-02`**: 禁止引入无物理量纲的黑盒多项式直接替代热量衡算或换热方程。\n  - **`R-03`**: 校核模型必须通过未参与训练的后 10 组预留变工况测试验证。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/calibrated_params.json`\n  - `/work/out/validation_predictions.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

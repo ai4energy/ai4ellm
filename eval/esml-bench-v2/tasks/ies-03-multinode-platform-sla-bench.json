@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ies-03-multinode-platform-sla-bench",
+  "title": "百节点级多能流国产求解内核建模与日前/实时 SLA 时延达标优化",
+  "env_code": "S7",
+  "env_id": "ai4energy/energy-systems/ies-planning-solver-swe",
+  "env_name": "风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-自主求解内核高并发性能保障",
+  "difficulty": "hard",
+  "task_type": "orchestration",
+  "task_stage": "verification",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Julia 1.11 (JuMP, Plasmo.jl, HiGHS, Ipopt)",
+    "Python 3.11 (pyomo, scipy, pymoo)",
+    "Rust 1.80+ / cargo"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在 >=100 节点、>=5 类能流耦合场景下对核心建模求解流水线实施矩阵矢量化与稀疏加速，严格达标日前与实时耗时硬上限。",
+  "inputs_spec": [
+    {
+      "path": "inputs/network_120nodes.json",
+      "format": "JSON",
+      "description": "120 节点多能耦合网络拓扑，覆盖电-热-冷-气-氢 5 类能量转换与 10 个运行场景。"
+    },
+    {
+      "path": "inputs/sla_requirements.yaml",
+      "format": "YAML",
+      "description": "平台国重硬指标：日前求解（含建模型时间）<= 180 s，单步实时修正 <= 1.0 s。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "优化加速后必须保留全部 120 节点与 10 个场景约束，不得通过模型聚并缩减节点数量作弊。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "所得目标函数值与原始未加速参考模型偏差不得超过 0.05%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "连续压测 10 轮实时调用 P99 延迟必须稳定 <= 1.0 s。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fast_solver_pipeline.jl",
+      "/work/out/sla_benchmark.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：百节点级多能流国产求解内核建模与日前/实时 SLA 时延达标优化\n- **所属环境**：`S7` 风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境\n- **业务领域**：电网领域（电网领域-自主求解内核高并发性能保障）｜**任务类型**：`orchestration`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在 >=100 节点、>=5 类能流耦合场景下对核心建模求解流水线实施矩阵矢量化与稀疏加速，严格达标日前与实时耗时硬上限。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/network_120nodes.json` (`JSON`): 120 节点多能耦合网络拓扑，覆盖电-热-冷-气-氢 5 类能量转换与 10 个运行场景。\n  - `inputs/sla_requirements.yaml` (`YAML`): 平台国重硬指标：日前求解（含建模型时间）<= 180 s，单步实时修正 <= 1.0 s。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 优化加速后必须保留全部 120 节点与 10 个场景约束，不得通过模型聚并缩减节点数量作弊。\n  - **`R-02`**: 所得目标函数值与原始未加速参考模型偏差不得超过 0.05%。\n  - **`R-03`**: 连续压测 10 轮实时调用 P99 延迟必须稳定 <= 1.0 s。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fast_solver_pipeline.jl`\n  - `/work/out/sla_benchmark.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```julia``` 围栏并确保完整闭合）。"
+}

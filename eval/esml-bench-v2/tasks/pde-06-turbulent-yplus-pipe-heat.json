@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "pde-06-turbulent-yplus-pipe-heat",
+  "title": "高雷诺数核级弯管流换热 k-omega SST 壁面网格 y+ 敏感与努塞尔数标定",
+  "env_code": "S14",
+  "env_id": "ai4energy/scientific-cfd/multimethod-pde-solvers",
+  "env_name": "多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-一回路管道湍流换热网格标定",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "verification",
+  "object_level": "component",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM / SU2 / FiPy / SfePy / PyFR",
+    "Julia 1.11 (jFvmCfd.jl)",
+    "gfortran / Python 3.11 (numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "基于高雷诺数（Re ~ 10^5）反应堆冷却剂 90 度弯头内部传热与二次流流动分离场景，利用 OpenFOAM `k-omega SST` 模型开展 4 套渐近近壁边界层加密方案对比，量化非平衡近壁 $y^+$ 分辨率失效区（误落入 5 < y+ < 30 过渡缓冲盲区）对局部壁面换热努塞尔数（Nu）与压降预测误差并给出精确满足 $y^+ \\approx 1$ 低雷诺数贴壁划分基准。",
+  "inputs_spec": [
+    {
+      "path": "inputs/bend_pipe_cfd_template/",
+      "format": "OpenFOAM/JSON",
+      "description": "Re=1.2x10^5 高普朗特数流体弯头热流 CFD 基础模板与实验局部弯头内/外侧努塞尔数校验表。"
+    },
+    {
+      "path": "inputs/turbulence_yplus_specs.yaml",
+      "format": "YAML",
+      "description": "近壁边界层加密目标准则（第一层 y+ <= 1.2，增长率 <= 1.2）及弯头内外弧换热强化比检验限。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "标定方案必须显式展示随 $y^+$ 从 40 下降至 1 区间内局部峰值 Nu 及摩阻压降的变化敏感趋势。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "最终交卷推荐高精度算例全内壁面上 98% 以上面网格必须落入有效层流底层（$y^+ \\le 1.2$）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不得跳过湍流边界层物理离散直接套用粗糙一维经验管道均值方程代替立体分布求解。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/yplus_sensitivity_study.json",
+      "/work/out/nusselt_bend_profile.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：高雷诺数核级弯管流换热 k-omega SST 壁面网格 y+ 敏感与努塞尔数标定\n- **所属环境**：`S14` 多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境\n- **业务领域**：核电领域（核电领域-一回路管道湍流换热网格标定）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n基于高雷诺数（Re ~ 10^5）反应堆冷却剂 90 度弯头内部传热与二次流流动分离场景，利用 OpenFOAM `k-omega SST` 模型开展 4 套渐近近壁边界层加密方案对比，量化非平衡近壁 $y^+$ 分辨率失效区（误落入 5 < y+ < 30 过渡缓冲盲区）对局部壁面换热努塞尔数（Nu）与压降预测误差并给出精确满足 $y^+ \\approx 1$ 低雷诺数贴壁划分基准。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/bend_pipe_cfd_template/` (`OpenFOAM/JSON`): Re=1.2x10^5 高普朗特数流体弯头热流 CFD 基础模板与实验局部弯头内/外侧努塞尔数校验表。\n  - `inputs/turbulence_yplus_specs.yaml` (`YAML`): 近壁边界层加密目标准则（第一层 y+ <= 1.2，增长率 <= 1.2）及弯头内外弧换热强化比检验限。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 标定方案必须显式展示随 $y^+$ 从 40 下降至 1 区间内局部峰值 Nu 及摩阻压降的变化敏感趋势。\n  - **`R-02`**: 最终交卷推荐高精度算例全内壁面上 98% 以上面网格必须落入有效层流底层（$y^+ \\le 1.2$）。\n  - **`R-03`**: 不得跳过湍流边界层物理离散直接套用粗糙一维经验管道均值方程代替立体分布求解。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/yplus_sensitivity_study.json`\n  - `/work/out/nusselt_bend_profile.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

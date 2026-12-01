@@ -21,10 +21,10 @@ from pathlib import Path
 import numpy as np
 
 STATE = {"lock": threading.Lock()}
-MANIFEST = Path("/home/ai4e-hermes/corpus/books-merged/manifest.jsonl")
+MANIFEST = Path("~/corpus/books-merged/manifest.jsonl")
 TITLE_FILES = [
-    Path("/home/ai4e-hermes/ai4ellm/data/rag-new-20261115/books.jsonl"),
-    Path("/home/ai4e-hermes/ai4ellm/data/rag-en-lib-20261116/books.jsonl"),
+    Path("./data/rag-new-20261115/books.jsonl"),
+    Path("./data/rag-en-lib-20261116/books.jsonl"),
 ]
 
 CJK = re.compile(r"[一-鿿]")
@@ -65,7 +65,15 @@ def load_store(d, lang, enc, cross):
     fh = open(jpath, "rb")
     index = faiss.read_index(str(pdir / "index.faiss"))
     bm25 = bm25s.BM25.load(str(pdir / "bm25"))
-    print(json.dumps({"loaded": lang, "passages": n_rows, "faiss": int(index.ntotal)}), flush=True)
+    sample_source = "base"
+    if n_rows > 0:
+        first_line = fh.readline().decode("utf-8", errors="replace")
+        try:
+            sample_source = json.loads(first_line).get("source", "base")
+        except Exception:
+            pass
+        fh.seek(0)
+    print(json.dumps({"loaded": lang, "dir": str(pdir), "source": sample_source, "passages": n_rows, "faiss": int(index.ntotal)}), flush=True)
     return {
         "fh": fh,
         "offsets": offsets,
@@ -73,6 +81,7 @@ def load_store(d, lang, enc, cross):
         "index": index,
         "bm25": bm25,
         "lang": lang,
+        "source_tag": sample_source,
         "enc": enc,
         "cross": cross,
     }
@@ -110,9 +119,10 @@ QPREFIX_EN = ("Instruct: Given an energy-domain question, "
               "retrieve passages that answer it\nQuery: ")
 
 
-def search(query, topk, page_context):
+def search(query, topk, page_context, only_source=None, kind=None):
     zh = STATE["zh"]
     en = STATE["en"]
+    extras = STATE.get("extras") or []
     qcjk = len(CJK.findall(query))
     qlatin = len(LATIN.findall(query.lower()))
     qpref = QPREFIX_ZH if qcjk >= 2 else QPREFIX_EN
@@ -122,7 +132,7 @@ def search(query, topk, page_context):
     )
     qtok = [tokenize(query)]
 
-    def store_rrf(st, k_dense: int, use_bm25: bool, quota: int):
+    def store_rrf(st, k_dense: int, use_bm25: bool, quota: int, row_filter=None):
         lists = []
         _, di = st["index"].search(qv, k_dense)
         lists.append([int(i) for i in di[0] if 0 <= int(i) < st["n_rows"]])
@@ -133,19 +143,46 @@ def search(query, topk, page_context):
         for lst in lists:
             for r, idx in enumerate(lst):
                 sc[idx] = sc.get(idx, 0.0) + 1.0 / (60 + r + 1)
-        top_idx = sorted(sc, key=sc.get, reverse=True)[:quota]
-        return [(st, idx, read_row(st, idx)) for idx in top_idx]
+        out_rows = []
+        for idx in sorted(sc, key=sc.get, reverse=True):
+            row = read_row(st, idx)
+            if row_filter is not None and not row_filter(row):
+                continue
+            out_rows.append((st, idx, row))
+            if len(out_rows) >= quota:
+                break
+        return out_rows
 
-    if qcjk >= 2:
-        # 中文提问：中文库（Dense+BM25）保底 36 席 + 英文大库（Dense + 仅当含英文词时启用 BM25）保底 28 席
-        zh_cands = store_rrf(zh, k_dense=120, use_bm25=True, quota=36)
-        en_cands = store_rrf(en, k_dense=120, use_bm25=(qlatin >= 1), quota=28)
-        merged_rows = zh_cands + en_cands
+    def match_filter(row: dict) -> bool:
+        if only_source and row.get("source", "base") != only_source:
+            return False
+        if kind and row.get("kind") != kind:
+            return False
+        return True
+
+    if only_source or kind:
+        merged_rows = []
+        for ext in extras:
+            if only_source and ext.get("source_tag") != only_source:
+                continue
+            merged_rows.extend(store_rrf(ext, k_dense=120, use_bm25=True, quota=40, row_filter=match_filter))
     else:
-        # 英文提问：英文大库保底 44 席 + 中文库保底 20 席
-        en_cands = store_rrf(en, k_dense=120, use_bm25=(qlatin >= 1), quota=44)
-        zh_cands = store_rrf(zh, k_dense=80, use_bm25=(qcjk >= 1), quota=20)
-        merged_rows = en_cands + zh_cands
+        if qcjk >= 2:
+            # 中文提问：中文库（Dense+BM25）保底 36 席 + 英文大库（Dense + 仅当含英文词时启用 BM25）保底 28 席
+            zh_cands = store_rrf(zh, k_dense=120, use_bm25=True, quota=36)
+            en_cands = store_rrf(en, k_dense=120, use_bm25=(qlatin >= 1), quota=28)
+            merged_rows = zh_cands + en_cands
+        else:
+            # 英文提问：英文大库保底 44 席 + 中文库保底 20 席
+            en_cands = store_rrf(en, k_dense=120, use_bm25=(qlatin >= 1), quota=44)
+            zh_cands = store_rrf(zh, k_dense=80, use_bm25=(qcjk >= 1), quota=20)
+            merged_rows = en_cands + zh_cands
+
+        for ext in extras:
+            merged_rows.extend(store_rrf(ext, k_dense=50, use_bm25=True, quota=24))
+
+    if not merged_rows:
+        return []
 
     scores = STATE["cross"].predict(
         [(query, r["text"]) for _, _, r in merged_rows],
@@ -172,6 +209,12 @@ def search(query, topk, page_context):
             "lang": st["lang"],
             "source": r.get("source", "base"),
         }
+        if "kind" in r:
+            item["kind"] = r["kind"]
+        if "path" in r:
+            item["path"] = r["path"]
+        if "anchor" in r:
+            item["anchor"] = r["anchor"]
         if page_context:
             item["page_text"] = gather_page_context(st, idx, r["book_id"], r["page"])
         out.append(item)
@@ -191,11 +234,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.rstrip("/") in ("/health", "/v1/models"):
+            extras = STATE.get("extras") or []
+            extra_rows = sum(e["n_rows"] for e in extras)
             self._send(200, {
                 "ok": True,
                 "zh": STATE["zh"]["n_rows"],
                 "en": STATE["en"]["n_rows"],
-                "passages": STATE["zh"]["n_rows"] + STATE["en"]["n_rows"],
+                "extra": extra_rows,
+                "extras": [{"source": e.get("source_tag"), "passages": e["n_rows"]} for e in extras],
+                "passages": STATE["zh"]["n_rows"] + STATE["en"]["n_rows"] + extra_rows,
             })
         else:
             self._send(404, {"error": "not found"})
@@ -209,8 +256,13 @@ class Handler(BaseHTTPRequestHandler):
         t0 = time.perf_counter()
         try:
             with STATE["lock"]:
-                res = search(req.get("query", ""), int(req.get("topk", 5)),
-                             bool(req.get("page_context", False)))
+                res = search(
+                    req.get("query", ""),
+                    int(req.get("topk", 5)),
+                    bool(req.get("page_context", False)),
+                    only_source=req.get("only_source"),
+                    kind=req.get("kind"),
+                )
             self._send(200, {
                 "query": req.get("query", ""),
                 "elapsed_ms": round((time.perf_counter() - t0) * 1000, 1),
@@ -226,8 +278,9 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=18113)
-    ap.add_argument("--zh", default="/home/ai4e-hermes/ai4ellm/data/rag-zh-20261116")
-    ap.add_argument("--en", default="/home/ai4e-hermes/ai4ellm/data/rag-en-dedup-20261116")
+    ap.add_argument("--zh", default="./data/rag-zh-20261116")
+    ap.add_argument("--en", default="./data/rag-en-dedup-20261116")
+    ap.add_argument("--extra", action="append", default=[], help="Optional extra hybrid RAG index directory (repeatable)")
     ap.add_argument("--embed-model", default="/data/models/llm/qwen3-embedding-0.6b")
     ap.add_argument("--rerank-model", default="/data/models/llm/bge-reranker-v2-m3")
     ap.add_argument("--device", default="cuda:0")
@@ -261,11 +314,17 @@ def main():
     STATE["cross"] = cross
     STATE["zh"] = load_store(args.zh, "zh", enc, cross)
     STATE["en"] = load_store(args.en, "en", enc, cross)
+    extras = []
+    for i, ep in enumerate(args.extra):
+        if ep and Path(ep).is_dir():
+            extras.append(load_store(ep, f"extra{i}" if i else "extra", enc, cross))
+    STATE["extras"] = extras
+    extra_rows = sum(e["n_rows"] for e in extras)
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(json.dumps({
         "listening": args.port,
         "startup_s": round(time.perf_counter() - t0, 1),
-        "total_passages": STATE["zh"]["n_rows"] + STATE["en"]["n_rows"],
+        "total_passages": STATE["zh"]["n_rows"] + STATE["en"]["n_rows"] + extra_rows,
     }), flush=True)
     srv.serve_forever()
 

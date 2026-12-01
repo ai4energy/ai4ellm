@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "emt-02-hybrid-storage-bms-sc-ems",
+  "title": "半实物混合微网（36 kW 光伏+30 kW 风电+24 kW 锂电+10 kW 超容）分频稳压控制",
+  "env_code": "S22",
+  "env_id": "ai4energy/power-electronics-emt/esml-emt-hil-fpga",
+  "env_name": "电力电子变流器、ESML-EMT 电磁暂态与 HIL-FPGA 半实物评测环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-混合储能高低频功率解耦",
+  "difficulty": "medium",
+  "task_type": "control",
+  "task_stage": "commissioning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Verilator / Icarus Verilog (iverilog)",
+    "Julia 1.11 (DifferentialEquations.jl)",
+    "Python 3.11 (numpy, scipy, numba)",
+    "524-power-electronics-book"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "对齐半实物微网评测拓扑（36 kW 光伏 + 30 kW 风电 + 24 kWh/24 kW 锂电 + 10 kW 超级电容），设计基于自适应一阶/滑模高通分频混合储能功率分配策略，抑制直流母线高频剧烈纹波并大幅削减锂电池高频大电流冲击循环。",
+  "inputs_spec": [
+    {
+      "path": "inputs/microgrid_36_30_24_10.yaml",
+      "format": "YAML",
+      "description": "各子单元 DC-DC 响应常数、锂电 C-rate（<=1C）限制、超容耐压（400–750 V）与 700 V 直流母线允许纹波帯。"
+    },
+    {
+      "path": "inputs/wind_pv_load_turbulence.csv",
+      "format": "CSV",
+      "description": "包含剧烈阵风与开关突卸负载的 600 s 高采样率（10 ms 步长）孤立微网功率缺额输入时序。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须精确计算超容电压实时状态（$U_{sc} \\propto \\sqrt{E_{sc}}$）并在上下极限电压区动态向锂电平滑转移稳态分量避免超容干枯耗尽。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "直流母线电压瞬态最大偏差必须压至目标值 700 V +/- 2.5% 以内。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "严禁将超过 1 Hz 高频充放抖动转嫁给磷酸铁锂电池侧。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/hybrid_sc_bess_ctrl.py",
+      "/work/out/bus_ripple_and_cycles.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：半实物混合微网（36 kW 光伏+30 kW 风电+24 kW 锂电+10 kW 超容）分频稳压控制\n- **所属环境**：`S22` 电力电子变流器、ESML-EMT 电磁暂态与 HIL-FPGA 半实物评测环境\n- **业务领域**：电网领域（电网领域-混合储能高低频功率解耦）｜**任务类型**：`control`｜**难度**：`medium`\n\n## 1. 核心能力目标\n对齐半实物微网评测拓扑（36 kW 光伏 + 30 kW 风电 + 24 kWh/24 kW 锂电 + 10 kW 超级电容），设计基于自适应一阶/滑模高通分频混合储能功率分配策略，抑制直流母线高频剧烈纹波并大幅削减锂电池高频大电流冲击循环。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/microgrid_36_30_24_10.yaml` (`YAML`): 各子单元 DC-DC 响应常数、锂电 C-rate（<=1C）限制、超容耐压（400–750 V）与 700 V 直流母线允许纹波帯。\n  - `inputs/wind_pv_load_turbulence.csv` (`CSV`): 包含剧烈阵风与开关突卸负载的 600 s 高采样率（10 ms 步长）孤立微网功率缺额输入时序。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须精确计算超容电压实时状态（$U_{sc} \\propto \\sqrt{E_{sc}}$）并在上下极限电压区动态向锂电平滑转移稳态分量避免超容干枯耗尽。\n  - **`R-02`**: 直流母线电压瞬态最大偏差必须压至目标值 700 V +/- 2.5% 以内。\n  - **`R-03`**: 严禁将超过 1 Hz 高频充放抖动转嫁给磷酸铁锂电池侧。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/hybrid_sc_bess_ctrl.py`\n  - `/work/out/bus_ripple_and_cycles.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

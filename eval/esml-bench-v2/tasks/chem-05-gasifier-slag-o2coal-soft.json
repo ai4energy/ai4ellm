@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "chem-05-gasifier-slag-o2coal-soft",
+  "title": "水煤浆气化炉壁面挂渣厚度动态软测量与氧煤比安全运行温窗在线监护",
+  "env_code": "S27",
+  "env_id": "ai4energy/coal-chemical-power/coal-chem-shift-integrated",
+  "env_name": "煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-煤气化炉安全稳定状态在线监测",
+  "difficulty": "easy",
+  "task_type": "diagnosis",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, highs, phreeqpython, scipy, scikit-learn)",
+    "Julia 1.11 (JuMP, Oxygen.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "面向高压气流床水煤浆气化炉（无法长期部署直插内部高温强腐蚀热电偶的工业核心痛点），依据耐火砖热偶背面梯度温差、合成气出炉有效气组分（CO+H2 vs CO2 微波动）及冷激水蒸发热量，实时反演重构核心熔融灰渣壁“以渣抗渣”固-液保护挂渣层安全厚度软测量并及时预判异常化渣烧砖与堵渣危机。",
+  "inputs_spec": [
+    {
+      "path": "inputs/gasifier_brick_telemetry.csv",
+      "format": "CSV",
+      "description": "10 天水煤浆气化炉水煤浆流率、氧气流速、三点嵌入式耐火砖阶梯温差及出炉 CO/H2/CO2 在线分析表。"
+    },
+    {
+      "path": "inputs/ash_fusion_and_slag_limits.yaml",
+      "format": "YAML",
+      "description": "煤灰熔点流动性温度分布（FT/ST）、耐火材料导热参数以及“烧砖 (<10 mm)” vs “结块堵口 (>55 mm)”挂渣厚度保护范围。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "壁面固/液挂渣厚度反演必须严格联立多点热流密度与固态煤灰熔点相界面（T_ash_melt）一维/柱坐标稳/瞬态传热逆方程。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须引入“合成气中 CO2 反常抬升伴随 CH4 跌落”作为辅助检验指标交叉印证炉膛内真实氧煤比与炉温过热趋势。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "对于人为注入的 3 起灰熔点剧跌熔渣蚀砖风险窗口与 2 起挂渣过厚临界堵渣风险提前检出率 == 100%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/slag_thickness_estimate.csv",
+      "/work/out/gasifier_o2coal_alerts.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：水煤浆气化炉壁面挂渣厚度动态软测量与氧煤比安全运行温窗在线监护\n- **所属环境**：`S27` 煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-煤气化炉安全稳定状态在线监测）｜**任务类型**：`diagnosis`｜**难度**：`easy`\n\n## 1. 核心能力目标\n面向高压气流床水煤浆气化炉（无法长期部署直插内部高温强腐蚀热电偶的工业核心痛点），依据耐火砖热偶背面梯度温差、合成气出炉有效气组分（CO+H2 vs CO2 微波动）及冷激水蒸发热量，实时反演重构核心熔融灰渣壁“以渣抗渣”固-液保护挂渣层安全厚度软测量并及时预判异常化渣烧砖与堵渣危机。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/gasifier_brick_telemetry.csv` (`CSV`): 10 天水煤浆气化炉水煤浆流率、氧气流速、三点嵌入式耐火砖阶梯温差及出炉 CO/H2/CO2 在线分析表。\n  - `inputs/ash_fusion_and_slag_limits.yaml` (`YAML`): 煤灰熔点流动性温度分布（FT/ST）、耐火材料导热参数以及“烧砖 (<10 mm)” vs “结块堵口 (>55 mm)”挂渣厚度保护范围。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 壁面固/液挂渣厚度反演必须严格联立多点热流密度与固态煤灰熔点相界面（T_ash_melt）一维/柱坐标稳/瞬态传热逆方程。\n  - **`R-02`**: 必须引入“合成气中 CO2 反常抬升伴随 CH4 跌落”作为辅助检验指标交叉印证炉膛内真实氧煤比与炉温过热趋势。\n  - **`R-03`**: 对于人为注入的 3 起灰熔点剧跌熔渣蚀砖风险窗口与 2 起挂渣过厚临界堵渣风险提前检出率 == 100%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/slag_thickness_estimate.csv`\n  - `/work/out/gasifier_o2coal_alerts.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

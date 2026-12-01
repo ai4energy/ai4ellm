@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hpc-06-fairshare-io-bottleneck-audit",
+  "title": "多租户集群小文件 I/O 风暴定位、突发 HDF5 聚合写入重构与公平配额审计",
+  "env_code": "S16",
+  "env_id": "ai4energy/hpc-orchestration/hpc-slurm-scicomp",
+  "env_name": "HPC/Slurm 异构科学计算编排、打包与容错调度环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-集群大规模仿真I/O瓶颈治理",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "slurm-in-docker (slurmctld/slurmd)",
+    "Apptainer / MPI (OpenMPI)",
+    "Python 3.11 (pytest, psutil, pyyaml)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在多节点电网潮流与气象蒙特卡洛并发集群共享存储仿真中，诊断由每核心每分钟产出数万碎小 CSV 文件引发的元数据服务器（MDS）雪崩阻塞，将碎小离散产出管线重构为本地内存缓存聚合周期分块 HDF5/Parquet 刷盘输出，并执行租户 Fair-Share 历史账单优先级核对。",
+  "inputs_spec": [
+    {
+      "path": "inputs/bad_smallfile_writer.py",
+      "format": "Python",
+      "description": "并发产生 8,000 个独立微型文本指标切片的原始高元数据负荷模拟产出管线源码。"
+    },
+    {
+      "path": "inputs/fairshare_usage_log.csv",
+      "format": "CSV",
+      "description": "含 4 个科研课题组过去 30 天 CPU/GPU 机时消耗与衰减半衰期规则的账户公平配额日志。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "重构聚合输出后产生的文件句柄总量与系统 MDS create/unlink 系统调用次数必须下降 >= 99%（从 8,000+ 文件合整至 <= 8 个 HDF5/Parquet 分块容器文件）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "归档数据内容、浮点精度、属性索引与样本索引与原始碎小输出文件集 100% 无损一致可随机按样本 ID 秒级读取。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "依据给定的半衰期指数衰减方程精确算出各用户最新 Slurm Fair-Share 优先级排序分数。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/aggregated_io_writer.py",
+      "/work/out/io_and_fairshare_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：多租户集群小文件 I/O 风暴定位、突发 HDF5 聚合写入重构与公平配额审计\n- **所属环境**：`S16` HPC/Slurm 异构科学计算编排、打包与容错调度环境\n- **业务领域**：电网领域（电网领域-集群大规模仿真I/O瓶颈治理）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在多节点电网潮流与气象蒙特卡洛并发集群共享存储仿真中，诊断由每核心每分钟产出数万碎小 CSV 文件引发的元数据服务器（MDS）雪崩阻塞，将碎小离散产出管线重构为本地内存缓存聚合周期分块 HDF5/Parquet 刷盘输出，并执行租户 Fair-Share 历史账单优先级核对。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/bad_smallfile_writer.py` (`Python`): 并发产生 8,000 个独立微型文本指标切片的原始高元数据负荷模拟产出管线源码。\n  - `inputs/fairshare_usage_log.csv` (`CSV`): 含 4 个科研课题组过去 30 天 CPU/GPU 机时消耗与衰减半衰期规则的账户公平配额日志。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 重构聚合输出后产生的文件句柄总量与系统 MDS create/unlink 系统调用次数必须下降 >= 99%（从 8,000+ 文件合整至 <= 8 个 HDF5/Parquet 分块容器文件）。\n  - **`R-02`**: 归档数据内容、浮点精度、属性索引与样本索引与原始碎小输出文件集 100% 无损一致可随机按样本 ID 秒级读取。\n  - **`R-03`**: 依据给定的半衰期指数衰减方程精确算出各用户最新 Slurm Fair-Share 优先级排序分数。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/aggregated_io_writer.py`\n  - `/work/out/io_and_fairshare_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

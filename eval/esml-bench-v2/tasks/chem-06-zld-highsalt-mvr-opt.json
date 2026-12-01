@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "chem-06-zld-highsalt-mvr-opt",
+  "title": "煤化工高盐浓水零排放（ZLD）多效 MVR 蒸发结晶防结垢沸点升与吨水电耗最省优化",
+  "env_code": "S27",
+  "env_id": "ai4energy/coal-chemical-power/coal-chem-shift-integrated",
+  "env_name": "煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-工业废水零排放热膜耦合节能",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, highs, phreeqpython, scipy, scikit-learn)",
+    "Julia 1.11 (JuMP, Oxygen.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在现代大型煤化工基地严苛的“水资源极限梯级回用与浓盐水零液体排放（ZLD）”要求下，建立高浓度氯化钠/硫酸钠混盐溶液的沸点升高（BPE）非线性电解质物性模型与“前置纳滤分盐+机械蒸汽再压缩（MVR）蒸发结晶”全流程能耗寻优体系，精准控制蒸发末段浓缩比避开硫酸钙硫酸钠混晶严重暴垢同时实现吨处理浓盐水电耗最低化。",
+  "inputs_spec": [
+    {
+      "path": "inputs/zld_brine_streams.yaml",
+      "format": "YAML",
+      "description": "含高 COD/高 TDS（~45,000 mg/L）煤化工反渗透浓水离子配方、MVR 离心蒸汽压气机特征曲线与纳滤分盐膜能耗边界。"
+    },
+    {
+      "path": "inputs/electrolyte_bpe_solubility.json",
+      "format": "JSON",
+      "description": "NaCl-Na2SO4-H2O 三元水盐活度沸点升（BPE）拟合数据与不同过饱和度下的防钙镁结垢清洗惩罚。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有蒸发浓缩效段压缩机所需绝热压缩温升压比必须完整加计当下浓度实算盐溶液沸点升高（BPE）+ 换热有效推动温差。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须合理分配多级 MVR 浓缩序列与分盐结晶温度点以避免高难分离混合杂盐大比例析出（分盐纯度达工业二级标准 >= 97%）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全系统纯水回收回用率须 >= 96.5% 且计算最终吨废水处理总计综合耗电量和药剂折算。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/zld_mvr_operating_point.json",
+      "/work/out/water_recovery_and_salt_split.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：煤化工高盐浓水零排放（ZLD）多效 MVR 蒸发结晶防结垢沸点升与吨水电耗最省优化\n- **所属环境**：`S27` 煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境\n- **业务领域**：水电领域（水电领域-工业废水零排放热膜耦合节能）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在现代大型煤化工基地严苛的“水资源极限梯级回用与浓盐水零液体排放（ZLD）”要求下，建立高浓度氯化钠/硫酸钠混盐溶液的沸点升高（BPE）非线性电解质物性模型与“前置纳滤分盐+机械蒸汽再压缩（MVR）蒸发结晶”全流程能耗寻优体系，精准控制蒸发末段浓缩比避开硫酸钙硫酸钠混晶严重暴垢同时实现吨处理浓盐水电耗最低化。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/zld_brine_streams.yaml` (`YAML`): 含高 COD/高 TDS（~45,000 mg/L）煤化工反渗透浓水离子配方、MVR 离心蒸汽压气机特征曲线与纳滤分盐膜能耗边界。\n  - `inputs/electrolyte_bpe_solubility.json` (`JSON`): NaCl-Na2SO4-H2O 三元水盐活度沸点升（BPE）拟合数据与不同过饱和度下的防钙镁结垢清洗惩罚。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有蒸发浓缩效段压缩机所需绝热压缩温升压比必须完整加计当下浓度实算盐溶液沸点升高（BPE）+ 换热有效推动温差。\n  - **`R-02`**: 必须合理分配多级 MVR 浓缩序列与分盐结晶温度点以避免高难分离混合杂盐大比例析出（分盐纯度达工业二级标准 >= 97%）。\n  - **`R-03`**: 全系统纯水回收回用率须 >= 96.5% 且计算最终吨废水处理总计综合耗电量和药剂折算。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/zld_mvr_operating_point.json`\n  - `/work/out/water_recovery_and_salt_split.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

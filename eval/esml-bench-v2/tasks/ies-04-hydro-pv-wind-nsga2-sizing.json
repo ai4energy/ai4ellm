@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ies-04-hydro-pv-wind-nsga2-sizing",
+  "title": "流域梯级水-抽蓄与风光多目标 NSGA-II 容量帕累托规划",
+  "env_code": "S7",
+  "env_id": "ai4energy/energy-systems/ies-planning-solver-swe",
+  "env_name": "风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-流域水风光抽蓄多目标定容",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "planning",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Julia 1.11 (JuMP, Plasmo.jl, HiGHS, Ipopt)",
+    "Python 3.11 (pyomo, scipy, pymoo)",
+    "Rust 1.80+ / cargo"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "在受限于径流季节枯丰差异的流域水风光互补系统中，采用 NSGA-II 求解经济成本与碳排放/弃水最小化 Pareto 前沿。",
+  "inputs_spec": [
+    {
+      "path": "inputs/watershed_inflow_12m.csv",
+      "format": "CSV",
+      "description": "枯水/平水/丰水年典型入库径流（m3/s）、水头库容曲线、受端负荷与风光资源序列。"
+    },
+    {
+      "path": "inputs/reservoir_limits.json",
+      "format": "JSON",
+      "description": "正常蓄水位、死水位、下泄生态基流最低限制与抽水蓄能综合效率。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有候选项方案全周期库水位必须严格保持在 [死水位, 汛限水位] 内且满足下游最小生态流量。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "帕累托集至少需包含 20 个严格互不支配的可行解，且超体积（Hypervolume）高于参考随机搜索基线。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须满足风光装机受土地可用上限与特高压通道送出最大约束。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/pareto_front.csv",
+      "/work/out/reservoir_check.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：流域梯级水-抽蓄与风光多目标 NSGA-II 容量帕累托规划\n- **所属环境**：`S7` 风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境\n- **业务领域**：水电领域（水电领域-流域水风光抽蓄多目标定容）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在受限于径流季节枯丰差异的流域水风光互补系统中，采用 NSGA-II 求解经济成本与碳排放/弃水最小化 Pareto 前沿。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/watershed_inflow_12m.csv` (`CSV`): 枯水/平水/丰水年典型入库径流（m3/s）、水头库容曲线、受端负荷与风光资源序列。\n  - `inputs/reservoir_limits.json` (`JSON`): 正常蓄水位、死水位、下泄生态基流最低限制与抽水蓄能综合效率。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有候选项方案全周期库水位必须严格保持在 [死水位, 汛限水位] 内且满足下游最小生态流量。\n  - **`R-02`**: 帕累托集至少需包含 20 个严格互不支配的可行解，且超体积（Hypervolume）高于参考随机搜索基线。\n  - **`R-03`**: 必须满足风光装机受土地可用上限与特高压通道送出最大约束。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/pareto_front.csv`\n  - `/work/out/reservoir_check.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

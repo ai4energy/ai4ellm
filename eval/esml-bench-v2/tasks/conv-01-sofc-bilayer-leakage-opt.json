@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "conv-01-sofc-bilayer-leakage-opt",
+  "title": "MIEC 双层固体氧化物电解质（SOFC）Nernst-Planck 漏电流抑制与厚度比优化",
+  "env_code": "S20",
+  "env_id": "ai4energy/advanced-conversion/sofc-fenc-ammonia-calypso",
+  "env_name": "SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-高温固体燃料电池核心材料优化",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "design",
+  "object_level": "material",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (ASE, pymatgen, cantera, scipy, numpy)",
+    "Quantum ESPRESSO (pw.x)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "根据双层混合离子电子导体（MIEC，如 GDC/YSZ）一维 Nernst-Planck-Poisson 无参电荷传输偏微分边界值方程，求解抑制电子内部漏电流并最大化开路电压与峰值功率密度的电子阻挡层最优相对厚度比。",
+  "inputs_spec": [
+    {
+      "path": "inputs/miec_bilayer_params.yaml",
+      "format": "YAML",
+      "description": "双层陶瓷电解质氧离子电导率、电子-空穴迁移率随氧分压边界指数关系、工作温度（750–850 ℃）及总电解质厚限。"
+    },
+    {
+      "path": "inputs/electrode_boundary_potentials.json",
+      "format": "JSON",
+      "description": "阳极燃料 H2/H2O 与阴极 O2 标准平衡能斯特电势参数及双界面化学势匹配参考校验点。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须精确求解跨层界面氧化学势与氧空位电化学势连续性边值问题，禁止用简化理想串联纯欧姆公式替代。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "严格保证总电子与离子电流密度守恒及全厚度沿线氧分压始终为正。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "寻优阻挡层占比时需同步输出开路电压（OCV）与 0.7 V 下功率密度对厚度比权衡曲线。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/optimal_bilayer_ratio.json",
+      "/work/out/polarization_curves.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：MIEC 双层固体氧化物电解质（SOFC）Nernst-Planck 漏电流抑制与厚度比优化\n- **所属环境**：`S20` SOFC/SOEC 多物理场、Fe-N-C MEA、氨燃机与 CALYPSO 晶体预测环境\n- **业务领域**：新能源（新能源-高温固体燃料电池核心材料优化）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n根据双层混合离子电子导体（MIEC，如 GDC/YSZ）一维 Nernst-Planck-Poisson 无参电荷传输偏微分边界值方程，求解抑制电子内部漏电流并最大化开路电压与峰值功率密度的电子阻挡层最优相对厚度比。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/miec_bilayer_params.yaml` (`YAML`): 双层陶瓷电解质氧离子电导率、电子-空穴迁移率随氧分压边界指数关系、工作温度（750–850 ℃）及总电解质厚限。\n  - `inputs/electrode_boundary_potentials.json` (`JSON`): 阳极燃料 H2/H2O 与阴极 O2 标准平衡能斯特电势参数及双界面化学势匹配参考校验点。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须精确求解跨层界面氧化学势与氧空位电化学势连续性边值问题，禁止用简化理想串联纯欧姆公式替代。\n  - **`R-02`**: 严格保证总电子与离子电流密度守恒及全厚度沿线氧分压始终为正。\n  - **`R-03`**: 寻优阻挡层占比时需同步输出开路电压（OCV）与 0.7 V 下功率密度对厚度比权衡曲线。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/optimal_bilayer_ratio.json`\n  - `/work/out/polarization_curves.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

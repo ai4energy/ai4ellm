@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "nuc-04-primary-boron-lithium-chem",
+  "title": "压水堆一回路全燃耗周期硼酸-氢氧化锂协调控制（B-Li）与注氢抑制辐射分解验证",
+  "env_code": "S18",
+  "env_id": "ai4energy/industrial-control-safety/itcc-antisurge-nuclear-waterchem",
+  "env_name": "透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-核电一回路全周期水化学协同",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "phreeqc / phreeqpython",
+    "esml-cli / OpenModelica",
+    "Python 3.11 (scipy, control, networkx, numpy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "基于压水堆一回路全燃料循环（18 个月从高硼浓度 ~1,200 ppm 逐步稀释降硼至寿期末 < 10 ppm）实际热力环境（平均冷却剂 ~305 ℃），采用 `PHREEQC` 计算并制定追踪最优碱性稳定 $\\text{pH}_{300\\text{C}}$ 带（防止包壳污垢沉积 CIPS 轴向功率偏移并阻断镍基合金腐蚀产物迁移）的 LiOH 协调投加曲线（兼顾最大锂限安全 3.5 ppm）以及溶于水抑制氧/过氧化氢自由基辐射分解所需最小加氢（DH）基准区间。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pwr_primary_boron_cycle.csv",
+      "format": "CSV",
+      "description": "540 天反应堆完整寿期每日反应性控制所需一回路硼浓度 [B]（1,200 -> 5 ppm）变化序列与核心最高表面温度边界。"
+    },
+    {
+      "path": "inputs/b_li_chemistry_bounds.yaml",
+      "format": "YAML",
+      "description": "反应堆目标热态 pH_300C 运行协调窗口（6.90–7.40 目标最优带）、最大允许 Li+ 浓度限（<= 3.5 ppm）及溶解氢安全防爆边界（25–50 cc(STP)/kg）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "任意日步长计算热态在位 `pH(300 ℃)` 必须采用真实高温聚硼酸物种（B(OH)3 与多聚硼酸根）和 LiOH 高温 PHREEQC 热力学离解模型求得！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "初期高硼期虽目标追求最佳高 pH 抑腐但也必须绝对恪守 `Li+ <= 3.5 ppm` 严苛限值以免加剧包壳氧化腐蚀。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "进入寿期后半阶段硼稀薄后应平稳控 Li 将 `pH_300C` 牢牢平贴在 7.20–7.30 黄金窗口消减镍铁腐物活化和 CIPS 风险。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/bli_coordination_540d.csv",
+      "/work/out/primary_chem_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：压水堆一回路全燃耗周期硼酸-氢氧化锂协调控制（B-Li）与注氢抑制辐射分解验证\n- **所属环境**：`S18` 透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境\n- **业务领域**：核电领域（核电领域-核电一回路全周期水化学协同）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n基于压水堆一回路全燃料循环（18 个月从高硼浓度 ~1,200 ppm 逐步稀释降硼至寿期末 < 10 ppm）实际热力环境（平均冷却剂 ~305 ℃），采用 `PHREEQC` 计算并制定追踪最优碱性稳定 $\\text{pH}_{300\\text{C}}$ 带（防止包壳污垢沉积 CIPS 轴向功率偏移并阻断镍基合金腐蚀产物迁移）的 LiOH 协调投加曲线（兼顾最大锂限安全 3.5 ppm）以及溶于水抑制氧/过氧化氢自由基辐射分解所需最小加氢（DH）基准区间。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pwr_primary_boron_cycle.csv` (`CSV`): 540 天反应堆完整寿期每日反应性控制所需一回路硼浓度 [B]（1,200 -> 5 ppm）变化序列与核心最高表面温度边界。\n  - `inputs/b_li_chemistry_bounds.yaml` (`YAML`): 反应堆目标热态 pH_300C 运行协调窗口（6.90–7.40 目标最优带）、最大允许 Li+ 浓度限（<= 3.5 ppm）及溶解氢安全防爆边界（25–50 cc(STP)/kg）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 任意日步长计算热态在位 `pH(300 ℃)` 必须采用真实高温聚硼酸物种（B(OH)3 与多聚硼酸根）和 LiOH 高温 PHREEQC 热力学离解模型求得！\n  - **`R-02`**: 初期高硼期虽目标追求最佳高 pH 抑腐但也必须绝对恪守 `Li+ <= 3.5 ppm` 严苛限值以免加剧包壳氧化腐蚀。\n  - **`R-03`**: 进入寿期后半阶段硼稀薄后应平稳控 Li 将 `pH_300C` 牢牢平贴在 7.20–7.30 黄金窗口消减镍铁腐物活化和 CIPS 风险。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/bli_coordination_540d.csv`\n  - `/work/out/primary_chem_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

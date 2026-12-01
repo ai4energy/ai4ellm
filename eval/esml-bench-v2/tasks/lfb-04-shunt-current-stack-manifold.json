@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "lfb-04-shunt-current-stack-manifold",
+  "title": "百千瓦级多节串联液流电堆流道旁路电流等效网络建模与降损结构优化",
+  "env_code": "S26",
+  "env_id": "ai4energy/long-duration-storage/flow-battery-icrfb-twin",
+  "env_name": "液流电池与长时储能混合数字孪生与电解液再平衡环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-百千瓦液流电堆旁路漏电抑制",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "component",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Julia 1.11 (JuMP, HiGHS)",
+    "Python 3.11 (scipy, casadi, numpy)",
+    "522/533-flow-battery-book"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在 60 节单池液压并联、电路串联的高电压液流电池堆内部，搭建基尔霍夫全集总分支流道电阻与电解液电导率耦合网络，定量精确求解静置/充放各工况的寄生旁路漏电流（Shunt Current）分布热耗并协同优化公共流道细径比降损。",
+  "inputs_spec": [
+    {
+      "path": "inputs/stack_60cells_manifold.json",
+      "format": "JSON",
+      "description": "60 节串联电堆极板电压参数、分支微流道与主歧管截面尺寸、强酸性电解液电导率与泵送流体最大允许总压头边界。"
+    },
+    {
+      "path": "inputs/electrolyte_viscosity_limits.yaml",
+      "format": "YAML",
+      "description": "电解液粘度-电导随温度密度物性边界及流道层流压损最大密封承受压强阈值。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "旁路漏电流网络必须满足每个流体交叉节点电流代数和等于 0 及所有网格压降之和等于 0 的精确线性/非线性电路守恒法则。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "降损寻优收窄歧管内径时，必须联合计算液流流体阻力层流压降增升对应的泵功增耗，严禁只降漏电而把管径压细到泵压爆表！"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "要求求得兼顾“漏电发热损耗 + 水力循环泵耗”联合寄生总损失极小化的帕累托最优分支微流道长径比参数。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/shunt_current_distribution.csv",
+      "/work/out/optimal_manifold_dims.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：百千瓦级多节串联液流电堆流道旁路电流等效网络建模与降损结构优化\n- **所属环境**：`S26` 液流电池与长时储能混合数字孪生与电解液再平衡环境\n- **业务领域**：电网领域（电网领域-百千瓦液流电堆旁路漏电抑制）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在 60 节单池液压并联、电路串联的高电压液流电池堆内部，搭建基尔霍夫全集总分支流道电阻与电解液电导率耦合网络，定量精确求解静置/充放各工况的寄生旁路漏电流（Shunt Current）分布热耗并协同优化公共流道细径比降损。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/stack_60cells_manifold.json` (`JSON`): 60 节串联电堆极板电压参数、分支微流道与主歧管截面尺寸、强酸性电解液电导率与泵送流体最大允许总压头边界。\n  - `inputs/electrolyte_viscosity_limits.yaml` (`YAML`): 电解液粘度-电导随温度密度物性边界及流道层流压损最大密封承受压强阈值。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 旁路漏电流网络必须满足每个流体交叉节点电流代数和等于 0 及所有网格压降之和等于 0 的精确线性/非线性电路守恒法则。\n  - **`R-02`**: 降损寻优收窄歧管内径时，必须联合计算液流流体阻力层流压降增升对应的泵功增耗，严禁只降漏电而把管径压细到泵压爆表！\n  - **`R-03`**: 要求求得兼顾“漏电发热损耗 + 水力循环泵耗”联合寄生总损失极小化的帕累托最优分支微流道长径比参数。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/shunt_current_distribution.csv`\n  - `/work/out/optimal_manifold_dims.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

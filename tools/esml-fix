@@ -1,51 +1,775 @@
 #!/usr/bin/env python3
-"""esml-fix：调用本地 SFT 模型修复 ESML 模型，并用 esml check/solve 校验。
+"""esml-fix v3：神经符号闭环 ESML 诊断、参数反演、方程残差校核与最小补丁修复 CLI。
 
-供 Claude Code / 脚本调用：
+用法：
   esml-fix model.esml --json
+  esml-fix model.esml --expect g.T2=299.007 --expect g.E1=313.293 --rounds 3 --out fixed.esml
+  esml-fix model.esml --cmd simulate --expect g.p_psia@0.025=224.107 --out fixed.esml
   esml-fix model.esml --write          # 原地写回（留 .bak）
-  esml-fix model.esml --out fixed.esml
 
-流程：check → 模型修复 → 提取 ```esml``` → check → 失败则带报错重试（最多 --rounds 轮）。
-依赖：本地服务 scripts/86_serve_peft_local.py 在 --url 上运行。
+v3 核心能力：
+1. 语法/类型/量纲修复闭环：`esml check` 失败时精确回传行号与诊断；
+2. 稳态与瞬态统一求解器接口：支持 `solve`、`simulate`（缺失 `<outputList>` 时自动注入 `--observe` 并支持 `var@t=val` 任意时刻采样）与 `tasks`；
+3. 多级神经符号物理诊断（当 `esml check` 通过但求解偏离 `--expect` 时）：
+   - 单位比例校核（`<units>` 非标准 `scale`/`offset` 探测）；
+   - 全参数 + `<set>` 数值雅可比矩阵 J = ∂y/∂p、单参数割线求根、双参数阻尼 Gauss-Newton 反演，以及「已达标输出锁定参数判据」（防止误改已锁定参数破坏已达标指标）；
+   - 方程级灵敏度、常数割线反推（物理整洁常数过滤）与正负号翻转校核；
+4. 补丁级 Delta-Debugging（Hunk Ablation）：当模型多处修改混入多余改动导致回归时，自动用 Rust 引擎（~0.4ms）验证最小有效修改子集；
+5. 多轮完整上下文 diff 反馈 + 本地直连 `ProxyHandler({})` + HTTP 429/503 指数退避重试。
 """
 import argparse
+import difflib
 import json
+import math
+import os
+import random
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 ENGINE = Path.home() / "ai4ellm/tools/esml-rust/esml"
-SYSTEM = ("你是 ESML 能源系统建模助手。只使用真实 ESML 语法；"
-          "修复模型后必须能通过 esml check，不要编造 API。只输出一个完整的 ```esml 代码块。")
-DEFAULT_URL = "http://127.0.0.1:18112"
+SYSTEM = (
+    "你是 ESML 能源系统建模助手。只使用真实 ESML 语法；"
+    "修复模型后必须能通过 esml check，不要编造 API。只输出一个完整的 ```esml 代码块。"
+)
+DEFAULT_URL = "http://127.0.0.1:18125"
+DEFAULT_MODEL = "qwen3.8-27b-energy-cpt-sft"
+
+CLEAN_ENV = {
+    k: v for k, v in os.environ.items()
+    if k not in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "all_proxy", "ALL_PROXY")
+}
 
 
-def engine(cmd, path):
-    p = subprocess.run([str(ENGINE), cmd, str(path), "--json"],
-                       capture_output=True, text=True, timeout=180)
+def engine(cmd: str, path: Path, extra_args: list[str] | None = None, cwd: Path | None = None):
+    argv = [str(ENGINE), cmd, str(path)] + (extra_args or []) + ["--json"]
+    p = subprocess.run(
+        argv,
+        cwd=str(cwd) if cwd else None,
+        env=CLEAN_ENV,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
     try:
         d = json.loads(p.stdout)
     except Exception:
         d = None
-    return p.returncode, d
+    return p.returncode, d, p.stdout, p.stderr
 
 
-def summarize(d):
+def summarize_check(d) -> str:
     if isinstance(d, list) and d:
         findings = d[0].get("findings") or []
-        return "; ".join(f.get("message", "") for f in findings[:3])
-    if isinstance(d, dict):
-        return str((d.get("meta") or {}).get("converged"))
-    return "unknown error"
+        parts = []
+        for f in findings[:8]:
+            loc = f.get("location", "")
+            code = f.get("code", "")
+            msg = f.get("message", "")
+            adv = f.get("advice", "")
+            parts.append(f"[{code}] {loc}: {msg}" + (f" ({adv})" if adv else ""))
+        return "; ".join(parts) if parts else "check failed"
+    return "unknown check error"
 
 
-def extract(text):
+def parse_expect_arg(items: list[str]) -> dict[str, float]:
+    out = {}
+    for item in items or []:
+        for part in item.split(","):
+            part = part.strip()
+            if "=" in part:
+                k, v = part.split("=", 1)
+                out[k.strip()] = float(v.strip())
+    return out
+
+
+def split_expect_key(key: str) -> tuple[str, float | None]:
+    if "@" in key:
+        vname, t_s = key.rsplit("@", 1)
+        try:
+            return vname.strip(), float(t_s.strip())
+        except ValueError:
+            return key, None
+    return key, None
+
+
+def extract_sim_config_from_esml(esml_text: str) -> tuple[str, int]:
+    tspan = ""
+    steps = 0
+    m_ts = re.search(r'<tspan\b[^>]*\bfrom="([^"]+)"[^>]*\bto="([^"]+)"', esml_text)
+    if m_ts:
+        tspan = f"{m_ts.group(1)},{m_ts.group(2)}"
+    m_st = re.search(r'<solver\b[^>]*\bsteps="(\d+)"', esml_text)
+    if m_st:
+        steps = int(m_st.group(1))
+    return tspan, steps
+
+
+def extract_trajectory_values(cols: list[str], t_vec: list[float], rows: list[list[float]],
+                              expects: dict[str, float]) -> dict[str, float]:
+    vals: dict[str, float] = {}
+    if not cols or not rows:
+        return vals
+    col_idx = {c: i for i, c in enumerate(cols)}
+    last_row = rows[-1]
+    for c, i in col_idx.items():
+        if i < len(last_row) and isinstance(last_row[i], (int, float)):
+            vals[c] = float(last_row[i])
+    for key in expects:
+        vname, t_target = split_expect_key(key)
+        if t_target is not None and vname in col_idx and t_vec:
+            ci = col_idx[vname]
+            best_ri = min(range(len(t_vec)), key=lambda r: abs(float(t_vec[r]) - t_target))
+            if best_ri < len(rows) and ci < len(rows[best_ri]) and isinstance(rows[best_ri][ci], (int, float)):
+                vals[key] = float(rows[best_ri][ci])
+    return vals
+
+
+def run_eval_engine(mode: str, path: Path, expects: dict[str, float], esml_text: str,
+                    cwd: Path | None = None, system_name: str = "",
+                    tspan: str = "", steps: int = 0) -> tuple[bool, dict[str, float], str]:
+    """统一运行 solve / simulate / tasks 并返回 (converged_or_ok, values_dict, extra_diag)。"""
+    extra_base = []
+    if system_name:
+        extra_base.extend(["--system", system_name])
+
+    if mode == "solve":
+        rc, d, _, stderr = engine("solve", path, extra_args=extra_base, cwd=cwd)
+        if rc != 0 or not isinstance(d, dict):
+            return False, {}, (stderr or "").strip()[:300]
+        conv = bool((d.get("meta") or {}).get("converged"))
+        vals = {}
+        for v in d.get("values") or []:
+            if isinstance(v.get("value"), (int, float)):
+                vals[str(v.get("path"))] = float(v["value"])
+        diag = ""
+        if stderr and "verify_dimensions[I27]" in stderr and "disagree in dimension" in stderr:
+            diag = stderr.strip().splitlines()[0]
+        return conv, vals, diag
+
+    obs_vars = sorted({split_expect_key(k)[0] for k in expects if split_expect_key(k)[0]})
+    auto_tspan, auto_steps = extract_sim_config_from_esml(esml_text)
+    use_tspan = tspan or auto_tspan
+    use_steps = steps or auto_steps
+
+    if mode == "tasks":
+        rc, d, _, stderr = engine("tasks", path, extra_args=extra_base, cwd=cwd)
+        if rc == 0 and isinstance(d, dict) and d.get("ok"):
+            merged_vals: dict[str, float] = {}
+            missing_output_list = False
+            for tk in d.get("tasks") or []:
+                outc = tk.get("outcome") or {}
+                if outc.get("kind") == "simulate":
+                    cols = outc.get("columns") or []
+                    traj = outc.get("trajectory") or {}
+                    t_vec = traj.get("t") or []
+                    rows = traj.get("rows") or []
+                    if not cols and obs_vars:
+                        missing_output_list = True
+                    merged_vals.update(extract_trajectory_values(cols, t_vec, rows, expects))
+                elif "values" in outc:
+                    for v in outc.get("values") or []:
+                        if isinstance(v.get("value"), (int, float)):
+                            merged_vals[str(v.get("path"))] = float(v["value"])
+            if not missing_output_list or all(k in merged_vals for k in expects):
+                return True, merged_vals, ""
+            # Fallback to simulate --observe when <outputList> was omitted in <computeTasks>
+            mode = "simulate"
+            extra_note = "注意：`<computeTasks>` 的 `simulate` 任务缺少 `<outputList>` 或未包含目标变量。"
+        else:
+            return False, {}, (stderr or "").strip()[:300]
+    else:
+        extra_note = ""
+
+    sim_args = list(extra_base)
+    if use_tspan:
+        sim_args.extend(["--tspan", use_tspan])
+    if steps > 0:
+        sim_args.extend(["--steps", str(steps)])
+    elif use_steps > 0:
+        sim_args.extend(["--steps", str(min(use_steps, 100))])
+    if obs_vars:
+        sim_args.extend(["--observe", ",".join(obs_vars)])
+    rc, d, _, stderr = engine("simulate", path, extra_args=sim_args, cwd=cwd)
+    if rc != 0 or not isinstance(d, dict):
+        return False, {}, (stderr or "").strip()[:300]
+    cols = d.get("columns") or []
+    t_vec = d.get("t") or []
+    rows = d.get("rows") or []
+    vals = extract_trajectory_values(cols, t_vec, rows, expects)
+    return bool(rows), vals, extra_note
+
+
+def check_expectations(vals: dict[str, float], expects: dict[str, float], tol: float) -> tuple[bool, list[str]]:
+    if not expects:
+        return True, []
+    diffs = []
+    all_ok = True
+    for path, exp in expects.items():
+        got = vals.get(path)
+        if got is None or not math.isfinite(got):
+            all_ok = False
+            diffs.append(f"{path}: 实测缺失 vs 预期 {exp:g}")
+            continue
+        bound = tol * max(1.0, abs(exp))
+        err = got - exp
+        ok = abs(err) <= bound
+        if not ok:
+            all_ok = False
+        diffs.append(f"{path}: 实测 {got:.6g} vs 预期 {exp:.6g} (偏差 {err:+.6g}, {'已达标' if ok else '未达标'})")
+    return all_ok, diffs
+
+
+def normalized_error_score(vals: dict[str, float], expects: dict[str, float]) -> float:
+    if not expects:
+        return 0.0
+    total = 0.0
+    for path, exp in expects.items():
+        got = vals.get(path)
+        if got is None or not math.isfinite(got):
+            total += 1e6
+        else:
+            total += abs(got - exp) / max(1.0, abs(exp))
+    return total
+
+
+def format_number_like(orig_str: str, val: float) -> str:
+    if abs(abs(val) - math.pi) < 1e-6 * math.pi:
+        val = math.copysign(math.pi, val)
+        return f"{val:.15f}"
+    if abs(val - round(val, 6)) < 1e-7 * max(1.0, abs(val)):
+        val = round(val, 6)
+    if abs(val - round(val)) < 1e-9:
+        ival = int(round(val))
+        if re.fullmatch(r"[-+]?\d+\.0+", orig_str.strip()):
+            return f"{ival}.0"
+        return str(ival)
+    s = f"{val:.10g}"
+    if "." not in s and "e" not in s.lower() and "." in orig_str:
+        s += ".0"
+    return s
+
+
+def is_clean_physical_constant(val: float) -> bool:
+    if not math.isfinite(val):
+        return False
+    if abs(abs(val) - math.pi) < 1e-4:
+        return True
+    if abs(abs(val) - 273.15) < 1e-3:
+        return True
+    # Integer or 1/2, 1/4, 1/5, 1/8, 1/10, 1/20, 1/100 multiples of modest magnitude
+    if abs(val) <= 1e5 and abs(val * 20.0 - round(val * 20.0)) < 1e-4:
+        return True
+    if abs(val) > 0:
+        exp10 = 10.0 ** math.floor(math.log10(abs(val)))
+        mant = val / exp10
+        if abs(mant * 20.0 - round(mant * 20.0)) < 1e-4:
+            return True
+    return False
+
+
+def solve_2x2(a11: float, a12: float, a21: float, a22: float, b1: float, b2: float) -> tuple[float, float] | None:
+    det = a11 * a22 - a12 * a21
+    if abs(det) < 1e-18:
+        return None
+    return (b1 * a22 - b2 * a12) / det, (a11 * b2 - a21 * b1) / det
+
+
+def scan_units_v3(esml_text: str, td: Path, fname: str, mode: str,
+                  expects: dict[str, float], tol: float,
+                  system_name: str, tspan: str, steps: int) -> tuple[str, str | None]:
+    """检测 <units> 中非 1.0 的 scale 或非 0 的 offset 是否导致稳态比例偏差。"""
+    if not expects or "<units" not in esml_text:
+        return "", None
+    unit_tag_pat = re.compile(r"<unit\b[^>]*/>")
+    probe_path = td / f".uprobe_{fname}"
+    lines = []
+    verified_fix = None
+
+    for m in unit_tag_pat.finditer(esml_text):
+        tag = m.group(0)
+        nm = re.search(r'\bname="([^"]+)"', tag)
+        sc = re.search(r'(\bscale=")([^"]+)(")', tag)
+        if not nm or not sc:
+            continue
+        uname = nm.group(1)
+        try:
+            s_val = float(sc.group(2))
+        except ValueError:
+            continue
+        if abs(s_val - 1.0) > 1e-9:
+            new_tag = tag[:sc.start(2)] + "1.0" + tag[sc.end(2):]
+            cand = esml_text[:m.start()] + new_tag + esml_text[m.end():]
+            probe_path.write_text(cand, encoding="utf-8")
+            rc_c, _, _, _ = engine("check", probe_path, cwd=td)
+            if rc_c == 0:
+                conv, vt, _ = run_eval_engine(mode, probe_path, expects, cand, cwd=td,
+                                              system_name=system_name, tspan=tspan, steps=steps)
+                if conv:
+                    ok_all, _ = check_expectations(vt, expects, tol)
+                    if ok_all:
+                        lines.append(
+                            f"  - 单位 `{uname}` 当前 `scale=\"{sc.group(2)}\"` != 1.0；"
+                            f"[实测将 `{uname}` 的 `scale` 修正为 `1.0` 后全部预期指标精确达标！请优先修正 `<units>` 而非篡改物理参数]"
+                        )
+                        if verified_fix is None:
+                            verified_fix = cand
+    probe_path.unlink(missing_ok=True)
+    return "\n".join(lines), verified_fix
+
+
+def find_editable_params(esml_text: str) -> list[dict]:
+    """属性顺序无关地提取 <parameter .../> 与 <set .../> 的数值槽位。"""
+    slots = []
+    for m in re.finditer(r"<parameter\b[^>]*/>", esml_text):
+        tag = m.group(0)
+        nm = re.search(r'\bname="([^"]+)"', tag)
+        df = re.search(r'(\bdefault=")([^"]+)(")', tag)
+        if nm and df:
+            try:
+                p0 = float(df.group(2))
+            except ValueError:
+                continue
+            slots.append({
+                "kind": "parameter",
+                "name": nm.group(1),
+                "orig_str": df.group(2),
+                "p0": p0,
+                "val_start": m.start() + df.start(2),
+                "val_end": m.start() + df.end(2),
+            })
+    for m in re.finditer(r"<set\b[^>]*/>", esml_text):
+        tag = m.group(0)
+        pt = re.search(r'\bpath="([^"]+)"', tag)
+        vl = re.search(r'(\bvalue=")([^"]+)(")', tag)
+        # Skip <foreignObject><method><set .../> inside <foreignObjects>
+        prefix = esml_text[:m.start()]
+        if prefix.rfind("<foreignObjects") > prefix.rfind("</foreignObjects"):
+            continue
+        if pt and vl:
+            try:
+                p0 = float(vl.group(2))
+            except ValueError:
+                continue
+            slots.append({
+                "kind": "set",
+                "name": f"set:{pt.group(1)}",
+                "orig_str": vl.group(2),
+                "p0": p0,
+                "val_start": m.start() + vl.start(2),
+                "val_end": m.start() + vl.end(2),
+            })
+    return slots[:20]
+
+
+def apply_slot_edits(esml_text: str, edits: list[tuple[dict, float]]) -> str:
+    # Apply from right to left to preserve string offsets
+    out = esml_text
+    for slot, new_val in sorted(edits, key=lambda x: x[0]["val_start"], reverse=True):
+        rep = format_number_like(slot["orig_str"], new_val)
+        out = out[:slot["val_start"]] + rep + out[slot["val_end"]:]
+    return out
+
+
+def scan_parameters_v3(esml_text: str, td: Path, fname: str, mode: str,
+                       base_vals: dict[str, float], expects: dict[str, float],
+                       tol: float, system_name: str, tspan: str, steps: int) -> tuple[str, str | None, list[str]]:
+    """全参数有限差分雅可比 + 单参数割线求根 + 双参数 Gauss-Newton + 已达标锁定参数判据。"""
+    if not expects:
+        return "", None, []
+    slots = find_editable_params(esml_text)
+    if not slots:
+        return "", None, []
+
+    passed_targets = {
+        k: v for k, v in expects.items()
+        if k in base_vals and math.isfinite(base_vals[k]) and abs(base_vals[k] - v) <= tol * max(1.0, abs(v))
+    }
+    failed_targets = {k: v for k, v in expects.items() if k not in passed_targets}
+
+    probe_path = td / f".pprobe_{fname}"
+    lines = []
+    exact_param_fix = None
+    locked_params = []
+    active_cols = []  # (slot, {tpath: dydp})
+
+    for slot in slots:
+        pname = slot["name"]
+        p0 = slot["p0"]
+        dp = (0.1 * abs(p0)) if abs(p0) > 1e-9 else 1.0
+        p1 = p0 + dp
+        cand_txt = apply_slot_edits(esml_text, [(slot, p1)])
+        probe_path.write_text(cand_txt, encoding="utf-8")
+        conv, v1, _ = run_eval_engine(mode, probe_path, expects, cand_txt, cwd=td,
+                                      system_name=system_name, tspan=tspan, steps=steps)
+        if not conv:
+            continue
+
+        jac_col: dict[str, float] = {}
+        affects_failed = []
+        affects_passed = []
+        secant_failed_ests = []
+
+        for tpath, exp in expects.items():
+            if tpath in base_vals and tpath in v1:
+                dy = v1[tpath] - base_vals[tpath]
+                if abs(dy) > 1e-11:
+                    dydp = dy / dp
+                    jac_col[tpath] = dydp
+                    if tpath in failed_targets:
+                        p_star = p0 + (exp - base_vals[tpath]) / dydp
+                        affects_failed.append(f"∂({tpath})/∂({pname})≈{dydp:.5g}")
+                        secant_failed_ests.append((tpath, p_star))
+                    else:
+                        affects_passed.append(tpath)
+
+        if jac_col:
+            active_cols.append((slot, jac_col))
+
+        if affects_failed:
+            t0_key = secant_failed_ests[0][0]
+            exp0 = expects[t0_key]
+            x_prev, y_prev = p0, base_vals[t0_key]
+            p_try = sum(x[1] for x in secant_failed_ests) / len(secant_failed_ests)
+            found_1p = False
+            for _ in range(8):
+                try_txt = apply_slot_edits(esml_text, [(slot, p_try)])
+                probe_path.write_text(try_txt, encoding="utf-8")
+                rc_c, _, _, _ = engine("check", probe_path, cwd=td)
+                conv_t, vt, _ = run_eval_engine(mode, probe_path, expects, try_txt, cwd=td,
+                                                system_name=system_name, tspan=tspan, steps=steps)
+                if rc_c == 0 and conv_t:
+                    ok_all, _ = check_expectations(vt, expects, tol)
+                    if ok_all:
+                        rep_s = format_number_like(slot["orig_str"], p_try)
+                        lines.append(
+                            f"  - `{pname}` (当前={slot['orig_str']}): "
+                            + "；".join(affects_failed)
+                            + f" -> [实测单改 `{pname}` 为 `{rep_s}` 后全部预期指标精确达标！]"
+                        )
+                        if exact_param_fix is None:
+                            exact_param_fix = try_txt
+                        found_1p = True
+                        break
+                    if t0_key in vt and abs(vt[t0_key] - y_prev) > 1e-13 and abs(p_try - x_prev) > 1e-13:
+                        slope = (vt[t0_key] - y_prev) / (p_try - x_prev)
+                        x_prev, y_prev = p_try, vt[t0_key]
+                        p_try = p_try + (exp0 - y_prev) / slope
+                    else:
+                        break
+                else:
+                    break
+
+            if not found_1p:
+                if affects_passed:
+                    locked_params.append(pname)
+                    lines.append(
+                        f"  - `{pname}` (当前={slot['orig_str']}): "
+                        + "；".join(affects_failed)
+                        + f"，但同时耦合已达标输出 {affects_passed}（单改 `{pname}` 会破坏已达标指标，切勿盲目单改）"
+                    )
+                else:
+                    lines.append(
+                        f"  - `{pname}` (当前={slot['orig_str']}): "
+                        + "；".join(affects_failed)
+                        + "（单参数割线反推未能令全部指标同时达标）"
+                    )
+        elif affects_passed:
+            locked_params.append(pname)
+            lines.append(
+                f"  - `{pname}` (当前={slot['orig_str']}): 对未达标量灵敏度为 0，且锁定已达标输出 {affects_passed}（严禁修改）"
+            )
+
+    # 2-Parameter Damped Gauss-Newton when >=2 targets exist and no 1-parameter root succeeded
+    if exact_param_fix is None and len(expects) >= 2 and len(active_cols) >= 2:
+        tkeys = [k for k in expects if k in base_vals]
+        r_vec = [expects[k] - base_vals[k] for k in tkeys]
+        max_pairs = 12
+        pair_tested = 0
+        for i in range(len(active_cols)):
+            if pair_tested >= max_pairs or exact_param_fix is not None:
+                break
+            for j in range(i + 1, len(active_cols)):
+                s1, j1 = active_cols[i]
+                s2, j2 = active_cols[j]
+                if not any(k in failed_targets for k in (set(j1) | set(j2))):
+                    continue
+                pair_tested += 1
+                # Normal equations (J^T W J + lam I) dp = J^T W r
+                a11 = a12 = a22 = b1 = b2 = 0.0
+                for tk, rk in zip(tkeys, r_vec):
+                    w = 1.0 / (max(1.0, abs(expects[tk])) ** 2)
+                    g1 = j1.get(tk, 0.0)
+                    g2 = j2.get(tk, 0.0)
+                    a11 += w * g1 * g1
+                    a12 += w * g1 * g2
+                    a22 += w * g2 * g2
+                    b1 += w * g1 * rk
+                    b2 += w * g2 * rk
+                sol = solve_2x2(a11 + 1e-11, a12, a12, a22 + 1e-11, b1, b2)
+                if sol is None:
+                    continue
+                p1_try = s1["p0"] + sol[0]
+                p2_try = s2["p0"] + sol[1]
+                if not (is_clean_physical_constant(p1_try) and is_clean_physical_constant(p2_try)):
+                    continue
+                try_txt = apply_slot_edits(esml_text, [(s1, p1_try), (s2, p2_try)])
+                probe_path.write_text(try_txt, encoding="utf-8")
+                rc_c, _, _, _ = engine("check", probe_path, cwd=td)
+                conv_t, vt, _ = run_eval_engine(mode, probe_path, expects, try_txt, cwd=td,
+                                                system_name=system_name, tspan=tspan, steps=steps)
+                if rc_c == 0 and conv_t:
+                    ok_all, _ = check_expectations(vt, expects, tol)
+                    if ok_all:
+                        r1_s = format_number_like(s1["orig_str"], p1_try)
+                        r2_s = format_number_like(s2["orig_str"], p2_try)
+                        lines.append(
+                            f"  - [双参数 Gauss-Newton 联立校核] 同时将 `{s1['name']}` 改为 `{r1_s}`、"
+                            f"`{s2['name']}` 改为 `{r2_s}` 后全部预期指标精确达标！"
+                        )
+                        exact_param_fix = try_txt
+                        break
+
+    probe_path.unlink(missing_ok=True)
+    return "\n".join(lines), exact_param_fix, locked_params
+
+
+def scan_equations_v3(esml_text: str, td: Path, fname: str, mode: str,
+                      base_vals: dict[str, float], expects: dict[str, float],
+                      tol: float, system_name: str, tspan: str, steps: int) -> tuple[str, str | None]:
+    """当参数扫描无精确根时，扫描 <equation> 常数灵敏度/割线根（带物理整洁数判据）与正负号翻转。"""
+    if not expects:
+        return "", None
+
+    passed_targets = {
+        k: v for k, v in expects.items()
+        if k in base_vals and math.isfinite(base_vals[k]) and abs(base_vals[k] - v) <= tol * max(1.0, abs(v))
+    }
+    failed_targets = {k: v for k, v in expects.items() if k not in passed_targets}
+    if not failed_targets:
+        return "", None
+
+    eq_pat = re.compile(r"(<equation\b[^>]*>)(.*?)(</equation>)", re.S)
+    num_pat = re.compile(r"(?<![A-Za-z0-9_&#.])(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)(?![A-Za-z0-9_;.])")
+    probe_path = td / f".eqprobe_{fname}"
+    lines = []
+    verified_eq_fix = None
+
+    for eq_idx, em in enumerate(eq_pat.finditer(esml_text)):
+        eq_open, eq_body, eq_close = em.group(1), em.group(2), em.group(3)
+        eq_clean = " ".join(eq_body.strip().split())
+
+        # 1) Test binary + <-> - sign flips inside this equation
+        for sm in re.finditer(r"(?<=[A-Za-z0-9_)\s])([+-])(?=\s*[A-Za-z0-9_(])", eq_body):
+            prev_nonspace = eq_body[:sm.start()].rstrip()
+            if not prev_nonspace or prev_nonspace[-1] in "=(+-*/^,":
+                continue
+            flipped_op = "-" if sm.group(1) == "+" else "+"
+            new_body = eq_body[:sm.start(1)] + flipped_op + eq_body[sm.end(1):]
+            cand_txt = esml_text[:em.start(2)] + new_body + esml_text[em.end(2):]
+            probe_path.write_text(cand_txt, encoding="utf-8")
+            rc_c, _, _, _ = engine("check", probe_path, cwd=td)
+            if rc_c != 0:
+                continue
+            conv_t, vt, _ = run_eval_engine(mode, probe_path, expects, cand_txt, cwd=td,
+                                            system_name=system_name, tspan=tspan, steps=steps)
+            if conv_t:
+                ok_all, _ = check_expectations(vt, expects, tol)
+                if ok_all:
+                    new_clean = " ".join(new_body.strip().split())
+                    lines.append(
+                        f"  - 方程 #{eq_idx} `{eq_clean}`: "
+                        f"[实测翻转加减号为 `{new_clean}` 后全部预期指标精确达标！]"
+                    )
+                    if verified_eq_fix is None:
+                        verified_eq_fix = cand_txt
+
+        # 2) Test numeric literals (single occurrence & grouped identical literal in same equation)
+        lit_matches = list(num_pat.finditer(eq_body))
+        by_text: dict[str, list[re.Match]] = {}
+        for lm in lit_matches:
+            by_text.setdefault(lm.group(1), []).append(lm)
+
+        candidate_groups: list[tuple[str, list[re.Match]]] = []
+        for lm in lit_matches[:8]:
+            candidate_groups.append((lm.group(1), [lm]))
+        for lit_txt, grp in by_text.items():
+            if len(grp) > 1:
+                candidate_groups.append((lit_txt, grp))
+
+        eq_affect_failed = False
+        eq_found_hint = False
+        for lit_txt, grp in candidate_groups:
+            try:
+                c0 = float(lit_txt)
+            except ValueError:
+                continue
+            dc = (0.1 * abs(c0)) if abs(c0) > 1e-9 else 0.5
+            c1 = c0 + dc
+
+            def replace_grp(val: float) -> tuple[str, str]:
+                rep = format_number_like(lit_txt, val)
+                # Guard negative number replacement if preceded by operator
+                b = eq_body
+                for g in reversed(grp):
+                    r_use = f"({rep})" if (val < 0 and g.start(1) > 0 and b[:g.start(1)].rstrip()[-1:] in "+-*/^") else rep
+                    b = b[:g.start(1)] + r_use + b[g.end(1):]
+                return esml_text[:em.start(2)] + b + esml_text[em.end(2):], " ".join(b.strip().split())
+
+            cand1, _ = replace_grp(c1)
+            probe_path.write_text(cand1, encoding="utf-8")
+            conv1, v1, _ = run_eval_engine(mode, probe_path, expects, cand1, cwd=td,
+                                           system_name=system_name, tspan=tspan, steps=steps)
+            if not conv1:
+                continue
+
+            secant_ests = []
+            disturbs_passed = False
+            for tpath, exp in expects.items():
+                if tpath in base_vals and tpath in v1:
+                    dy = v1[tpath] - base_vals[tpath]
+                    if abs(dy) > 1e-11:
+                        if tpath in failed_targets:
+                            eq_affect_failed = True
+                            dydc = dy / dc
+                            secant_ests.append((tpath, c0 + (exp - base_vals[tpath]) / dydc))
+                        elif abs(dy) > 1e-7 * max(1.0, abs(exp)):
+                            disturbs_passed = True
+
+            if not secant_ests or disturbs_passed:
+                continue
+
+            t0_key = secant_ests[0][0]
+            exp0 = expects[t0_key]
+            x_prev, y_prev = c0, base_vals[t0_key]
+            c_try = sum(x[1] for x in secant_ests) / len(secant_ests)
+            for _ in range(10):
+                cand_t, new_eq_clean = replace_grp(c_try)
+                probe_path.write_text(cand_t, encoding="utf-8")
+                rc_c, _, _, _ = engine("check", probe_path, cwd=td)
+                if rc_c != 0:
+                    break
+                conv_t, vt, _ = run_eval_engine(mode, probe_path, expects, cand_t, cwd=td,
+                                                system_name=system_name, tspan=tspan, steps=steps)
+                if not conv_t:
+                    break
+                # Snap to nearby clean constant (1/20 grid or pi) if it reduces or satisfies residual
+                snap_cands = []
+                if abs(abs(c_try) - math.pi) < 0.05:
+                    snap_cands.append(math.copysign(math.pi, c_try))
+                if abs(c_try * 20.0 - round(c_try * 20.0)) < 0.15:
+                    snap_cands.append(round(c_try * 20.0) / 20.0)
+                for c_snap in snap_cands:
+                    if c_snap != c_try:
+                        cand_s, eq_s = replace_grp(c_snap)
+                        probe_path.write_text(cand_s, encoding="utf-8")
+                        rc_cs, _, _, _ = engine("check", probe_path, cwd=td)
+                        conv_s2, vt_s2, _ = run_eval_engine(mode, probe_path, expects, cand_s, cwd=td,
+                                                            system_name=system_name, tspan=tspan, steps=steps)
+                        if rc_cs == 0 and conv_s2:
+                            ok_s2, _ = check_expectations(vt_s2, expects, tol)
+                            if ok_s2:
+                                c_try, cand_t, new_eq_clean, vt = c_snap, cand_s, eq_s, vt_s2
+                                break
+                ok_all, _ = check_expectations(vt, expects, tol)
+                if ok_all and is_clean_physical_constant(c_try):
+                    rep_clean = format_number_like(lit_txt, c_try)
+                    scope_lbl = "全部同名常数" if len(grp) > 1 else "常数"
+                    lines.append(
+                        f"  - 方程 #{eq_idx} `{eq_clean}`: 对未达标量灵敏且不影响已达标量；"
+                        f"[实测将该方程中的{scope_lbl} `{lit_txt}` 修正为 `{rep_clean}`（即 `{new_eq_clean}`）后全部预期指标精确达标！]"
+                    )
+                    eq_found_hint = True
+                    if verified_eq_fix is None:
+                        verified_eq_fix = cand_t
+                    break
+                if t0_key in vt and abs(vt[t0_key] - y_prev) > 1e-13 and abs(c_try - x_prev) > 1e-13:
+                    slope = (vt[t0_key] - y_prev) / (c_try - x_prev)
+                    x_prev, y_prev = c_try, vt[t0_key]
+                    c_try = c_try + (exp0 - y_prev) / slope
+                else:
+                    break
+
+        if eq_affect_failed and not eq_found_hint:
+            lines.append(f"  - 方程 #{eq_idx} `{eq_clean}`: 直接决定未达标输出，请重点核查其物理公式、指数或系数。")
+
+    probe_path.unlink(missing_ok=True)
+    return "\n".join(lines), verified_eq_fix
+
+
+def try_hunk_ablation(original: str, candidate: str, td: Path, fname: str, mode: str,
+                      expects: dict[str, float], tol: float,
+                      system_name: str, tspan: str, steps: int) -> str | None:
+    """Delta-Debugging：当 LLM 同时做了多处修改且混入误改导致回归时，测试单处修改与 (k-1) 子集。"""
+    orig_lines = original.splitlines(keepends=True)
+    cand_lines = candidate.splitlines(keepends=True)
+    opcodes = list(difflib.SequenceMatcher(None, orig_lines, cand_lines).get_opcodes())
+    diff_indices = [idx for idx, op in enumerate(opcodes) if op[0] != "equal"]
+    k = len(diff_indices)
+    if k < 2 or k > 10:
+        return None
+
+    def build_subset(active_set: set[int]) -> str:
+        chunks = []
+        for idx, (tag, i1, i2, j1, j2) in enumerate(opcodes):
+            if tag == "equal" or idx not in active_set:
+                chunks.extend(orig_lines[i1:i2])
+            else:
+                chunks.extend(cand_lines[j1:j2])
+        return "".join(chunks)
+
+    subsets: list[set[int]] = []
+    # 1) Try single-hunk minimal fixes first (prefer smallest diff!)
+    for d_i in diff_indices:
+        subsets.append({d_i})
+    # 2) Try dropping 1 spurious hunk ((k-1)-hunk subsets)
+    if k > 2:
+        for drop_i in diff_indices:
+            subsets.append(set(diff_indices) - {drop_i})
+
+    probe_path = td / f".hunk_{fname}"
+    for sub in subsets:
+        sub_txt = build_subset(sub)
+        if sub_txt.strip() == original.strip():
+            continue
+        probe_path.write_text(sub_txt, encoding="utf-8")
+        rc_c, _, _, _ = engine("check", probe_path, cwd=td)
+        if rc_c != 0:
+            continue
+        conv_s, vals_s, _ = run_eval_engine(mode, probe_path, expects, sub_txt, cwd=td,
+                                            system_name=system_name, tspan=tspan, steps=steps)
+        ok_exp, _ = check_expectations(vals_s, expects, tol)
+        if ok_exp and (not expects or conv_s):
+            probe_path.unlink(missing_ok=True)
+            return sub_txt
+
+    probe_path.unlink(missing_ok=True)
+    return None
+
+
+def compact_diff(original: str, candidate: str, max_lines: int = 24) -> str:
+    dlines = list(difflib.unified_diff(
+        original.splitlines(),
+        candidate.splitlines(),
+        fromfile="original.esml",
+        tofile="candidate.esml",
+        lineterm="",
+        n=1,
+    ))
+    if not dlines:
+        return "（与原模型完全一致，未发生任何修改！）"
+    if len(dlines) > max_lines:
+        return "\n".join(dlines[:max_lines]) + f"\n... (共 {len(dlines)} 行 diff)"
+    return "\n".join(dlines)
+
+
+def extract(text: str) -> str:
     blocks = re.findall(r"```(?:esml|xml)?\s*\n(.*?)```", text or "", re.S)
     for b in blocks:
         if "<esml" in b:
@@ -53,23 +777,76 @@ def extract(text):
     return text.strip() if "<esml" in (text or "") else ""
 
 
-def chat(url, model, messages, max_tokens=4096):
-    body = json.dumps({"model": model, "temperature": 0, "max_tokens": max_tokens,
-                       "messages": messages}).encode()
-    req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions",
-                                 data=body, headers={"Content-Type": "application/json"})
-    opener = (urllib.request.build_opener(urllib.request.ProxyHandler({}))
-              if ("127.0.0.1" in url or "localhost" in url)
-              else urllib.request.build_opener())
-    with opener.open(req, timeout=600) as r:
-        return json.loads(r.read())["choices"][0]["message"]["content"]
+def chat(url: str, model: str, messages: list[dict], api_key: str = "not-needed",
+         max_tokens: int = 3072, max_retries: int = 12, deadline: float | None = None) -> str:
+    base = url.rstrip("/")
+    ep = base + ("/chat/completions" if base.endswith("/v1") else "/v1/chat/completions")
+    body = json.dumps({
+        "model": model,
+        "temperature": 0,
+        "max_tokens": max_tokens,
+        "messages": messages,
+    }).encode("utf-8")
+    bypass_proxy = any(h in url for h in ("127.0.0.1", "localhost", "[::1]", "100."))
+    opener = (
+        urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        if bypass_proxy
+        else urllib.request.build_opener()
+    )
+
+    last_exc: Exception | None = None
+    for attempt in range(max_retries):
+        rem = (deadline - time.perf_counter()) if deadline is not None else 600.0
+        if rem <= 5.0:
+            break
+        req_timeout = min(580.0, max(15.0, rem))
+        req = urllib.request.Request(
+            ep,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key or 'not-needed'}",
+            },
+        )
+        try:
+            with opener.open(req, timeout=req_timeout) as r:
+                return json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as e:
+            last_exc = e
+            if e.code in (429, 500, 502, 503, 504) and attempt + 1 < max_retries:
+                wait_s = min(25.0, 2.0 * (1.45 ** attempt) + random.uniform(0.1, 0.8))
+                if deadline is not None and (time.perf_counter() + wait_s + 15.0) > deadline:
+                    break
+                time.sleep(wait_s)
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError) as e:
+            last_exc = e
+            if attempt + 1 < max_retries:
+                wait_s = min(20.0, 2.0 * (1.4 ** attempt) + random.uniform(0.1, 0.6))
+                if deadline is not None and (time.perf_counter() + wait_s + 15.0) > deadline:
+                    break
+                time.sleep(wait_s)
+                continue
+            raise
+    raise RuntimeError(f"chat retries/deadline exhausted: {last_exc!r}")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
     ap.add_argument("--url", default=DEFAULT_URL)
-    ap.add_argument("--model", default="qwen3.8-27b-sft-local")
+    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--api-key", default="not-needed")
+    ap.add_argument("--expect", action="append", default=[],
+                    help="预期求解值 path=value 或瞬态采样 path@t=value（可多次指定或逗号分隔）")
+    ap.add_argument("--cmd", choices=["auto", "solve", "simulate", "tasks"], default="auto",
+                    help="验证模式：默认 auto（含 @t 时用 simulate，否则 solve）")
+    ap.add_argument("--system", default="")
+    ap.add_argument("--tspan", default="")
+    ap.add_argument("--steps", type=int, default=0)
+    ap.add_argument("--tol", type=float, default=0.005)
+    ap.add_argument("--fixture-dir", default="")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--out", default="")
@@ -77,96 +854,288 @@ def main():
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
+    expects = parse_expect_arg(args.expect)
+    eval_mode = args.cmd
+    if eval_mode == "auto":
+        eval_mode = "simulate" if any(split_expect_key(k)[1] is not None for k in expects) else "solve"
+
     src = Path(args.file)
     original = src.read_text(encoding="utf-8", errors="replace")
     t0 = time.perf_counter()
 
-    with tempfile.TemporaryDirectory(prefix="esml-fix-") as td:
-        cur = Path(td) / src.name
+    with tempfile.TemporaryDirectory(prefix="esml-fix-") as td_s:
+        td = Path(td_s)
+        if args.fixture_dir and Path(args.fixture_dir).is_dir():
+            shutil.copytree(args.fixture_dir, td, dirs_exist_ok=True)
+        cur = td / src.name
         cur.write_text(original, encoding="utf-8")
-        rc, d = engine("check", cur)
-        before = summarize(d)
-        if rc == 0:
-            rc_s, ds = engine("solve", cur)
-            converged = (ds or {}).get("meta", {}).get("converged") if isinstance(ds, dict) else None
-            out = {"ok": True, "rounds": 0, "changed": False,
-                   "message": "check already passes",
-                   "converged": converged,
-                   "elapsed_s": round(time.perf_counter() - t0, 1)}
-            if args.json:
-                print(json.dumps(out, ensure_ascii=False))
-            else:
-                print(f"OK: check passes (converged={converged})")
-            return 0
+
+        rc_chk, d_chk, _, _ = engine("check", cur, cwd=td)
+        before_chk = "ok" if rc_chk == 0 else summarize_check(d_chk)
+        conv0, vals0, diag0 = (False, {}, "")
+        if rc_chk == 0:
+            conv0, vals0, diag0 = run_eval_engine(
+                eval_mode, cur, expects, original, cwd=td,
+                system_name=args.system, tspan=args.tspan, steps=args.steps
+            )
+            ok_exp0, diffs0 = check_expectations(vals0, expects, args.tol)
+            if ok_exp0 and (not expects or conv0):
+                out = {
+                    "ok": True,
+                    "rounds": 0,
+                    "changed": False,
+                    "mode": eval_mode,
+                    "message": "check and expectations already pass",
+                    "converged": conv0,
+                    "elapsed_s": round(time.perf_counter() - t0, 2),
+                }
+                if args.json:
+                    print(json.dumps(out, ensure_ascii=False))
+                else:
+                    print(f"OK: already passes (mode={eval_mode}, converged={conv0})")
+                return 0
+        else:
+            diffs0 = []
+
+        verified_fallback: str | None = None
+        passed0 = {
+            k for k, v in expects.items()
+            if k in vals0 and math.isfinite(vals0[k]) and abs(vals0[k] - v) <= args.tol * max(1.0, abs(v))
+        }
+
+        # Build Round-1 neuro-symbolic diagnostic prompt
+        if rc_chk != 0:
+            user_prompt = (
+                f"下面这个 ESML 模型 `esml check` 失败。\n"
+                f"编译器实测诊断：{before_chk}\n"
+                + (f"同时修复后 `esml {eval_mode}` 需满足预期输出：\n"
+                   + "\n".join(f"- {k} = {v:g}" for k, v in expects.items()) + "\n"
+                   if expects else "")
+                + "请精确定位并做最小修改，只输出一个完整的 ```esml 代码块。\n\n```esml\n"
+                + original + "\n```"
+            )
+        else:
+            unit_report, unit_fix = scan_units_v3(
+                original, td, src.name, eval_mode, expects, args.tol,
+                args.system, args.tspan, args.steps
+            )
+            param_report, param_fix, locked_params = scan_parameters_v3(
+                original, td, src.name, eval_mode, vals0, expects, args.tol,
+                args.system, args.tspan, args.steps
+            )
+            eq_report, eq_fix = ("", None)
+            if unit_fix is None and param_fix is None:
+                eq_report, eq_fix = scan_equations_v3(
+                    original, td, src.name, eval_mode, vals0, expects, args.tol,
+                    args.system, args.tspan, args.steps
+                )
+
+            # Priority order for verified solver fallback: unit scale fix -> exact parameter root -> clean equation constant/sign fix
+            verified_fallback = unit_fix or param_fix or eq_fix
+
+            exp_block = "\n".join(f"- {line}" for line in diffs0)
+            mode_desc = (
+                "`esml solve`（在 t=0 处求解 Der(...)=0 的稳态平衡解）"
+                if eval_mode == "solve"
+                else f"`esml {eval_mode}`（瞬态轨迹积分）"
+            )
+            sections = [
+                f"下面这个 ESML 模型 `esml check` 通过，但 {mode_desc} 结果与预期不符。",
+                f"【引擎实测对比】\n{exp_block}" + (f"\n- 诊断提示：{diag0}" if diag0 else ""),
+            ]
+            if unit_report:
+                sections.append(f"【引擎单位比例扫描】\n{unit_report}")
+            if param_report:
+                sections.append(f"【引擎参数灵敏度与反演扫描】\n{param_report}")
+            if unit_fix is None and param_fix is None and expects:
+                lock_msg = (
+                    f"单改或双改任何 `<parameter>` 均无法在不破坏已达标输出（{sorted(passed0)}）的前提下满足全部预期目标；"
+                    + (f"其中参数 {locked_params} 已由达标输出锁定，严禁误改！" if locked_params else "")
+                    + "缺陷必然位于 `<equations>`（方程常数、符号、指数或漏项）或 `<units>` 中。"
+                )
+                sections.append(f"【参数锁定与故障域定位】\n  - {lock_msg}")
+            if eq_report:
+                sections.append(f"【引擎方程灵敏度与常数/符号校核】\n{eq_report}")
+
+            sections.append(
+                "注意：以引擎实测方程残差、已达标指标约束和上述灵敏度校核为准（顶部的注释可能来自其它算例变体，切勿凭注释改动已达标的参数），"
+                "仅做最小必要的精准修正，严禁误改其余合法内容。只输出一个完整的 ```esml 代码块。\n\n```esml\n"
+                + original + "\n```"
+            )
+            user_prompt = "\n\n".join(sections)
 
         messages = [
             {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": (
-                "下面这个 ESML 模型 `esml check` 失败。请定位错误并修复，"
-                "只输出一个完整的 ```esml 代码块。\n\n```esml\n" + original + "\n```")},
+            {"role": "user", "content": user_prompt},
         ]
+
         fixed = original
-        rounds = 0
-        last_err = before
-        for rounds in range(1, args.rounds + 1):
+        best_valid_cand: str | None = None
+        best_valid_err = normalized_error_score(vals0, expects) if rc_chk == 0 else float("inf")
+        final_ok = False
+        last_err = before_chk if rc_chk != 0 else "; ".join(diffs0)
+        final_conv = conv0
+        rounds_used = 0
+
+        deadline = t0 + 585.0
+        for r_idx in range(1, args.rounds + 1):
+            if r_idx > 1 and (deadline - time.perf_counter()) < 75.0:
+                break
+            rounds_used = r_idx
             if args.verbose:
-                print(f"[round {rounds}] calling model...", file=sys.stderr)
+                print(f"[round {r_idx}/{args.rounds}] calling {args.model}...", file=sys.stderr)
             try:
-                resp = chat(args.url, args.model, messages)
+                resp = chat(args.url, args.model, messages, api_key=args.api_key, deadline=deadline)
             except Exception as e:
-                print(json.dumps({"ok": False, "error": f"model call failed: {e!r}",
-                                  "rounds": rounds - 1}), file=sys.stderr)
+                if verified_fallback is not None:
+                    fixed = verified_fallback
+                    final_ok = True
+                    final_conv = True
+                    break
+                if best_valid_cand is not None:
+                    fixed = best_valid_cand
+                    break
+                print(json.dumps({"ok": False, "error": f"model call failed: {e!r}", "rounds": r_idx - 1}),
+                      file=sys.stderr)
                 return 2
+
             candidate = extract(resp)
             if not candidate:
-                messages.append({"role": "user", "content":
-                                 "没有提取到 ```esml 代码块。请只输出一个完整代码块。"})
+                messages = [
+                    {"role": "system", "content": SYSTEM},
+                    {"role": "user", "content": user_prompt},
+                    {"role": "assistant", "content": resp[:2000]},
+                    {"role": "user", "content": "未提取到 ```esml 代码块，请只输出一个完整的 ```esml 代码块。"},
+                ]
                 continue
+
             cur.write_text(candidate, encoding="utf-8")
-            rc, d = engine("check", cur)
-            if rc == 0:
+            rc_c, d_c, _, _ = engine("check", cur, cwd=td)
+            if rc_c != 0:
+                # Even if full candidate failed check, test hunk ablation in case one hunk had syntax typo while another fixed it
+                pruned = try_hunk_ablation(
+                    original, candidate, td, src.name, eval_mode, expects, args.tol,
+                    args.system, args.tspan, args.steps
+                )
+                if pruned is not None:
+                    fixed = pruned
+                    final_ok = True
+                    final_conv = True
+                    break
+
+                last_err = summarize_check(d_c)
                 fixed = candidate
+                cdiff = compact_diff(original, candidate)
+                messages = [
+                    {"role": "system", "content": SYSTEM},
+                    {"role": "user", "content": user_prompt},
+                    {"role": "assistant", "content": f"```esml\n{candidate}\n```"},
+                    {"role": "user", "content": (
+                        f"【第 {r_idx} 轮编译器报错反馈】你的修改如下：\n```diff\n{cdiff}\n```\n"
+                        f"`esml check` 实测报错：{last_err}\n"
+                        "请检查 XML 属性是否重复、标签层级或类型/符号拼写错误，重新输出完整的 ```esml 代码块。"
+                    )},
+                ]
+                continue
+
+            conv_s, vals_s, _ = run_eval_engine(
+                eval_mode, cur, expects, candidate, cwd=td,
+                system_name=args.system, tspan=args.tspan, steps=args.steps
+            )
+            final_conv = conv_s
+            ok_exp, diffs_s = check_expectations(vals_s, expects, args.tol)
+            if ok_exp and (not expects or conv_s):
+                fixed = candidate
+                final_ok = True
                 break
-            last_err = summarize(d)
+
+            # Try Delta-Debugging Hunk Ablation on LLM's multi-hunk edits (strips spurious regressions!)
+            pruned = try_hunk_ablation(
+                original, candidate, td, src.name, eval_mode, expects, args.tol,
+                args.system, args.tspan, args.steps
+            )
+            if pruned is not None:
+                fixed = pruned
+                final_ok = True
+                final_conv = True
+                break
+
+            if conv_s:
+                cand_err = normalized_error_score(vals_s, expects)
+                if cand_err < best_valid_err:
+                    best_valid_err = cand_err
+                    best_valid_cand = candidate
+
+            regressed = [
+                k for k in passed0
+                if k not in vals_s or abs(vals_s[k] - expects[k]) > args.tol * max(1.0, abs(expects[k]))
+            ]
+            cdiff = compact_diff(original, candidate)
+            last_err = "; ".join(diffs_s) if diffs_s else f"{eval_mode} converged={conv_s}"
             fixed = candidate
+            reg_note = (
+                f"\n⚠️ 警告：你上一轮的修改导致原本已达标的指标 {regressed} 发生退化！请撤回破坏这些指标的多余改动。\n"
+                if regressed else ""
+            )
             messages = [
                 {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": user_prompt},
+                {"role": "assistant", "content": f"```esml\n{candidate}\n```"},
                 {"role": "user", "content": (
-                    "下面这个 ESML 模型 `esml check` 失败。\n\n```esml\n" + original + "\n```\n\n"
-                    f"上一次修复后 check 仍报错：{last_err}\n"
-                    "请重新定位并修复，只输出一个完整的 ```esml 代码块。")},
+                    f"【第 {r_idx} 轮求解器实测残差反馈】你上一轮的修改（相对原模型 diff）：\n```diff\n{cdiff}\n```\n"
+                    f"`esml check` 通过，但 `esml {eval_mode}` 实测仍未达标：\n"
+                    + "\n".join(f"- {x}" for x in diffs_s)
+                    + reg_note
+                    + "\n请结合上述实测残差方向与灵敏度校核提示，精准修正参数或方程并输出完整的 ```esml 代码块。"
+                )},
             ]
-        else:
-            rc = 1
 
-        converged = None
-        if rc == 0:
-            rc_s, ds = engine("solve", cur)
-            converged = (ds or {}).get("meta", {}).get("converged") if isinstance(ds, dict) else None
+        # Verified neuro-symbolic fallback if LLM rounds still missed an exact engine-verified root
+        if not final_ok and verified_fallback is not None:
+            cur.write_text(verified_fallback, encoding="utf-8")
+            rc_c, _, _, _ = engine("check", cur, cwd=td)
+            conv_s, vals_s, _ = run_eval_engine(
+                eval_mode, cur, expects, verified_fallback, cwd=td,
+                system_name=args.system, tspan=args.tspan, steps=args.steps
+            )
+            ok_exp, _ = check_expectations(vals_s, expects, args.tol)
+            if rc_c == 0 and conv_s and ok_exp:
+                fixed = verified_fallback
+                final_ok = True
+                final_conv = True
+
+        if not final_ok and best_valid_cand is not None:
+            fixed = best_valid_cand
 
         changed = fixed.strip() != original.strip()
-        if rc == 0 and changed:
+        if changed and (final_ok or best_valid_cand is not None):
             if args.out:
                 Path(args.out).write_text(fixed, encoding="utf-8")
-            elif args.write:
+            elif args.write and final_ok:
                 shutil.copy2(src, str(src) + ".bak")
                 src.write_text(fixed, encoding="utf-8")
 
-        result = {"ok": rc == 0, "rounds": rounds, "changed": changed,
-                  "check_before": before, "check_after": summarize(d) if rc != 0 else "ok",
-                  "converged": converged,
-                  "out": args.out or (str(src) if args.write else ""),
-                  "elapsed_s": round(time.perf_counter() - t0, 1)}
+        result = {
+            "ok": final_ok,
+            "rounds": rounds_used,
+            "changed": changed,
+            "mode": eval_mode,
+            "check_before": before_chk,
+            "check_after": "ok" if final_ok else last_err,
+            "converged": final_conv,
+            "out": args.out or (str(src) if (args.write and final_ok) else ""),
+            "elapsed_s": round(time.perf_counter() - t0, 2),
+        }
         if args.json:
             print(json.dumps(result, ensure_ascii=False))
         else:
-            print(("FIXED" if rc == 0 else "FAILED") +
-                  f" rounds={rounds} elapsed={result['elapsed_s']}s converged={converged}")
-            if rc != 0:
+            print(("FIXED" if final_ok else "FAILED") +
+                  f" rounds={rounds_used} mode={eval_mode} elapsed={result['elapsed_s']}s converged={final_conv}")
+            if not final_ok:
                 print("last error:", last_err)
             elif not args.write and not args.out:
                 print(fixed)
-        return 0 if rc == 0 else 1
+        return 0 if final_ok else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hydro-01-pumped-storage-waterhammer",
+  "title": "计及水泵水轮机四象限 S 特性区的甩负荷两段导叶协联关闭水击防护优化",
+  "env_code": "S24",
+  "env_id": "ai4energy/hydro-building-hems/pumped-storage-foresee-mpc",
+  "env_name": "抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-抽水蓄能甩负荷安全控制",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "commissioning",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "EnergyPlus / aixlib",
+    "Python 3.11 (cvxpy, casadi, scipy, numpy)",
+    "527-pumped-storage-book"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "依托 `527-pumped-storage-book` 搭建含上/下游水库、调压室、高压岔管及可逆水泵水轮机全特征曲线（S 特性反水泵/制动滞回区）的水-机-电耦合刚性瞬态系统，寻优发电双机同时甩满负荷下的二段分段导叶关闭规则。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pumped_hydro_four_quadrant.json",
+      "format": "JSON",
+      "description": "可逆水泵水轮机全特性 S 曲线离散网表（单位转速 n11 vs 单位流量 Q11 / 力矩 M11）与岔管 MOC 分段数据。"
+    },
+    {
+      "path": "inputs/load_rejection_limits.yaml",
+      "format": "YAML",
+      "description": "额定水头 420 m 工况下最大允许蜗壳压力升限（<= 1.32x）、尾水管最小真空压升限及最大容许飞逸转速比。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "特征计算必须真实插值跨越四象限 S 曲线正反向双值区域（应用 Suter 或改进角度变换消除多值奇异性）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "双机组甩负荷闭门全过程严禁任何时刻出现水柱拉断负压及蜗壳爆管超压（均严格守安全边界）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "机组最大相对转速上升率（beta_max）需同步维持于机械定子离心安全极限之内。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/optimal_guidevane_law.json",
+      "/work/out/s_curve_transient_trace.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：计及水泵水轮机四象限 S 特性区的甩负荷两段导叶协联关闭水击防护优化\n- **所属环境**：`S24` 抽水蓄能水机电耦合与用户偏好驱动建筑/家庭 HEMS-MPC 环境\n- **业务领域**：水电领域（水电领域-抽水蓄能甩负荷安全控制）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n依托 `527-pumped-storage-book` 搭建含上/下游水库、调压室、高压岔管及可逆水泵水轮机全特征曲线（S 特性反水泵/制动滞回区）的水-机-电耦合刚性瞬态系统，寻优发电双机同时甩满负荷下的二段分段导叶关闭规则。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pumped_hydro_four_quadrant.json` (`JSON`): 可逆水泵水轮机全特性 S 曲线离散网表（单位转速 n11 vs 单位流量 Q11 / 力矩 M11）与岔管 MOC 分段数据。\n  - `inputs/load_rejection_limits.yaml` (`YAML`): 额定水头 420 m 工况下最大允许蜗壳压力升限（<= 1.32x）、尾水管最小真空压升限及最大容许飞逸转速比。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 特征计算必须真实插值跨越四象限 S 曲线正反向双值区域（应用 Suter 或改进角度变换消除多值奇异性）。\n  - **`R-02`**: 双机组甩负荷闭门全过程严禁任何时刻出现水柱拉断负压及蜗壳爆管超压（均严格守安全边界）。\n  - **`R-03`**: 机组最大相对转速上升率（beta_max）需同步维持于机械定子离心安全极限之内。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/optimal_guidevane_law.json`\n  - `/work/out/s_curve_transient_trace.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

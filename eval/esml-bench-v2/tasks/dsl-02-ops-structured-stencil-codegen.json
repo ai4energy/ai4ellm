@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "dsl-02-ops-structured-stencil-codegen",
+  "title": "OPS 结构化网格 Stencil 内核向 OpenMP SIMD 并行 C 代码自动生成",
+  "env_code": "S15",
+  "env_id": "ai4energy/scientific-dsl/sicp-ops-op2-compiler",
+  "env_name": "科学计算 DSL、解释器与网格并行代码生成（SICP + OPS/OP2）环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-结构网格SIMD并行代码生成",
+  "difficulty": "medium",
+  "task_type": "compilation",
+  "task_stage": "design",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Julia 1.11 (Symbolics.jl, ForwardDiff.jl, LLVM)",
+    "Python 3.11 (pymbolic, ctypes/cffi, pytest)",
+    "g++ / OpenMP / CMake",
+    "OPS / OP2 Stencil Runtime Stub"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "编写前端编译器将高层数学离散格式 DSL 自动编译生成 OPS 风格（SoA 内存布局 + SIMD 向量化 + Halo 边界保护）C++/OpenMP 高性能内核。",
+  "inputs_spec": [
+    {
+      "path": "inputs/stencil_2d_heat_convection.json",
+      "format": "JSON",
+      "description": "五点/九点二维热对流扩散高阶格式算子声明及基准初始/边界阵列维度。"
+    },
+    {
+      "path": "inputs/scalar_reference_arrays.npz",
+      "format": "NPZ",
+      "description": "256x256 与 512x512 网格下无向量化串行标准参考输出数组及线程扩缩基准计时。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "生成 C++ 内核必须零编译警告通过 `-O3 -fopenmp -march=native` 编译及 AddressSanitizer 越界零错误。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "禁止存在数据竞争条件，多核 OpenMP 归约累加值与单线程基线相比相对误差 < 1.0e-12。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "支持任意 2D/3D 给定 Halo 宽度的通配网格维度参数化，严禁硬编码固定网格尺度。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/ops_codegen.py",
+      "/work/out/generated_kernel.cpp",
+      "/work/out/perf_scaling.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：OPS 结构化网格 Stencil 内核向 OpenMP SIMD 并行 C 代码自动生成\n- **所属环境**：`S15` 科学计算 DSL、解释器与网格并行代码生成（SICP + OPS/OP2）环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-结构网格SIMD并行代码生成）｜**任务类型**：`compilation`｜**难度**：`medium`\n\n## 1. 核心能力目标\n编写前端编译器将高层数学离散格式 DSL 自动编译生成 OPS 风格（SoA 内存布局 + SIMD 向量化 + Halo 边界保护）C++/OpenMP 高性能内核。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/stencil_2d_heat_convection.json` (`JSON`): 五点/九点二维热对流扩散高阶格式算子声明及基准初始/边界阵列维度。\n  - `inputs/scalar_reference_arrays.npz` (`NPZ`): 256x256 与 512x512 网格下无向量化串行标准参考输出数组及线程扩缩基准计时。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 生成 C++ 内核必须零编译警告通过 `-O3 -fopenmp -march=native` 编译及 AddressSanitizer 越界零错误。\n  - **`R-02`**: 禁止存在数据竞争条件，多核 OpenMP 归约累加值与单线程基线相比相对误差 < 1.0e-12。\n  - **`R-03`**: 支持任意 2D/3D 给定 Halo 宽度的通配网格维度参数化，严禁硬编码固定网格尺度。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/ops_codegen.py`\n  - `/work/out/generated_kernel.cpp`\n  - `/work/out/perf_scaling.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```cpp```、```json```、```python``` 围栏并确保完整闭合）。"
+}

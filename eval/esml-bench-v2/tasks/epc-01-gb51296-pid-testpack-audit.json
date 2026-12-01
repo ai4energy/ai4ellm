@@ -1,0 +1,59 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "epc-01-gb51296-pid-testpack-audit",
+  "title": "对接 GB/T 51296 的大型化工 EPC 试压包管道位号与 P&ID 逻辑一致性自动校审",
+  "env_code": "S25",
+  "env_id": "ai4energy/process-factory/epc-pid-steam-opt",
+  "env_name": "大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-EPC数字化交付校审",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "design",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (control, scipy, pyomo, highs, networkx, lxml)",
+    "esml-cli / OpenModelica"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "解析脱敏化工装置 P&ID 元数据连接图、KKS/工厂对象编码字典与管道试压包清单，自动检出位号断链、介质等级跳跃与盲板阀门漏标错误。",
+  "inputs_spec": [
+    {
+      "path": "inputs/pid_graph_metadata.json",
+      "format": "JSON",
+      "description": "依据 GB/T 51296 结构的智能 P&ID 管线网络、阀门隔离属性与设计压力-介质等级列表。"
+    },
+    {
+      "path": "inputs/testpack_schedule.csv",
+      "format": "CSV",
+      "description": "45 个工程试压包包含管段索引、设计试验压差与隔离边界元件清单。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有相邻管段发生压力等级/管道材质突变处必须存在显式规格分界标识（Spec Break）且不能混入不兼容腐蚀介质。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "试压包封闭边界必须完全由隔离盲板、闭死阀门或管帽闭合，严禁将在线仪表/减压调节阀当作高压试压封堵境界。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "所有元件 KKS/对象位号必须遵循唯一树形父子归属且零孤立断链。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/pid_audit_defects.json",
+      "/work/out/testpack_closure_check.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：对接 GB/T 51296 的大型化工 EPC 试压包管道位号与 P&ID 逻辑一致性自动校审\n- **所属环境**：`S25` 大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-EPC数字化交付校审）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n解析脱敏化工装置 P&ID 元数据连接图、KKS/工厂对象编码字典与管道试压包清单，自动检出位号断链、介质等级跳跃与盲板阀门漏标错误。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/pid_graph_metadata.json` (`JSON`): 依据 GB/T 51296 结构的智能 P&ID 管线网络、阀门隔离属性与设计压力-介质等级列表。\n  - `inputs/testpack_schedule.csv` (`CSV`): 45 个工程试压包包含管段索引、设计试验压差与隔离边界元件清单。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有相邻管段发生压力等级/管道材质突变处必须存在显式规格分界标识（Spec Break）且不能混入不兼容腐蚀介质。\n  - **`R-02`**: 试压包封闭边界必须完全由隔离盲板、闭死阀门或管帽闭合，严禁将在线仪表/减压调节阀当作高压试压封堵境界。\n  - **`R-03`**: 所有元件 KKS/对象位号必须遵循唯一树形父子归属且零孤立断链。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/pid_audit_defects.json`\n  - `/work/out/testpack_closure_check.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

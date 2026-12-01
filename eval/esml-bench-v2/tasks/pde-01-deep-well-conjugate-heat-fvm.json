@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "pde-01-deep-well-conjugate-heat-fvm",
+  "title": "中深层同轴套管地热井二维轴对称共轭传热 FVM 求解与网格收敛",
+  "env_code": "S14",
+  "env_id": "ai4energy/scientific-cfd/multimethod-pde-solvers",
+  "env_name": "多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-深层井筒共轭传热求解",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "modeling",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM / SU2 / FiPy / SfePy / PyFR",
+    "Julia 1.11 (jFvmCfd.jl)",
+    "gfortran / Python 3.11 (numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "采用有限体积法（FVM）求解深井环空流动工质对流-管壁导热-近井岩土非稳态共轭传热偏微分方程，通过网格无关性验证。",
+  "inputs_spec": [
+    {
+      "path": "inputs/deep_well_params.yaml",
+      "format": "YAML",
+      "description": "井深 2,500 m、套管尺寸、地温梯度（3.0 ℃/100 m）、岩土导热率及工质物性。"
+    },
+    {
+      "path": "inputs/fipy_or_openfoam_case/",
+      "format": "Directory",
+      "description": "基础边界配置与 1 年连续取热模拟工况要求。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须完成至少 3 套疏密不同径向-轴向网格（Grid1/2/3）收敛比对，GCI 离散误差须 < 1.5%。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "管壁流固交界面必须遵守热通量连续条件，禁止直接忽略保温内管热阻。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "系统能量平衡（工质净取热量 vs 岩土柱热亏空）相对残差 < 0.5%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/grid_convergence_gci.json",
+      "/work/out/radial_temp_field_365d.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：中深层同轴套管地热井二维轴对称共轭传热 FVM 求解与网格收敛\n- **所属环境**：`S14` 多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-深层井筒共轭传热求解）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n采用有限体积法（FVM）求解深井环空流动工质对流-管壁导热-近井岩土非稳态共轭传热偏微分方程，通过网格无关性验证。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/deep_well_params.yaml` (`YAML`): 井深 2,500 m、套管尺寸、地温梯度（3.0 ℃/100 m）、岩土导热率及工质物性。\n  - `inputs/fipy_or_openfoam_case/` (`Directory`): 基础边界配置与 1 年连续取热模拟工况要求。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须完成至少 3 套疏密不同径向-轴向网格（Grid1/2/3）收敛比对，GCI 离散误差须 < 1.5%。\n  - **`R-02`**: 管壁流固交界面必须遵守热通量连续条件，禁止直接忽略保温内管热阻。\n  - **`R-03`**: 系统能量平衡（工质净取热量 vs 岩土柱热亏空）相对残差 < 0.5%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/grid_convergence_gci.json`\n  - `/work/out/radial_temp_field_365d.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

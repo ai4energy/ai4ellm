@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "carb-01-four-market-coupled-opt",
+  "title": "电-碳-气-绿证四市场耦合园区多能联合出清与 75%+ 减碳基准验证",
+  "env_code": "S11",
+  "env_id": "ai4energy/carbon-compliance/zero-carbon-park-audit",
+  "env_name": "零碳智慧园区双碳核算、四市场耦合与国标合规审查环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-电碳绿证多市场协同",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Python 3.11 (pyomo, highs, networkx, jsonschema, pandas)",
+    "502-carbon-book Benchmark"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "建立统筹电力现货与中长期、天然气管输、碳配额（CCER/CEA 阶梯价）与绿色电力证书（GEC）双向抵扣机理的园区联合出清模型，实测复现降碳 >= 75%（对标 79.63%）与用能综合降本 >= 7.0%（对标 8.17%）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/four_market_boundaries.yaml",
+      "format": "YAML",
+      "description": "园区风光电/电制氢/燃气轮机特性，以及电价、气价、阶梯碳交易区间与绿证（GEC）市场出清限价与核销折算 rules。"
+    },
+    {
+      "path": "inputs/park_seasonal_loads.csv",
+      "format": "CSV",
+      "description": "代表典型季节多能源冷热电气负荷与基础碳基准排放量对比参考数据。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须遵守国家政策环境权益防双重计算红线：同一单位可再生电量不得在绿证 GEC 收益与 CCER 碳核减中同时重复索赔。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "碳交易费用必须采用分档位阶梯超配额惩罚递增机制，而非固定单一平均碳价。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "在全部冷热电气能源供给 100% 平衡的前提下对比单一电力市场基准验证协同双赢幅度。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/four_market_clearing.json",
+      "/work/out/cost_carbon_breakdown.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：电-碳-气-绿证四市场耦合园区多能联合出清与 75%+ 减碳基准验证\n- **所属环境**：`S11` 零碳智慧园区双碳核算、四市场耦合与国标合规审查环境\n- **业务领域**：能源新业态（能源新业态-电碳绿证多市场协同）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n建立统筹电力现货与中长期、天然气管输、碳配额（CCER/CEA 阶梯价）与绿色电力证书（GEC）双向抵扣机理的园区联合出清模型，实测复现降碳 >= 75%（对标 79.63%）与用能综合降本 >= 7.0%（对标 8.17%）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/four_market_boundaries.yaml` (`YAML`): 园区风光电/电制氢/燃气轮机特性，以及电价、气价、阶梯碳交易区间与绿证（GEC）市场出清限价与核销折算 rules。\n  - `inputs/park_seasonal_loads.csv` (`CSV`): 代表典型季节多能源冷热电气负荷与基础碳基准排放量对比参考数据。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须遵守国家政策环境权益防双重计算红线：同一单位可再生电量不得在绿证 GEC 收益与 CCER 碳核减中同时重复索赔。\n  - **`R-02`**: 碳交易费用必须采用分档位阶梯超配额惩罚递增机制，而非固定单一平均碳价。\n  - **`R-03`**: 在全部冷热电气能源供给 100% 平衡的前提下对比单一电力市场基准验证协同双赢幅度。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/four_market_clearing.json`\n  - `/work/out/cost_carbon_breakdown.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

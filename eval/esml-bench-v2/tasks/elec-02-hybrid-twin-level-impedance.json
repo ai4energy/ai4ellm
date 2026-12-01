@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "elec-02-hybrid-twin-level-impedance",
+  "title": "碱性电解槽电-热-阻抗-液位压强混合数字孪生在线传感校准",
+  "env_code": "S3",
+  "env_id": "ai4energy/electrolyzer-cfd/fluent-flowfield",
+  "env_name": "电解槽双极板流道与换热器多相流 CFD 优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-碱性电解槽混合数字孪生",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "commissioning",
+  "object_level": "unit",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM (twoPhaseEulerFoam)",
+    "esml-cli",
+    "Python 3.11 (scipy, numpy, pyomo)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "耦合“电-热平衡—电路等效阻抗—碱液液面压差耦合”四分支孪生方程，在碱液温度浓度飘移下动态校准气体穿膜（HTO）监测传感。",
+  "inputs_spec": [
+    {
+      "path": "inputs/alk_twin_logs.csv",
+      "format": "CSV",
+      "description": "碱性槽热启动 3 小时全过程电压、电流、碱液温度（40-90 ℃）、氢氧两侧液位差及离线 HTO 标定值。"
+    },
+    {
+      "path": "inputs/membrane_permeation_params.yaml",
+      "format": "YAML",
+      "description": "复合隔膜厚度、湿态孔隙率特性与 KOH 碱液电导-温度关联先验系数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全时序氧中氢（HTO）估算必须纳入氢氧分离器两侧液面压差驱动的对流渗透项，严禁设为固定常数。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "当 HTO 越过安全阈值 >= 2.0% 时需立即输出降载或联锁预警信号，不得延迟。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "等效电路欧姆与活化极化电压预测 RMSE 必须 <= 0.025 V/小室。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/calibrated_alk_twin.py",
+      "/work/out/twin_eval_metrics.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：碱性电解槽电-热-阻抗-液位压强混合数字孪生在线传感校准\n- **所属环境**：`S3` 电解槽双极板流道与换热器多相流 CFD 优化环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-碱性电解槽混合数字孪生）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n耦合“电-热平衡—电路等效阻抗—碱液液面压差耦合”四分支孪生方程，在碱液温度浓度飘移下动态校准气体穿膜（HTO）监测传感。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/alk_twin_logs.csv` (`CSV`): 碱性槽热启动 3 小时全过程电压、电流、碱液温度（40-90 ℃）、氢氧两侧液位差及离线 HTO 标定值。\n  - `inputs/membrane_permeation_params.yaml` (`YAML`): 复合隔膜厚度、湿态孔隙率特性与 KOH 碱液电导-温度关联先验系数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全时序氧中氢（HTO）估算必须纳入氢氧分离器两侧液面压差驱动的对流渗透项，严禁设为固定常数。\n  - **`R-02`**: 当 HTO 越过安全阈值 >= 2.0% 时需立即输出降载或联锁预警信号，不得延迟。\n  - **`R-03`**: 等效电路欧姆与活化极化电压预测 RMSE 必须 <= 0.025 V/小室。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/calibrated_alk_twin.py`\n  - `/work/out/twin_eval_metrics.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

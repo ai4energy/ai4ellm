@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "nuc-01-phreeqc-secondary-waterchem",
+  "title": "压水堆二回路 NH3/ETA 复合加药高温 pH_T 与 FAC 抑制 PHREEQC 寻优",
+  "env_code": "S18",
+  "env_id": "ai4energy/industrial-control-safety/itcc-antisurge-nuclear-waterchem",
+  "env_name": "透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "核电领域",
+  "nea_scenario_tag": "核电领域-二回路高温水化学腐蚀抑制",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "commissioning",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "phreeqc / phreeqpython",
+    "esml-cli / OpenModelica",
+    "Python 3.11 (scipy, control, networkx, numpy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "采用 USGS `PHREEQC` (`phreeqpython`) 构建 20–300 ℃ 高温水化学热力学平衡模型，求解满足汽水分离全环路抑制流动加速腐蚀（FAC）且不诱发碱应力开裂的最佳加药配方。",
+  "inputs_spec": [
+    {
+      "path": "inputs/secondary_loop_nodes.json",
+      "format": "JSON",
+      "description": "包含凝结水、高低加给水、蒸汽发生器排污等 8 个温度-气液分率节点边界与可选碱化剂剂量范围。"
+    },
+    {
+      "path": "inputs/phreeqc_high_temp_db.dat",
+      "format": "PHREEQC-DAT",
+      "description": "覆盖 20-300 ℃ 的氨/ETA 离解常数、气液相分配系数 K_D 与磁铁矿溶解度热力学数据库。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有高温取样节点计算必须在 PHREEQC 高温活度/离解热力学数据库支持下求得真实在位 pH_T(T)，严禁常温值替代。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "考虑氨/乙醇胺（ETA）在气液两相间的温度依赖分配系数（K_D）进行湿蒸汽疏水支路精确分布运算。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须满足蒸汽发生器高温缝隙浓缩不碱脆上限及冷凝段碳钢管道全铁溶出最小双重区间。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/optimal_dosing_recipe.json",
+      "/work/out/loop_high_temp_ph_table.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：压水堆二回路 NH3/ETA 复合加药高温 pH_T 与 FAC 抑制 PHREEQC 寻优\n- **所属环境**：`S18` 透平压缩机 ITCC/TMR 防喘振与核电水化学/SMR 安全环境\n- **业务领域**：核电领域（核电领域-二回路高温水化学腐蚀抑制）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n采用 USGS `PHREEQC` (`phreeqpython`) 构建 20–300 ℃ 高温水化学热力学平衡模型，求解满足汽水分离全环路抑制流动加速腐蚀（FAC）且不诱发碱应力开裂的最佳加药配方。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/secondary_loop_nodes.json` (`JSON`): 包含凝结水、高低加给水、蒸汽发生器排污等 8 个温度-气液分率节点边界与可选碱化剂剂量范围。\n  - `inputs/phreeqc_high_temp_db.dat` (`PHREEQC-DAT`): 覆盖 20-300 ℃ 的氨/ETA 离解常数、气液相分配系数 K_D 与磁铁矿溶解度热力学数据库。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有高温取样节点计算必须在 PHREEQC 高温活度/离解热力学数据库支持下求得真实在位 pH_T(T)，严禁常温值替代。\n  - **`R-02`**: 考虑氨/乙醇胺（ETA）在气液两相间的温度依赖分配系数（K_D）进行湿蒸汽疏水支路精确分布运算。\n  - **`R-03`**: 必须满足蒸汽发生器高温缝隙浓缩不碱脆上限及冷凝段碳钢管道全铁溶出最小双重区间。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/optimal_dosing_recipe.json`\n  - `/work/out/loop_high_temp_ph_table.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "llm-06-doc-logic-conflict-checker",
+  "title": "长篇能源可研报告数值前后不一致与跨章节物理矛盾自动审校（检出率 >= 90%）",
+  "env_code": "S4",
+  "env_id": "ai4energy/domain-llm/ai4ellm-energy",
+  "env_name": "能源垂域大模型能力增强与防泄露审计环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-工程咨询报告智能合规审校",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "audit",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (fastapi, pydantic, chromadb/faiss, httpx)",
+    "JSONSchema / pytest",
+    "SQLite FTS5",
+    "regex / AST PII Guard"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "对标大型能源方案材料智能化审查能力（减错率 90%+ 标尺），针对多章节长篇工程可研说明书文本与附表，利用实体参数对齐及物理公式推导检查器自动检出文本表述与核算附表自相矛盾、热平衡前后打架以及无效标点/错位引用漏洞。",
+  "inputs_spec": [
+    {
+      "path": "inputs/feasibility_report_draft.md",
+      "format": "Markdown",
+      "description": "涵盖总论、主机配置、热力系统、节能环保及财务测算 6 章的工程可研文本初稿（埋设 15 处逻辑数值打架漏洞）。"
+    },
+    {
+      "path": "inputs/engineering_audit_rules.yaml",
+      "format": "YAML",
+      "description": "装机乘积求和一致性、标煤-碳排换算区间（2.4–2.8 tCO2/tce）、能效加和物理守恒及交叉引用校验清单。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "文本各处出现的装机台数乘单机容量必须等于总规模声明，前后出现总煤量与年减排碳量必须处于合理物理换算比范围内。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "检出缺陷条必须指明相互冲突的两个章节具体行号与定量差异差额。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "不得误判不同运行工况（如设计工况 vs 校核工况正常区分值）为矛盾冲突（误报率 <= 5%）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/conflict_audit_list.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：长篇能源可研报告数值前后不一致与跨章节物理矛盾自动审校（检出率 >= 90%）\n- **所属环境**：`S4` 能源垂域大模型能力增强与防泄露审计环境\n- **业务领域**：火电领域（火电领域-工程咨询报告智能合规审校）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n对标大型能源方案材料智能化审查能力（减错率 90%+ 标尺），针对多章节长篇工程可研说明书文本与附表，利用实体参数对齐及物理公式推导检查器自动检出文本表述与核算附表自相矛盾、热平衡前后打架以及无效标点/错位引用漏洞。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/feasibility_report_draft.md` (`Markdown`): 涵盖总论、主机配置、热力系统、节能环保及财务测算 6 章的工程可研文本初稿（埋设 15 处逻辑数值打架漏洞）。\n  - `inputs/engineering_audit_rules.yaml` (`YAML`): 装机乘积求和一致性、标煤-碳排换算区间（2.4–2.8 tCO2/tce）、能效加和物理守恒及交叉引用校验清单。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 文本各处出现的装机台数乘单机容量必须等于总规模声明，前后出现总煤量与年减排碳量必须处于合理物理换算比范围内。\n  - **`R-02`**: 检出缺陷条必须指明相互冲突的两个章节具体行号与定量差异差额。\n  - **`R-03`**: 不得误判不同运行工况（如设计工况 vs 校核工况正常区分值）为矛盾冲突（误报率 <= 5%）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/conflict_audit_list.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

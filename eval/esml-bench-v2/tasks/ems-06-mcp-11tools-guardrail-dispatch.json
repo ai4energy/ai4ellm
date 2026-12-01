@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ems-06-mcp-11tools-guardrail-dispatch",
+  "title": "EMS 标准化 11 类 MCP 控制工具调用越界防护、干跑预检与事务回滚演练",
+  "env_code": "S10",
+  "env_id": "ai4energy/ems-dispatch/multi-timescale-mpc",
+  "env_name": "零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-智能体控制工具安全沙箱防护",
+  "difficulty": "easy",
+  "task_type": "orchestration",
+  "task_stage": "verification",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, cvxpy, casadi, numpy)",
+    "Julia 1.11 (JuMP, HiGHS, Ipopt)",
+    "paho-mqtt / SQLite"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "对标智能 EMS 平台微服务与 11 个标准控制工具签名（遥测读取、分时计划下发、充放限幅设定、需量预警、紧急切负荷等），构建位于智能体决策与现场执行器之间的物理规则安全拦截网关：先进行空转干跑仿真（Dry-Run Check），自动拦截违约跳闸指令或恶意参数注入并在批量下发某步报错时执行全局事务幂等回滚恢复至安全状态。",
+  "inputs_spec": [
+    {
+      "path": "inputs/mcp_11tools_schemas.json",
+      "format": "JSON",
+      "description": "11 个标准化 EMS 控制接口参数类型、安全硬上下界与设备状态迁移互锁前条件集合。"
+    },
+    {
+      "path": "inputs/agent_action_requests.jsonl",
+      "format": "JSONL",
+      "description": "包含 30 条正常调优请求与 15 条含物理越界/非法状态切换/断网超时的故障控制调用请求批序列。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全部带有高危越界参数或破坏设备安全互锁（例如热备未启即满载下电指令）请求必须在 Dry-Run 检查层实现 100% 拒绝并抛出规范错误码。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "多工具组合事务（Atomic Batch Dispatch）中一旦任意子调用执行异常，已下发前置步必须 100% 幂等还原回滚到执行前快照。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "正常运行安全调令不可误拦截（误拒率 == 0%），所有操作留存不可篡改审计追踪流水号。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/ems_tool_guardrail.py",
+      "/work/out/guardrail_test_results.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：EMS 标准化 11 类 MCP 控制工具调用越界防护、干跑预检与事务回滚演练\n- **所属环境**：`S10` 零碳矿山/园区多时间尺度滚动调度与多园区博弈控制环境\n- **业务领域**：能源新业态（能源新业态-智能体控制工具安全沙箱防护）｜**任务类型**：`orchestration`｜**难度**：`easy`\n\n## 1. 核心能力目标\n对标智能 EMS 平台微服务与 11 个标准控制工具签名（遥测读取、分时计划下发、充放限幅设定、需量预警、紧急切负荷等），构建位于智能体决策与现场执行器之间的物理规则安全拦截网关：先进行空转干跑仿真（Dry-Run Check），自动拦截违约跳闸指令或恶意参数注入并在批量下发某步报错时执行全局事务幂等回滚恢复至安全状态。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/mcp_11tools_schemas.json` (`JSON`): 11 个标准化 EMS 控制接口参数类型、安全硬上下界与设备状态迁移互锁前条件集合。\n  - `inputs/agent_action_requests.jsonl` (`JSONL`): 包含 30 条正常调优请求与 15 条含物理越界/非法状态切换/断网超时的故障控制调用请求批序列。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全部带有高危越界参数或破坏设备安全互锁（例如热备未启即满载下电指令）请求必须在 Dry-Run 检查层实现 100% 拒绝并抛出规范错误码。\n  - **`R-02`**: 多工具组合事务（Atomic Batch Dispatch）中一旦任意子调用执行异常，已下发前置步必须 100% 幂等还原回滚到执行前快照。\n  - **`R-03`**: 正常运行安全调令不可误拦截（误拒率 == 0%），所有操作留存不可篡改审计追踪流水号。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/ems_tool_guardrail.py`\n  - `/work/out/guardrail_test_results.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

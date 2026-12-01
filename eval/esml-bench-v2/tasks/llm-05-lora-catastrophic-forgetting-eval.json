@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "llm-05-lora-catastrophic-forgetting-eval",
+  "title": "27B 能源垂域微调基线（~88.2% 基准）能力增益 vs 通用指令防遗忘双轴评估",
+  "env_code": "S4",
+  "env_id": "ai4energy/domain-llm/ai4ellm-energy",
+  "env_name": "能源垂域大模型能力增强与防泄露审计环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-能源大模型微调防退化评测",
+  "difficulty": "medium",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (fastapi, pydantic, chromadb/faiss, httpx)",
+    "JSONSchema / pytest",
+    "SQLite FTS5",
+    "regex / AST PII Guard"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "基于微调前后双版本模型在新能源标准问答、化学/物理方程推理及通用指令遵循/代码格式生成基准上的成对响应日志，构建无偏配对统计显著性检验（McNemar + Pass@k + 格式严格校验）评估体系，定位“过拟合特定领域刷榜却破坏基础结构输出”的灾难性遗忘退化风险。",
+  "inputs_spec": [
+    {
+      "path": "inputs/paired_model_outputs.jsonl",
+      "format": "JSONL",
+      "description": "基座模型与 3 组不同 LoRA 配比微调候选版本在 200 道行业题与 150 道通用指令/JSON 工具题上的真实回答明细。"
+    },
+    {
+      "path": "inputs/eval_rubrics.yaml",
+      "format": "YAML",
+      "description": "行业精度准入门槛（>= 88.0%）、通用能力衰减红线（<= 2.0%）及显著性检验置信度（p < 0.05）规格。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "任何候选微调权重必须同时过“垂域精度 >= 88.0%”与“通用结构化指令格式维持降幅 <= 2.0%”双硬门限。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须实行精确程序化结果校验（含数学容差及 JSON Schema 校验），禁止仅凭借主观字数长短判高分。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "输出三组候选参数中的帕累托合规最优版本与遗忘最重淘汰警告说明。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/dual_axis_eval_report.json",
+      "/work/out/mcnemar_significance.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：27B 能源垂域微调基线（~88.2% 基准）能力增益 vs 通用指令防遗忘双轴评估\n- **所属环境**：`S4` 能源垂域大模型能力增强与防泄露审计环境\n- **业务领域**：新能源（新能源-能源大模型微调防退化评测）｜**任务类型**：`audit`｜**难度**：`medium`\n\n## 1. 核心能力目标\n基于微调前后双版本模型在新能源标准问答、化学/物理方程推理及通用指令遵循/代码格式生成基准上的成对响应日志，构建无偏配对统计显著性检验（McNemar + Pass@k + 格式严格校验）评估体系，定位“过拟合特定领域刷榜却破坏基础结构输出”的灾难性遗忘退化风险。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/paired_model_outputs.jsonl` (`JSONL`): 基座模型与 3 组不同 LoRA 配比微调候选版本在 200 道行业题与 150 道通用指令/JSON 工具题上的真实回答明细。\n  - `inputs/eval_rubrics.yaml` (`YAML`): 行业精度准入门槛（>= 88.0%）、通用能力衰减红线（<= 2.0%）及显著性检验置信度（p < 0.05）规格。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 任何候选微调权重必须同时过“垂域精度 >= 88.0%”与“通用结构化指令格式维持降幅 <= 2.0%”双硬门限。\n  - **`R-02`**: 必须实行精确程序化结果校验（含数学容差及 JSON Schema 校验），禁止仅凭借主观字数长短判高分。\n  - **`R-03`**: 输出三组候选参数中的帕累托合规最优版本与遗忘最重淘汰警告说明。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/dual_axis_eval_report.json`\n  - `/work/out/mcnemar_significance.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

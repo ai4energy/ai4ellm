@@ -1,0 +1,59 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "util-02-flare-gas-recovery-emergency",
+  "title": "大型炼化突发单炉跳车下蒸汽母管减载保压与火炬气回收防超压紧急重构",
+  "env_code": "S25",
+  "env_id": "ai4energy/process-factory/epc-pid-steam-opt",
+  "env_name": "大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-石化厂紧急事故下蒸汽与火炬重构",
+  "difficulty": "hard",
+  "task_type": "control",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (control, scipy, pyomo, highs, networkx, lxml)",
+    "esml-cli / OpenModelica"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "应对大型流程化工装置高压蒸汽主锅炉一台突发全炉联锁跳闸（损失 35% 蒸汽产气能力）及连带高压轻烃气向火炬网管猛烈泄压冲击双重危机，构建兼顾“分级快切非关键伴热负荷保主高压蒸汽母管压力不跌破透平防喘红线”与“协同切换双路火炬气回收（FGRS）液环压缩机上限防火炬憋压爆震”的应急安全调度控制器。",
+  "inputs_spec": [
+    {
+      "path": "inputs/plant_trip_emergency.json",
+      "format": "JSON",
+      "description": "三压力级别蒸汽管网蓄压容积、备炉冷启动爬坡极限（t/h per min）、10 项可分层卸载用汽客户优先级及火炬回收压机能力曲线。"
+    },
+    {
+      "path": "inputs/trip_disturbance_1800s.csv",
+      "format": "CSV",
+      "description": "突发 T=60s 单台主锅炉联锁跳停并诱发上游轻烃放空猛增的 30 分钟瞬态事故轨迹输入。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "核心高危连续装置（合成气主压缩机透平驱动用汽）供汽压力全程不得低于安全跳机临界压红线（如 >= 90% 额定母管压力），实现保核心装置绝不二次连锁非停。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "备炉及高负荷拉升受严苛热惯性爬坡斜率物理约束，缺口瞬时只能靠毫秒级按优先级切断非关键储罐伴热/暖气/分馏次负荷弥补。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "火炬回收压缩机在泄压超出回收能力上限瞬间必须无阻泄向安全高压放空水封总管点燃销毁，绝对不可致总管背压超过装置耐压上线！"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/emergency_shed_ctrl.py",
+      "/work/out/emergency_survival_eval.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：大型炼化突发单炉跳车下蒸汽母管减载保压与火炬气回收防超压紧急重构\n- **所属环境**：`S25` 大型流程工业 EPC 数字化交付、PID/高频报警治理与蒸汽电力产能侧优化环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-石化厂紧急事故下蒸汽与火炬重构）｜**任务类型**：`control`｜**难度**：`hard`\n\n## 1. 核心能力目标\n应对大型流程化工装置高压蒸汽主锅炉一台突发全炉联锁跳闸（损失 35% 蒸汽产气能力）及连带高压轻烃气向火炬网管猛烈泄压冲击双重危机，构建兼顾“分级快切非关键伴热负荷保主高压蒸汽母管压力不跌破透平防喘红线”与“协同切换双路火炬气回收（FGRS）液环压缩机上限防火炬憋压爆震”的应急安全调度控制器。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/plant_trip_emergency.json` (`JSON`): 三压力级别蒸汽管网蓄压容积、备炉冷启动爬坡极限（t/h per min）、10 项可分层卸载用汽客户优先级及火炬回收压机能力曲线。\n  - `inputs/trip_disturbance_1800s.csv` (`CSV`): 突发 T=60s 单台主锅炉联锁跳停并诱发上游轻烃放空猛增的 30 分钟瞬态事故轨迹输入。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 核心高危连续装置（合成气主压缩机透平驱动用汽）供汽压力全程不得低于安全跳机临界压红线（如 >= 90% 额定母管压力），实现保核心装置绝不二次连锁非停。\n  - **`R-02`**: 备炉及高负荷拉升受严苛热惯性爬坡斜率物理约束，缺口瞬时只能靠毫秒级按优先级切断非关键储罐伴热/暖气/分馏次负荷弥补。\n  - **`R-03`**: 火炬回收压缩机在泄压超出回收能力上限瞬间必须无阻泄向安全高压放空水封总管点燃销毁，绝对不可致总管背压超过装置耐压上线！\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/emergency_shed_ctrl.py`\n  - `/work/out/emergency_survival_eval.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

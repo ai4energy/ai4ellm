@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "hvac-01-variational-chiller-steam-dp",
+  "title": "变分热传导制冷机插值辨识与复叠“热泵-水蓄热”工业蒸汽 DP 调度",
+  "env_code": "S29",
+  "env_id": "ai4energy/building-hvac-seasonal-tes/mvr-btes-hvac-rl-dr",
+  "env_name": "工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-变分机理制冷与工业蒸汽优化",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "EnergyPlus / OpenModelica",
+    "esml-cli",
+    "Python 3.11 (gymnasium, torch, scipy, casadi, stable-baselines3)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "基于有限变工况实验采样构造物理可解释的变分热传导插值离心/螺杆制冷机特征曲面（相对误差标准差 <= 1.5%），并应用动态规划（DP）求解复叠“高温热泵+水蓄热”工业蒸汽分时电价调度（降本 ~15–25%）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/chiller_partload_samples.csv",
+      "format": "CSV",
+      "description": "包含冷负荷率（20%-100%）与冷却/冷冻水温边界的 36 组高噪声压缩制冷实测采样数据。"
+    },
+    {
+      "path": "inputs/cascade_steam_dp.yaml",
+      "format": "YAML",
+      "description": "复叠热泵（水蓄热充放+水蒸气压缩提温至 140 ℃ 蒸汽）特性及谷/平/峰电价结构。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "制冷机特征曲面构建必须满足对传热温差及负荷率的物理可解释偏导单调正则约束，禁止盲拟合高次振荡多项式。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "测试盲点集预测相对误差标准差须 <= 1.5%（对齐 ~1% 标尺）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "基于精确状态的 DP 蒸汽蓄热策略较无蓄热直烧/直压运行降费区间显著落在 [14%, 26%] 标定验证带。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/variational_chiller_fit.json",
+      "/work/out/dp_steam_schedule.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：变分热传导制冷机插值辨识与复叠“热泵-水蓄热”工业蒸汽 DP 调度\n- **所属环境**：`S29` 工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境\n- **业务领域**：能源新业态（能源新业态-变分机理制冷与工业蒸汽优化）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n基于有限变工况实验采样构造物理可解释的变分热传导插值离心/螺杆制冷机特征曲面（相对误差标准差 <= 1.5%），并应用动态规划（DP）求解复叠“高温热泵+水蓄热”工业蒸汽分时电价调度（降本 ~15–25%）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/chiller_partload_samples.csv` (`CSV`): 包含冷负荷率（20%-100%）与冷却/冷冻水温边界的 36 组高噪声压缩制冷实测采样数据。\n  - `inputs/cascade_steam_dp.yaml` (`YAML`): 复叠热泵（水蓄热充放+水蒸气压缩提温至 140 ℃ 蒸汽）特性及谷/平/峰电价结构。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 制冷机特征曲面构建必须满足对传热温差及负荷率的物理可解释偏导单调正则约束，禁止盲拟合高次振荡多项式。\n  - **`R-02`**: 测试盲点集预测相对误差标准差须 <= 1.5%（对齐 ~1% 标尺）。\n  - **`R-03`**: 基于精确状态的 DP 蒸汽蓄热策略较无蓄热直烧/直压运行降费区间显著落在 [14%, 26%] 标定验证带。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/variational_chiller_fit.json`\n  - `/work/out/dp_steam_schedule.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

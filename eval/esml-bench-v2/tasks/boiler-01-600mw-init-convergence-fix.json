@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "boiler-01-600mw-init-convergence-fix",
+  "title": "600MW 超临界直流锅炉水冷壁气液跨临界区代数环与初始化修复",
+  "env_code": "S13",
+  "env_id": "ai4energy/thermal-power/supercritical-boiler-sim",
+  "env_name": "600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-超临界锅炉启停建模与收敛",
+  "difficulty": "medium",
+  "task_type": "debugging",
+  "task_stage": "modeling",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenModelica (omc)",
+    "esml-cli",
+    "Julia 1.11 (ThermoPower/Clara, ModelingToolkit.jl)",
+    "Python 3.11 (control, scipy, CoolProp)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "定位并修复超临界锅炉仿真模型在伪临界温度区物性导数突变导致的 DAE 初始值残差发散缺陷。",
+  "inputs_spec": [
+    {
+      "path": "inputs/main_boiler_600mw_faulty.mo",
+      "format": "Modelica",
+      "description": "含 4 处压降代数环及过热段错误初值设定的 600MW 超临界锅炉系统代码。"
+    },
+    {
+      "path": "inputs/rated_bmcr_spec.json",
+      "format": "JSON",
+      "description": "BMCR 工况主汽压 25.4 MPa、主汽温 571 ℃、给水流量与烟气边界真值。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须保持超临界压力区水蒸气真实非线性物性，严禁替换为常密度理想流体近似。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "不得移除分离器/水冷壁质量蓄积项或冻结金属壁温状态方程。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "成功修复后需在 100% BMCR 至 30% 深度调峰区间连续平稳积分。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/main_boiler_600mw_fixed.mo",
+      "/work/out/init_residuals.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：600MW 超临界直流锅炉水冷壁气液跨临界区代数环与初始化修复\n- **所属环境**：`S13` 600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境\n- **业务领域**：火电领域（火电领域-超临界锅炉启停建模与收敛）｜**任务类型**：`debugging`｜**难度**：`medium`\n\n## 1. 核心能力目标\n定位并修复超临界锅炉仿真模型在伪临界温度区物性导数突变导致的 DAE 初始值残差发散缺陷。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/main_boiler_600mw_faulty.mo` (`Modelica`): 含 4 处压降代数环及过热段错误初值设定的 600MW 超临界锅炉系统代码。\n  - `inputs/rated_bmcr_spec.json` (`JSON`): BMCR 工况主汽压 25.4 MPa、主汽温 571 ℃、给水流量与烟气边界真值。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须保持超临界压力区水蒸气真实非线性物性，严禁替换为常密度理想流体近似。\n  - **`R-02`**: 不得移除分离器/水冷壁质量蓄积项或冻结金属壁温状态方程。\n  - **`R-03`**: 成功修复后需在 100% BMCR 至 30% 深度调峰区间连续平稳积分。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/main_boiler_600mw_fixed.mo`\n  - `/work/out/init_residuals.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```modelica``` 围栏并确保完整闭合）。"
+}

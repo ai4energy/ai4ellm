@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "base-04-island-alk-electrolyzer-ems",
+  "title": "孤岛高比例自消纳风光制氢非凸效率与启停冷备双层 EMS 优化",
+  "env_code": "S17",
+  "env_id": "ai4energy/large-base-renewables/base-storage-wake-polysilicon",
+  "env_name": "沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-离网型制氢微网柔性EMS",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (scipy.optimize, pyomo, highs, torch)",
+    "Julia 1.11 (JuMP, Plasmo.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "在无外部大电网无限兜底的孤岛/离网微网边界下，对碱性制氢非凸效率曲线进行分段线性化并耦合 15–30 min 冷启动及液位压差边界实现鲁棒保供。",
+  "inputs_spec": [
+    {
+      "path": "inputs/island_microgrid_day.csv",
+      "format": "CSV",
+      "description": "孤岛风光预测及其 90% 上下置信区间序列、锂电短时构网储能容量与碱槽非凸极化产氢效率离散点。"
+    },
+    {
+      "path": "inputs/alk_coldstart_safety.yaml",
+      "format": "YAML",
+      "description": "电解槽 15-30 min 冷启动耗电、20% 最小稳态负载、热备保温功率与氧中氢安全门槛配置。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "离网下每时刻新能源弃风弃光与总用电负荷/碱槽/储充功率严格瞬间平衡，零外部大网售购电补窟窿。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须对电解槽功率-产氢非线性/非凸曲线采用分段 SOS2/增量线性化逼近，逼近最大绝对偏差 < 0.8%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "保证碱槽每次从冷停到满负荷遵循 15–30 min 升温区间且液面压差安全裕度始终为正。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/island_ems_plan.csv",
+      "/work/out/nonlinear_fit_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：孤岛高比例自消纳风光制氢非凸效率与启停冷备双层 EMS 优化\n- **所属环境**：`S17` 沙戈荒大基地多能互补、风场尾流偏航与高载能工业协同环境\n- **业务领域**：能源新业态（能源新业态-离网型制氢微网柔性EMS）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在无外部大电网无限兜底的孤岛/离网微网边界下，对碱性制氢非凸效率曲线进行分段线性化并耦合 15–30 min 冷启动及液位压差边界实现鲁棒保供。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/island_microgrid_day.csv` (`CSV`): 孤岛风光预测及其 90% 上下置信区间序列、锂电短时构网储能容量与碱槽非凸极化产氢效率离散点。\n  - `inputs/alk_coldstart_safety.yaml` (`YAML`): 电解槽 15-30 min 冷启动耗电、20% 最小稳态负载、热备保温功率与氧中氢安全门槛配置。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 离网下每时刻新能源弃风弃光与总用电负荷/碱槽/储充功率严格瞬间平衡，零外部大网售购电补窟窿。\n  - **`R-02`**: 必须对电解槽功率-产氢非线性/非凸曲线采用分段 SOS2/增量线性化逼近，逼近最大绝对偏差 < 0.8%。\n  - **`R-03`**: 保证碱槽每次从冷停到满负荷遵循 15–30 min 升温区间且液面压差安全裕度始终为正。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/island_ems_plan.csv`\n  - `/work/out/nonlinear_fit_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

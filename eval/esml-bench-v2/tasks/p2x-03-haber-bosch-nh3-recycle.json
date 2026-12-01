@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "p2x-03-haber-bosch-nh3-recycle",
+  "title": "绿氢-空分制氮 Haber-Bosch 多床冷激合成氨回路热稳定性优化",
+  "env_code": "S8",
+  "env_id": "ai4energy/chemical-process/green-p2x-flowsheet",
+  "env_name": "绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-绿氢合成绿氨稳态柔性调节",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS / Ipopt",
+    "DWSIM CLI",
+    "esml-cli",
+    "Python 3.11 (CoolProp, scipy, networkx)"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "在面对上游风光绿氢波动（70%–100% 负荷调制区间）下，基于多床层冷激型 Haber-Bosch 合成塔动力学建立反应床温自持平衡模型，优化各冷激段冷气分配比消除催化剂床飞温与熄灭失稳。",
+  "inputs_spec": [
+    {
+      "path": "inputs/hb_3bed_reactor.json",
+      "format": "JSON",
+      "description": "15 MPa 压力三床层冷激式合成塔催化剂装填体积、Temkin-Pyzhev 动力学常数与换热器 UA 参数。"
+    },
+    {
+      "path": "inputs/h2_load_modulation_steps.csv",
+      "format": "CSV",
+      "description": "模拟上游风电跌落时由 100% 降荷至 60% 再升回 100% 的系列进气稳态切换境界点。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "铁基催化剂床层全程不得高于 530 ℃ 烧结上限且不得跌破 370 ℃ 最低活性反应维持温度（自热维持区）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "严格维持进入合成塔氢氮循环气比例（H2/N2 ~ 3.0 +/- 0.1）并扣除惰性气体（Ar）弛放平衡。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "冷激气总分配比之和加上主床入口分流必须严格等于循环总流量 100%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/quench_split_policy.json",
+      "/work/out/reactor_axial_profiles.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：绿氢-空分制氮 Haber-Bosch 多床冷激合成氨回路热稳定性优化\n- **所属环境**：`S8` 绿氢/绿氨绿醇/CCUS 化工流程模拟与夹点能量集成环境\n- **业务领域**：新能源（新能源-绿氢合成绿氨稳态柔性调节）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在面对上游风光绿氢波动（70%–100% 负荷调制区间）下，基于多床层冷激型 Haber-Bosch 合成塔动力学建立反应床温自持平衡模型，优化各冷激段冷气分配比消除催化剂床飞温与熄灭失稳。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/hb_3bed_reactor.json` (`JSON`): 15 MPa 压力三床层冷激式合成塔催化剂装填体积、Temkin-Pyzhev 动力学常数与换热器 UA 参数。\n  - `inputs/h2_load_modulation_steps.csv` (`CSV`): 模拟上游风电跌落时由 100% 降荷至 60% 再升回 100% 的系列进气稳态切换境界点。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 铁基催化剂床层全程不得高于 530 ℃ 烧结上限且不得跌破 370 ℃ 最低活性反应维持温度（自热维持区）。\n  - **`R-02`**: 严格维持进入合成塔氢氮循环气比例（H2/N2 ~ 3.0 +/- 0.1）并扣除惰性气体（Ar）弛放平衡。\n  - **`R-03`**: 冷激气总分配比之和加上主床入口分流必须严格等于循环总流量 100%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/quench_split_policy.json`\n  - `/work/out/reactor_axial_profiles.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

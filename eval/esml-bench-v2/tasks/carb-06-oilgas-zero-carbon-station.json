@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "carb-06-oilgas-zero-carbon-station",
+  "title": "油气集输零碳井区站场：伴生气回收、余热替代加热炉与分布式风光储能改造",
+  "env_code": "S11",
+  "env_id": "ai4energy/carbon-compliance/zero-carbon-park-audit",
+  "env_name": "零碳智慧园区双碳核算、四市场耦合与国标合规审查环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-油气田零碳站场改造",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "planning",
+  "object_level": "park",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Python 3.11 (pyomo, highs, networkx, jsonschema, pandas)",
+    "502-carbon-book Benchmark"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "针对典型传统高排碳油气集输计量站（靠高含水原油加热炉直燃伴生气+高漏失火炬放空供热），统筹建设“余热热泵+伴生气压缩回收微燃发电+分布式光伏储能+CCUS 低浓度逃逸补偿”，求解经济代价最低的净零站场转型方案。",
+  "inputs_spec": [
+    {
+      "path": "inputs/wellhead_station_data.csv",
+      "format": "CSV",
+      "description": "井区 8760h（采样周代表）原油/产出水热量伴生气波动流量、原油外输保温热需求与抽油机负载。"
+    },
+    {
+      "path": "inputs/decarb_tech_catalog.yaml",
+      "format": "YAML",
+      "description": "井场高压/余热热泵换热器、伴生气撬装微燃机效率与甲烷放空高增温潜势（GWP=28）折算碳规则。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "火炬不完全燃烧逃逸甲烷（CH4）必须按给定 GWP（>= 28x CO2）折算进入站场总当量温室排放核算。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "所有原油集输外输油温度在极端寒冷冬季夜间不得跌破原油凝点高危流动界限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全站年度范围 1+2 净二氧化碳当量须较未改前压降 >= 90%（余量利用合法绿证/碳汇净零闭合）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/station_netzero_plan.json",
+      "/work/out/annual_methane_heat_balance.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：油气集输零碳井区站场：伴生气回收、余热替代加热炉与分布式风光储能改造\n- **所属环境**：`S11` 零碳智慧园区双碳核算、四市场耦合与国标合规审查环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-油气田零碳站场改造）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n针对典型传统高排碳油气集输计量站（靠高含水原油加热炉直燃伴生气+高漏失火炬放空供热），统筹建设“余热热泵+伴生气压缩回收微燃发电+分布式光伏储能+CCUS 低浓度逃逸补偿”，求解经济代价最低的净零站场转型方案。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/wellhead_station_data.csv` (`CSV`): 井区 8760h（采样周代表）原油/产出水热量伴生气波动流量、原油外输保温热需求与抽油机负载。\n  - `inputs/decarb_tech_catalog.yaml` (`YAML`): 井场高压/余热热泵换热器、伴生气撬装微燃机效率与甲烷放空高增温潜势（GWP=28）折算碳规则。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 火炬不完全燃烧逃逸甲烷（CH4）必须按给定 GWP（>= 28x CO2）折算进入站场总当量温室排放核算。\n  - **`R-02`**: 所有原油集输外输油温度在极端寒冷冬季夜间不得跌破原油凝点高危流动界限。\n  - **`R-03`**: 全站年度范围 1+2 净二氧化碳当量须较未改前压降 >= 90%（余量利用合法绿证/碳汇净零闭合）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/station_netzero_plan.json`\n  - `/work/out/annual_methane_heat_balance.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

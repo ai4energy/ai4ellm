@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "cua-06-redcircle-cursor-step-sync",
+  "title": "工业仿真桌面操作鼠标高亮红圈轨迹捕捉与讲解要点毫秒级自动锚定",
+  "env_code": "S5",
+  "env_id": "ai4energy/aigc-teaching/course-factory",
+  "env_name": "CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-仿真平台操作演示音画同步",
+  "difficulty": "hard",
+  "task_type": "orchestration",
+  "task_stage": "verification",
+  "object_level": "subsystem",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Manim Community / FFmpeg",
+    "Jupyter / nbconvert",
+    "Python 3.11 (playwright, pillow, scipy)",
+    "TTS/ASR Alignment Evaluator"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "为全自动工程软件演示教学流水线构建无声桌面交互关键操作捕捉器：解析操作录屏鼠标坐标流、菜单点击日志及讲解段落文本要点，自动决策最优“红圈标注/局域高光放大”视觉时间窗口，精准消除鼠标移开已久而提示红圈还残留在空白屏幕上的声画脱节尴尬（时间同步偏差 <= 0.20 s）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/ui_cursor_events.jsonl",
+      "format": "JSONL",
+      "description": "录屏 180 秒交互轨迹流（ms 级鼠标坐标 x,y、UI 控件边界框 bbox、滚动偏移与窗体切换切页时间戳）。"
+    },
+    {
+      "path": "inputs/narration_step_cues.json",
+      "format": "JSON",
+      "description": "对应配音文稿中需要强调指认的 15 个关键菜单/按钮操作要点及音频起止毫秒窗。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "任一红圈标注展示起始点必须紧扣配音提及对应控件窗格并避开页面切换过渡模糊期，起止偏离真实控件在屏出现时段必须 <= 0.20 s。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "一旦窗口滚动或发生页面切页事件致使目标控件边界框失效移出屏外，高亮标注必须提前隐退绝不允许漂浮错位。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全部 15 个核心 UI 教学动作锚点圈选中心落入对应真实控件矩形区域内比例须 == 100%。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/redcircle_timeline_ops.json",
+      "/work/out/cursor_sync_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：工业仿真桌面操作鼠标高亮红圈轨迹捕捉与讲解要点毫秒级自动锚定\n- **所属环境**：`S5` CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境\n- **业务领域**：电网领域（电网领域-仿真平台操作演示音画同步）｜**任务类型**：`orchestration`｜**难度**：`hard`\n\n## 1. 核心能力目标\n为全自动工程软件演示教学流水线构建无声桌面交互关键操作捕捉器：解析操作录屏鼠标坐标流、菜单点击日志及讲解段落文本要点，自动决策最优“红圈标注/局域高光放大”视觉时间窗口，精准消除鼠标移开已久而提示红圈还残留在空白屏幕上的声画脱节尴尬（时间同步偏差 <= 0.20 s）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/ui_cursor_events.jsonl` (`JSONL`): 录屏 180 秒交互轨迹流（ms 级鼠标坐标 x,y、UI 控件边界框 bbox、滚动偏移与窗体切换切页时间戳）。\n  - `inputs/narration_step_cues.json` (`JSON`): 对应配音文稿中需要强调指认的 15 个关键菜单/按钮操作要点及音频起止毫秒窗。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 任一红圈标注展示起始点必须紧扣配音提及对应控件窗格并避开页面切换过渡模糊期，起止偏离真实控件在屏出现时段必须 <= 0.20 s。\n  - **`R-02`**: 一旦窗口滚动或发生页面切页事件致使目标控件边界框失效移出屏外，高亮标注必须提前隐退绝不允许漂浮错位。\n  - **`R-03`**: 全部 15 个核心 UI 教学动作锚点圈选中心落入对应真实控件矩形区域内比例须 == 100%。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/redcircle_timeline_ops.json`\n  - `/work/out/cursor_sync_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

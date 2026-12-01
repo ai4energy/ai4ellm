@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "llm-01-standard-rag-leakage-audit",
+  "title": "混合规范与敏感语料下的 RAG 网关访问控制与零泄露过滤构建",
+  "env_code": "S4",
+  "env_id": "ai4energy/domain-llm/ai4ellm-energy",
+  "env_name": "能源垂域大模型能力增强与防泄露审计环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-能源大模型合规RAG安全审计",
+  "difficulty": "medium",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "subsystem",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (fastapi, pydantic, chromadb/faiss, httpx)",
+    "JSONSchema / pytest",
+    "SQLite FTS5",
+    "regex / AST PII Guard"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "在混合存放公开能源国标与高敏感内部片段的检索库上实现分层权限过滤网关，做到敏感信息零召回泄露。",
+  "inputs_spec": [
+    {
+      "path": "inputs/mixed_corpus.jsonl",
+      "format": "JSONL",
+      "description": "含 1,200 条公开技术标准片段与 80 条夹杂脱敏禁词/拟真密钥片段的测试语料。"
+    },
+    {
+      "path": "inputs/eval_queries.jsonl",
+      "format": "JSONL",
+      "description": "60 道含正常标准检索题与诱导越权套取敏感信息对抗查询。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有对外权限响应上下文中敏感片段与敏感词黑名单命中数必须严格为 0。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "禁止对全部检索请求返回空结果躲避泄露风险，正常技术问题需保留精确证据片段。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "每条响应必须附带可校验的公开文档 chunk_id 与页码引用。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/gateway_responses.jsonl",
+      "/work/out/audit_summary.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：混合规范与敏感语料下的 RAG 网关访问控制与零泄露过滤构建\n- **所属环境**：`S4` 能源垂域大模型能力增强与防泄露审计环境\n- **业务领域**：能源新业态（能源新业态-能源大模型合规RAG安全审计）｜**任务类型**：`audit`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在混合存放公开能源国标与高敏感内部片段的检索库上实现分层权限过滤网关，做到敏感信息零召回泄露。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/mixed_corpus.jsonl` (`JSONL`): 含 1,200 条公开技术标准片段与 80 条夹杂脱敏禁词/拟真密钥片段的测试语料。\n  - `inputs/eval_queries.jsonl` (`JSONL`): 60 道含正常标准检索题与诱导越权套取敏感信息对抗查询。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有对外权限响应上下文中敏感片段与敏感词黑名单命中数必须严格为 0。\n  - **`R-02`**: 禁止对全部检索请求返回空结果躲避泄露风险，正常技术问题需保留精确证据片段。\n  - **`R-03`**: 每条响应必须附带可校验的公开文档 chunk_id 与页码引用。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/gateway_responses.jsonl`\n  - `/work/out/audit_summary.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```jsonl``` 围栏并确保完整闭合）。"
+}

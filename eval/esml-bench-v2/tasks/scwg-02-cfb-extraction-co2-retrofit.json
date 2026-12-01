@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "scwg-02-cfb-extraction-co2-retrofit",
+  "title": "2x440 t/h 循环流化床双抽凝汽机组减下网电-富产氢-CO2 协同转型决策优化",
+  "env_code": "S30",
+  "env_id": "ai4energy/negative-carbon-conversion/scwg-co2-to-methanol-syngas",
+  "env_name": "煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-工业自备抽凝电厂低碳氢能转型",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS",
+    "CoolProp / MMProps",
+    "DWSIM CLI / esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "以典型大型流程园区自备动力核心（`2 x 440 t/h` 循环流化床 CFB + `50–60 MW` 双抽凝汽机，常年稳定外供 `4.2 MPa/380℃ 100–120 t/h` 及 `1.3 MPa/280℃ 50–60 t/h` 两级工业蒸汽，并承担 48–55 MW 高价下网环网电负载）为对象，统筹耦合富产氢与富余除盐水制氢、CO2 回收与危废协同处置构建多阶段转型改造混合整数规划模型。",
+  "inputs_spec": [
+    {
+      "path": "inputs/cfb_dual_extraction_specs.json",
+      "format": "JSON",
+      "description": "2x440 t/h CFB 锅炉效率特性、双抽凝汽机高（4.2 MPa）/低（1.3 MPa）两级抽汽工况可行域多边形及厂用电（15 MW 级）约束。"
+    },
+    {
+      "path": "inputs/industrial_steam_power_demand.csv",
+      "format": "CSV",
+      "description": "96 小时含年度大检修期变化的两级外供工业蒸汽需求、48–55 MW 环网外购网价、除盐水能力及危废协同处理收益边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须严格满足园区外部下游装置 4.2 MPa（96 万t/年特征）及 1.3 MPa（44 万t/年特征）双压力级蒸汽流量全天候零断供！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "双抽凝汽机任何时段工作坐标必须完全落入真实热-电-冷凝三维抽汽可行空间内。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "耦合富裕煤/气化产氢及除盐水制备减买高价电网下网电收益计算不可漏掉新增制氢压变及碳捕集蒸汽抽取占用量。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/cfb_retrofit_portfolio.json",
+      "/work/out/dual_extraction_dispatch_96h.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：2x440 t/h 循环流化床双抽凝汽机组减下网电-富产氢-CO2 协同转型决策优化\n- **所属环境**：`S30` 煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境\n- **业务领域**：火电领域（火电领域-工业自备抽凝电厂低碳氢能转型）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n以典型大型流程园区自备动力核心（`2 x 440 t/h` 循环流化床 CFB + `50–60 MW` 双抽凝汽机，常年稳定外供 `4.2 MPa/380℃ 100–120 t/h` 及 `1.3 MPa/280℃ 50–60 t/h` 两级工业蒸汽，并承担 48–55 MW 高价下网环网电负载）为对象，统筹耦合富产氢与富余除盐水制氢、CO2 回收与危废协同处置构建多阶段转型改造混合整数规划模型。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/cfb_dual_extraction_specs.json` (`JSON`): 2x440 t/h CFB 锅炉效率特性、双抽凝汽机高（4.2 MPa）/低（1.3 MPa）两级抽汽工况可行域多边形及厂用电（15 MW 级）约束。\n  - `inputs/industrial_steam_power_demand.csv` (`CSV`): 96 小时含年度大检修期变化的两级外供工业蒸汽需求、48–55 MW 环网外购网价、除盐水能力及危废协同处理收益边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须严格满足园区外部下游装置 4.2 MPa（96 万t/年特征）及 1.3 MPa（44 万t/年特征）双压力级蒸汽流量全天候零断供！\n  - **`R-02`**: 双抽凝汽机任何时段工作坐标必须完全落入真实热-电-冷凝三维抽汽可行空间内。\n  - **`R-03`**: 耦合富裕煤/气化产氢及除盐水制备减买高价电网下网电收益计算不可漏掉新增制氢压变及碳捕集蒸汽抽取占用量。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/cfb_retrofit_portfolio.json`\n  - `/work/out/dual_extraction_dispatch_96h.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

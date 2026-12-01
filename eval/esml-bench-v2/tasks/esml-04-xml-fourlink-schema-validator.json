@@ -1,0 +1,63 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "esml-04-xml-fourlink-schema-validator",
+  "title": "复杂能源流程 XML 声明图向前端四联动双视图 JSON 树无损编解码",
+  "env_code": "S1",
+  "env_id": "ai4energy/energy-systems/esml-modeling",
+  "env_name": "声明式能源系统（ESML/Modelica）建模与故障排错环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-流程建模XML标准化",
+  "difficulty": "medium",
+  "task_type": "compilation",
+  "task_stage": "design",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Julia 1.11 (ModelingToolkit.jl, Symbolics.jl, HiGHS)",
+    "Python 3.11 (numpy, scipy, lxml, jsonschema)",
+    "MMProps"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "解析层级嵌套流程 XML 并构建满足变量类型表-连接器样式表-画布节点-JSON 树四联动的无损校验编译器。",
+  "inputs_spec": [
+    {
+      "path": "inputs/process_schema.xsd",
+      "format": "XSD",
+      "description": "复杂流程系统 XML 结构与端口样式合法性强制约束规则文件。"
+    },
+    {
+      "path": "inputs/sample_plant.xml",
+      "format": "XML",
+      "description": "含 4 层子系统嵌套与 48 条多载流子连线的工业综合能源示范图。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "编译生成的 JSON 双视图必须保留全部组件实例 UUID、端口流向属性与电/热/氢连接器样式标识。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "由 JSON 树逆向重构还原的 XML 必须 100% 通过 XSD 严格模式校验且拓扑同构。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "对非法连接器类型混接（如电流端直连焓流端）必须给出精准错误行号与节点定位。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/fourlink_view.json",
+      "/work/out/roundtrip_plant.xml",
+      "/work/out/type_mismatch_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：复杂能源流程 XML 声明图向前端四联动双视图 JSON 树无损编解码\n- **所属环境**：`S1` 声明式能源系统（ESML/Modelica）建模与故障排错环境\n- **业务领域**：电网领域（电网领域-流程建模XML标准化）｜**任务类型**：`compilation`｜**难度**：`medium`\n\n## 1. 核心能力目标\n解析层级嵌套流程 XML 并构建满足变量类型表-连接器样式表-画布节点-JSON 树四联动的无损校验编译器。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/process_schema.xsd` (`XSD`): 复杂流程系统 XML 结构与端口样式合法性强制约束规则文件。\n  - `inputs/sample_plant.xml` (`XML`): 含 4 层子系统嵌套与 48 条多载流子连线的工业综合能源示范图。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 编译生成的 JSON 双视图必须保留全部组件实例 UUID、端口流向属性与电/热/氢连接器样式标识。\n  - **`R-02`**: 由 JSON 树逆向重构还原的 XML 必须 100% 通过 XSD 严格模式校验且拓扑同构。\n  - **`R-03`**: 对非法连接器类型混接（如电流端直连焓流端）必须给出精准错误行号与节点定位。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/fourlink_view.json`\n  - `/work/out/roundtrip_plant.xml`\n  - `/work/out/type_mismatch_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```xml``` 围栏并确保完整闭合）。"
+}

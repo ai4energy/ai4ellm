@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "wat-02-epanet-pump-leak-opt",
+  "title": "多水源市政水网爆管隔离评估与分时电价水泵最优协同调度",
+  "env_code": "S19",
+  "env_id": "ai4energy/water-geothermal-ldes/wastewater-geothermal-caes-ccus",
+  "env_name": "水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-智慧水网供水节能与应急",
+  "difficulty": "easy",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "grid",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (wntr, cantera, scipy, numpy)",
+    "532-water / 510-geo / 535-caes"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "采用 `WNTR/EPANET` 对多水源市政管网模拟关键主干管爆管隔离阀门动作后的压力缺水量影响评估，并制定 24h 分时电价水塔蓄水-水泵组合最经济运行方案。",
+  "inputs_spec": [
+    {
+      "path": "inputs/city_water_net.inp",
+      "format": "EPANET-INP",
+      "description": "包含 2 座水源厂、3 座调节水塔、4 组定变频供水泵及 140 个社区需水节点的标准管网。"
+    },
+    {
+      "path": "inputs/pump_tariff_24h.yaml",
+      "format": "YAML",
+      "description": "24 小时谷平峰电价表、末梢最低压力要求（>= 22 mH2O）及 3 个候选干管事故段列表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "所有正常时段全管网需水节点必须严格维持在最低服务水压（22 m）以上且水池年末水位与年初闭环。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "禁止高频率水泵 1 小时以内密集启停（保护止回阀和水锤冲击）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须运用 WNTR 水力仿真评估主干爆管分段阀门闭死后的最低隔离波及人口受损比率。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/pump_schedule_24h.csv",
+      "/work/out/burst_isolation_eval.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：多水源市政水网爆管隔离评估与分时电价水泵最优协同调度\n- **所属环境**：`S19` 水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境\n- **业务领域**：水电领域（水电领域-智慧水网供水节能与应急）｜**任务类型**：`optimization`｜**难度**：`easy`\n\n## 1. 核心能力目标\n采用 `WNTR/EPANET` 对多水源市政管网模拟关键主干管爆管隔离阀门动作后的压力缺水量影响评估，并制定 24h 分时电价水塔蓄水-水泵组合最经济运行方案。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/city_water_net.inp` (`EPANET-INP`): 包含 2 座水源厂、3 座调节水塔、4 组定变频供水泵及 140 个社区需水节点的标准管网。\n  - `inputs/pump_tariff_24h.yaml` (`YAML`): 24 小时谷平峰电价表、末梢最低压力要求（>= 22 mH2O）及 3 个候选干管事故段列表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 所有正常时段全管网需水节点必须严格维持在最低服务水压（22 m）以上且水池年末水位与年初闭环。\n  - **`R-02`**: 禁止高频率水泵 1 小时以内密集启停（保护止回阀和水锤冲击）。\n  - **`R-03`**: 必须运用 WNTR 水力仿真评估主干爆管分段阀门闭死后的最低隔离波及人口受损比率。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/pump_schedule_24h.csv`\n  - `/work/out/burst_isolation_eval.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

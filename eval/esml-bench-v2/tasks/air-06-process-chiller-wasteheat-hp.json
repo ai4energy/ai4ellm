@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "air-06-process-chiller-wasteheat-hp",
+  "title": "工业冷水站变流量冷却塔协同与直膨式烟气余热热泵联动最优运行",
+  "env_code": "S6",
+  "env_id": "ai4energy/industrial-utility/compressor-chiller-saving",
+  "env_name": "工业空压机/冷站与跨季余热节能群控诊断环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-厂区冷热协同与余热提质",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (scipy, pyomo, highs, numpy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "耦合工业制冷机群（冷冻/冷却水泵+冷却塔风扇）电耗寻优与电厂低品位排烟直膨式热泵回收利用，建立冷热双供协同经济调度模型显著降低总电力及供热折合费。",
+  "inputs_spec": [
+    {
+      "path": "inputs/chiller_tower_hp_curves.json",
+      "format": "JSON",
+      "description": "3 台离心式冷水机组 COP 特性、冷却水泵三次方功耗曲线、冷却塔湿球逼近度方程及余热热泵边界。"
+    },
+    {
+      "path": "inputs/factory_cold_heat_48h.csv",
+      "format": "CSV",
+      "description": "48 小时工艺连续冷负荷、工艺伴热需求及室外干湿球气象序列。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "冷却水侧风机+水泵功耗必须采用与频率严格遵守流体相似三次方律计算，不得简化为常功率。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "冷冻水流量及供回水温差不得突破离心冷机蒸发器最小防冻保护流速限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "烟气余热热泵回收热量严格遵守热力学第一与第二定律 Carnot 上限约束。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/chiller_hp_joint_dispatch.csv",
+      "/work/out/system_cop_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：工业冷水站变流量冷却塔协同与直膨式烟气余热热泵联动最优运行\n- **所属环境**：`S6` 工业空压机/冷站与跨季余热节能群控诊断环境\n- **业务领域**：火电领域（火电领域-厂区冷热协同与余热提质）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n耦合工业制冷机群（冷冻/冷却水泵+冷却塔风扇）电耗寻优与电厂低品位排烟直膨式热泵回收利用，建立冷热双供协同经济调度模型显著降低总电力及供热折合费。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/chiller_tower_hp_curves.json` (`JSON`): 3 台离心式冷水机组 COP 特性、冷却水泵三次方功耗曲线、冷却塔湿球逼近度方程及余热热泵边界。\n  - `inputs/factory_cold_heat_48h.csv` (`CSV`): 48 小时工艺连续冷负荷、工艺伴热需求及室外干湿球气象序列。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 冷却水侧风机+水泵功耗必须采用与频率严格遵守流体相似三次方律计算，不得简化为常功率。\n  - **`R-02`**: 冷冻水流量及供回水温差不得突破离心冷机蒸发器最小防冻保护流速限。\n  - **`R-03`**: 烟气余热热泵回收热量严格遵守热力学第一与第二定律 Carnot 上限约束。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/chiller_hp_joint_dispatch.csv`\n  - `/work/out/system_cop_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "scwg-01-supercritical-water-coal-eff",
+  "title": "煤炭超临界水气化（25 MPa/<670℃）二段 PSA 制氢与氢热联产效率标定",
+  "env_code": "S30",
+  "env_id": "ai4energy/negative-carbon-conversion/scwg-co2-to-methanol-syngas",
+  "env_name": "煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-清洁煤超临界水零排氢热联产",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS",
+    "CoolProp / MMProps",
+    "DWSIM CLI / esml-cli"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "在超临界水物性相界（> 374.3 ℃, 22.1 MPa；运行基准 25 MPa / <670 ℃）下搭建 8 路煤浆喷送耦合吸热气化、一/二次放热氧化、甲烷重整与二段 PSA（97% 提氢，4 MPa 交付）全流程模型，在标定耗煤 1,340 kg/h、耗氧 836.82 kg/h 条件下精确复现制氢效率 ~73.36% 与氢热联产综合效率 ~92.38%。",
+  "inputs_spec": [
+    {
+      "path": "inputs/scwg_2000nm3_plant.yaml",
+      "format": "YAML",
+      "description": "基准煤质分析、25 MPa 超临界主反应器与换热回收单元（副产 1.3 MPa / 320 ℃ 蒸汽）、耗电 1.89 MW 与 6.2 t/h 净水基准边界。"
+    },
+    {
+      "path": "inputs/scwg_psa_specs.json",
+      "format": "JSON",
+      "description": "二段变压吸附 PSA 分离收率（97% 纯度、GB/T 37244 指标）与尾气回烧氧化供热热平衡约束参数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须采用 CoolProp/MMProps 或 IAPWS-95 真实超临界高压高密水热力学方程，严禁采用理想气体定律处理 25 MPa 超临界水工质。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须严格核查全部输入煤-氧-水进料和产氢（~2,005 Nm3/h）-副产蒸汽-尾部捕集 CO2-废渣之间的 C/H/O/S 元素及全厂热焓闭合。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "从机理温度场（< 670 ℃）论证满足常规燃煤污染物 NOx/SOx/PM2.5 近零生成物理化学边界。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/scwg_flowsheet_balance.json",
+      "/work/out/efficiency_and_streams.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：煤炭超临界水气化（25 MPa/<670℃）二段 PSA 制氢与氢热联产效率标定\n- **所属环境**：`S30` 煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境\n- **业务领域**：火电领域（火电领域-清洁煤超临界水零排氢热联产）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n在超临界水物性相界（> 374.3 ℃, 22.1 MPa；运行基准 25 MPa / <670 ℃）下搭建 8 路煤浆喷送耦合吸热气化、一/二次放热氧化、甲烷重整与二段 PSA（97% 提氢，4 MPa 交付）全流程模型，在标定耗煤 1,340 kg/h、耗氧 836.82 kg/h 条件下精确复现制氢效率 ~73.36% 与氢热联产综合效率 ~92.38%。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/scwg_2000nm3_plant.yaml` (`YAML`): 基准煤质分析、25 MPa 超临界主反应器与换热回收单元（副产 1.3 MPa / 320 ℃ 蒸汽）、耗电 1.89 MW 与 6.2 t/h 净水基准边界。\n  - `inputs/scwg_psa_specs.json` (`JSON`): 二段变压吸附 PSA 分离收率（97% 纯度、GB/T 37244 指标）与尾气回烧氧化供热热平衡约束参数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须采用 CoolProp/MMProps 或 IAPWS-95 真实超临界高压高密水热力学方程，严禁采用理想气体定律处理 25 MPa 超临界水工质。\n  - **`R-02`**: 必须严格核查全部输入煤-氧-水进料和产氢（~2,005 Nm3/h）-副产蒸汽-尾部捕集 CO2-废渣之间的 C/H/O/S 元素及全厂热焓闭合。\n  - **`R-03`**: 从机理温度场（< 670 ℃）论证满足常规燃煤污染物 NOx/SOx/PM2.5 近零生成物理化学边界。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/scwg_flowsheet_balance.json`\n  - `/work/out/efficiency_and_streams.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "carb-03-re100-sbti-display-fab",
+  "title": "精密显示制造产线面向 RE100/SBTi 的小时级绿电匹配与 PPA 组合配置",
+  "env_code": "S11",
+  "env_id": "ai4energy/carbon-compliance/zero-carbon-park-audit",
+  "env_name": "零碳智慧园区双碳核算、四市场耦合与国标合规审查环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-高耗电产线RE100绿电直供",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "planning",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Python 3.11 (pyomo, highs, networkx, jsonschema, pandas)",
+    "502-carbon-book Benchmark"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "面向高恒定洁净室连续用电制造产线，按年度 SBTi 科学减碳台阶目标与 RE100 绿电合规率要求，在分布式屋顶 PV、场外长期绿电直购协议（PPA）、储能削峰与非捆绑绿证间求取最小溢价合规供电方案。",
+  "inputs_spec": [
+    {
+      "path": "inputs/fab_hourly_demand_8760.csv",
+      "format": "CSV",
+      "description": "显示产线全年 8760 小时恒定+微波动负载（MW）、典型风光 PPA 发电特征曲面与工业电价分布。"
+    },
+    {
+      "path": "inputs/re100_sbti_policies.yaml",
+      "format": "YAML",
+      "description": "24/7 小时级最低绿电物理匹配门槛（>= 85%）、屋顶可用面积上限、PPA 合同最低买断量及 SBTi 年减碳红线。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "小时级物理绿电实时匹配率（CFE >= 85%）必须基于每小时真实瞬时绿电供需取 min 值累计核算。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "不得无视企业屋顶物理安装有效最大空间上限及 PPA 照付不议余电低价弃电损失。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "需保证全周期范围 2 绝对碳排放量满足 SBTi 线性减排路径不破线。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/ppa_portfolio_config.json",
+      "/work/out/hourly_cfe_audit_8760.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：精密显示制造产线面向 RE100/SBTi 的小时级绿电匹配与 PPA 组合配置\n- **所属环境**：`S11` 零碳智慧园区双碳核算、四市场耦合与国标合规审查环境\n- **业务领域**：新能源（新能源-高耗电产线RE100绿电直供）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n面向高恒定洁净室连续用电制造产线，按年度 SBTi 科学减碳台阶目标与 RE100 绿电合规率要求，在分布式屋顶 PV、场外长期绿电直购协议（PPA）、储能削峰与非捆绑绿证间求取最小溢价合规供电方案。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/fab_hourly_demand_8760.csv` (`CSV`): 显示产线全年 8760 小时恒定+微波动负载（MW）、典型风光 PPA 发电特征曲面与工业电价分布。\n  - `inputs/re100_sbti_policies.yaml` (`YAML`): 24/7 小时级最低绿电物理匹配门槛（>= 85%）、屋顶可用面积上限、PPA 合同最低买断量及 SBTi 年减碳红线。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 小时级物理绿电实时匹配率（CFE >= 85%）必须基于每小时真实瞬时绿电供需取 min 值累计核算。\n  - **`R-02`**: 不得无视企业屋顶物理安装有效最大空间上限及 PPA 照付不议余电低价弃电损失。\n  - **`R-03`**: 需保证全周期范围 2 绝对碳排放量满足 SBTi 线性减排路径不破线。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/ppa_portfolio_config.json`\n  - `/work/out/hourly_cfe_audit_8760.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

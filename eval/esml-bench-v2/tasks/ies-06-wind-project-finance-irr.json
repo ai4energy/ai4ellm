@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ies-06-wind-project-finance-irr",
+  "title": "100 MW 级风电场 20% 资本金/80% 贷款财务闭合与上网电价 IRR 敏感测算",
+  "env_code": "S7",
+  "env_id": "ai4energy/energy-systems/ies-planning-solver-swe",
+  "env_name": "风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-大型风电项目财务评估与IRR审计",
+  "difficulty": "medium",
+  "task_type": "audit",
+  "task_stage": "planning",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Julia 1.11 (JuMP, Plasmo.jl, HiGHS, Ipopt)",
+    "Python 3.11 (pyomo, scipy, pymoo)",
+    "Rust 1.80+ / cargo"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "对标真实大型风电项目建议书财务测算规格（100 MW 装机、`16 x 6.25 MW` 风机、`2,200 h` 等效满发小时、80% 长期贷款 3.85%/15 年等额偿还与建设期利息动态折算），编写完整 20 年期增值税-所得税-折旧三表合一工程财务闭合校验核算器。",
+  "inputs_spec": [
+    {
+      "path": "inputs/wind_100mw_finance.yaml",
+      "format": "YAML",
+      "description": "静态造价基准（5,000 元/kW）、11 个月工期贷款利率（3.85%）、上网含税电价（0.3843 元/kWh）与财税折旧规则。"
+    },
+    {
+      "path": "inputs/annual_generation_curve.json",
+      "format": "JSON",
+      "description": "20 年全运营期理论消纳电量、分年运维费递增与可抵扣设备增值税进项税额分项表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须精确计算动态建设期借款利息并计入折旧固定资产原值总额（满足资本金 20% / 银行贷 80% 杠杆约束）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "需严格依据“三免三减半”环保节能税收优惠周期及还本付息资金来源闭环核算每年税后净现金流。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "输出项目全投资 IRR、资本金财务内部收益率与动态回收期，误差需在权威财务标尺 0.3% 以内。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/cashflow_20yr.csv",
+      "/work/out/irr_finance_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：100 MW 级风电场 20% 资本金/80% 贷款财务闭合与上网电价 IRR 敏感测算\n- **所属环境**：`S7` 风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境\n- **业务领域**：新能源（新能源-大型风电项目财务评估与IRR审计）｜**任务类型**：`audit`｜**难度**：`medium`\n\n## 1. 核心能力目标\n对标真实大型风电项目建议书财务测算规格（100 MW 装机、`16 x 6.25 MW` 风机、`2,200 h` 等效满发小时、80% 长期贷款 3.85%/15 年等额偿还与建设期利息动态折算），编写完整 20 年期增值税-所得税-折旧三表合一工程财务闭合校验核算器。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/wind_100mw_finance.yaml` (`YAML`): 静态造价基准（5,000 元/kW）、11 个月工期贷款利率（3.85%）、上网含税电价（0.3843 元/kWh）与财税折旧规则。\n  - `inputs/annual_generation_curve.json` (`JSON`): 20 年全运营期理论消纳电量、分年运维费递增与可抵扣设备增值税进项税额分项表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须精确计算动态建设期借款利息并计入折旧固定资产原值总额（满足资本金 20% / 银行贷 80% 杠杆约束）。\n  - **`R-02`**: 需严格依据“三免三减半”环保节能税收优惠周期及还本付息资金来源闭环核算每年税后净现金流。\n  - **`R-03`**: 输出项目全投资 IRR、资本金财务内部收益率与动态回收期，误差需在权威财务标尺 0.3% 以内。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/cashflow_20yr.csv`\n  - `/work/out/irr_finance_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

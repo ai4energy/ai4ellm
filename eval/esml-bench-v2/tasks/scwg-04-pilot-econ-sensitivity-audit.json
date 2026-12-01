@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "scwg-04-pilot-econ-sensitivity-audit",
+  "title": "煤炭水蒸煤制氢项目单位制氢成本（~1.18 元/Nm3）多因子敏度审计与盈亏平衡核定",
+  "env_code": "S30",
+  "env_id": "ai4energy/negative-carbon-conversion/scwg-co2-to-methanol-syngas",
+  "env_name": "煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境",
+  "tier": "第四梯队：前沿低碳转化与多能延伸",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-清洁制氢经济性与盈亏平衡评估",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Cantera / IDAES / Pyomo / HiGHS",
+    "CoolProp / MMProps",
+    "DWSIM CLI / esml-cli"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "针对 2,005 Nm3/h 级水蒸煤氢热联产技术经济性标尺（无热用户场景基准制氢成本约 1.18 元/Nm3 即 13.13 元/kg、高售价下静态回收期 1.71–1.94 年特征），编写严谨财务全要素折现模型审计原料煤耗、空分制氧/电耗、年利用小时数（8,000 h）与副产热蒸汽抵扣交互敏感度并确定保本售氢线。",
+  "inputs_spec": [
+    {
+      "path": "inputs/scwg_econ_parameters.yaml",
+      "format": "YAML",
+      "description": "完整 CAPEX 单位建设折旧年率、煤价/氧耗/电价/脱盐水费单价及副产 1.3 MPa 蒸汽有无下游消纳情景系数。"
+    },
+    {
+      "path": "inputs/sensitivity_ranges.json",
+      "format": "JSON",
+      "description": "原料煤价（+/-30%）、用电价（+/-30%）、年运行小时（4,000–8,000h）与税率维度的敏度测试点表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "严格执行标准态氢物理密度换算关系（1 kg H2 = 11.126 Nm3 或精确摩尔质量标准折算），确保 元/Nm3 与 元/kg 全篇一致！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须区分“无外部蒸汽消纳（仅制氢成本约 1.18 元/Nm3）”与“热电蒸汽副产全售联产净摊销成本”双口径，不得混淆两套数据。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "计算给定高售氢场景（如 2.7 元/Nm3）下动态/静态回收期与税后 IRR 并精确排序十大成本驱动龙卷风图排序。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/econ_sensitivity_tornado.json",
+      "/work/out/breakeven_h2_price.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：煤炭水蒸煤制氢项目单位制氢成本（~1.18 元/Nm3）多因子敏度审计与盈亏平衡核定\n- **所属环境**：`S30` 煤炭超临界水气化 SCWG 零排氢热联产与富 CO2 加氢/甲烷化负碳转化环境\n- **业务领域**：能源新业态（能源新业态-清洁制氢经济性与盈亏平衡评估）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n针对 2,005 Nm3/h 级水蒸煤氢热联产技术经济性标尺（无热用户场景基准制氢成本约 1.18 元/Nm3 即 13.13 元/kg、高售价下静态回收期 1.71–1.94 年特征），编写严谨财务全要素折现模型审计原料煤耗、空分制氧/电耗、年利用小时数（8,000 h）与副产热蒸汽抵扣交互敏感度并确定保本售氢线。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/scwg_econ_parameters.yaml` (`YAML`): 完整 CAPEX 单位建设折旧年率、煤价/氧耗/电价/脱盐水费单价及副产 1.3 MPa 蒸汽有无下游消纳情景系数。\n  - `inputs/sensitivity_ranges.json` (`JSON`): 原料煤价（+/-30%）、用电价（+/-30%）、年运行小时（4,000–8,000h）与税率维度的敏度测试点表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 严格执行标准态氢物理密度换算关系（1 kg H2 = 11.126 Nm3 或精确摩尔质量标准折算），确保 元/Nm3 与 元/kg 全篇一致！\n  - **`R-02`**: 必须区分“无外部蒸汽消纳（仅制氢成本约 1.18 元/Nm3）”与“热电蒸汽副产全售联产净摊销成本”双口径，不得混淆两套数据。\n  - **`R-03`**: 计算给定高售氢场景（如 2.7 元/Nm3）下动态/静态回收期与税后 IRR 并精确排序十大成本驱动龙卷风图排序。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/econ_sensitivity_tornado.json`\n  - `/work/out/breakeven_h2_price.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

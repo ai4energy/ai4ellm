@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "boiler-03-asme-ptc4-efficiency-calib",
+  "title": "依据 ASME PTC 4 热损失法的锅炉反平衡热效率在线标定",
+  "env_code": "S13",
+  "env_id": "ai4energy/thermal-power/supercritical-boiler-sim",
+  "env_name": "600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "火电领域",
+  "nea_scenario_tag": "火电领域-锅炉性能在线标定诊断",
+  "difficulty": "easy",
+  "task_type": "audit",
+  "task_stage": "verification",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenModelica (omc)",
+    "esml-cli",
+    "Julia 1.11 (ThermoPower/Clara, ModelingToolkit.jl)",
+    "Python 3.11 (control, scipy, CoolProp)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "基于煤质工业/元素分析及空预器前后漏风烟气测点，严格按照 ASME PTC 4 标准核算锅炉各项热损失并校核仪表误差。",
+  "inputs_spec": [
+    {
+      "path": "inputs/asme_test_runs.json",
+      "format": "JSON",
+      "description": "4 种典型负荷试验运行数据（入炉煤元素含量、飞灰炉渣可燃物、空预器前后 O2 与排烟温度）。"
+    },
+    {
+      "path": "inputs/asme_ptc4_constants.yaml",
+      "format": "YAML",
+      "description": "环境大气参考基准（25 ℃ / 101.325 kPa）、锅炉额定热损失散热查表及仪器校验漂移说明。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须将修正后未漏风基准排烟温度代入排烟焓差计算（按氧量差反推漏风率）。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须计入干烟气、燃料水分与氢燃烧水蒸气、化学/机械未完全燃烧及散热六大热损失并附不确定度传递。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "禁止忽略输入数据中传感器氧量漂移异常提示。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/asme_efficiency_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：依据 ASME PTC 4 热损失法的锅炉反平衡热效率在线标定\n- **所属环境**：`S13` 600MW 超临界锅炉仿真、汽温控制与 ASME 性能标定环境\n- **业务领域**：火电领域（火电领域-锅炉性能在线标定诊断）｜**任务类型**：`audit`｜**难度**：`easy`\n\n## 1. 核心能力目标\n基于煤质工业/元素分析及空预器前后漏风烟气测点，严格按照 ASME PTC 4 标准核算锅炉各项热损失并校核仪表误差。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/asme_test_runs.json` (`JSON`): 4 种典型负荷试验运行数据（入炉煤元素含量、飞灰炉渣可燃物、空预器前后 O2 与排烟温度）。\n  - `inputs/asme_ptc4_constants.yaml` (`YAML`): 环境大气参考基准（25 ℃ / 101.325 kPa）、锅炉额定热损失散热查表及仪器校验漂移说明。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须将修正后未漏风基准排烟温度代入排烟焓差计算（按氧量差反推漏风率）。\n  - **`R-02`**: 必须计入干烟气、燃料水分与氢燃烧水蒸气、化学/机械未完全燃烧及散热六大热损失并附不确定度传递。\n  - **`R-03`**: 禁止忽略输入数据中传感器氧量漂移异常提示。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/asme_efficiency_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

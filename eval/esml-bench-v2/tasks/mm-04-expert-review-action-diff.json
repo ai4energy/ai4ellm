@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "mm-04-expert-review-action-diff",
+  "title": "专家评审视频质疑意见溯源核验与技术方案定量修订决策",
+  "env_code": "S12",
+  "env_id": "ai4energy/multimodal-solution/video-to-spec-pipeline",
+  "env_name": "多模态工程音视频拆解、隐性规格反构与方案生成环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-评审视频质疑方案定量修订",
+  "difficulty": "hard",
+  "task_type": "diagnosis",
+  "task_stage": "audit",
+  "object_level": "plant",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (lxml, jsonschema, rapidfuzz, opencv-python-headless)",
+    "FFmpeg",
+    "XSD Validator"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "结合评审专家现场质疑视频摘要与设计原稿参数表，定位全部设计漏洞并输出可执行、守恒闭合的修订补丁参数。",
+  "inputs_spec": [
+    {
+      "path": "inputs/draft_design_params.json",
+      "format": "JSON",
+      "description": "某多能流工业系统初版设计全表（含 6 处专家组已质询的隐患与矛盾参数）。"
+    },
+    {
+      "path": "inputs/review_panel_transcripts.json",
+      "format": "JSON",
+      "description": "专家答疑轮次记录，覆盖热量梯级不匹配、冷启动裕度不足与仪表测量盲区等质疑。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "每条采纳的专家质疑必须落实为具体 JSON 路径参数的定量数值变更，不得只给文字空泛建议。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "所有参数修订合并回原系统后，全系统热力学与质量平衡方程必须全部严格满足。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "修订补丁文件不得损坏未涉及正常子系统的原有可用边界。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/revised_design_params.json",
+      "/work/out/patch_audit_trail.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：专家评审视频质疑意见溯源核验与技术方案定量修订决策\n- **所属环境**：`S12` 多模态工程音视频拆解、隐性规格反构与方案生成环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-评审视频质疑方案定量修订）｜**任务类型**：`diagnosis`｜**难度**：`hard`\n\n## 1. 核心能力目标\n结合评审专家现场质疑视频摘要与设计原稿参数表，定位全部设计漏洞并输出可执行、守恒闭合的修订补丁参数。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/draft_design_params.json` (`JSON`): 某多能流工业系统初版设计全表（含 6 处专家组已质询的隐患与矛盾参数）。\n  - `inputs/review_panel_transcripts.json` (`JSON`): 专家答疑轮次记录，覆盖热量梯级不匹配、冷启动裕度不足与仪表测量盲区等质疑。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 每条采纳的专家质疑必须落实为具体 JSON 路径参数的定量数值变更，不得只给文字空泛建议。\n  - **`R-02`**: 所有参数修订合并回原系统后，全系统热力学与质量平衡方程必须全部严格满足。\n  - **`R-03`**: 修订补丁文件不得损坏未涉及正常子系统的原有可用边界。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/revised_design_params.json`\n  - `/work/out/patch_audit_trail.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

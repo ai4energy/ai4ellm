@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ldes-01-caes-thermomechanical",
+  "title": "非补燃绝热压缩空气储能（AA-CAES）地下洞室非稳态热力学与往返效率标定",
+  "env_code": "S19",
+  "env_id": "ai4energy/water-geothermal-ldes/wastewater-geothermal-caes-ccus",
+  "env_name": "水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-大规模物理长时储能仿真",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "verification",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (wntr, cantera, scipy, numpy)",
+    "532-water / 510-geo / 535-caes"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "基于 `535-caes-book` 搭建含多级间冷压缩、分级蓄热油槽、深地下岩盐洞室多变充放过程气热交换与膨胀发电的 AA-CAES 非稳态物理仿真器，精确核算系统实际 AC-to-AC 电电往返效率（RTE）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/caes_100mw_specs.esml",
+      "format": "ESML/JSON",
+      "description": "100 MW 级非补燃压缩空气储能几何容积（3.0x10^5 m3）、压机/透平级数与岩洞围岩对流放热系数。"
+    },
+    {
+      "path": "inputs/caes_charge_discharge_cycle.csv",
+      "format": "CSV",
+      "description": "连续 5 个日内充气（8h）-静置（4h）-放气发电（4h）商业运行时序压力-功率边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "洞室内部非稳态温度与压强演进必须显式耦合变质量开口系统热力学第一定律方程，包含气体焓流、边界对流壁温耗散项。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须追踪分级导热油/水蓄热介质双罐的热冷层积温度，绝不允许释能发电取热量高于前期实际所储热能总和。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "完整校验最低储气垫层压力下限防止地下空洞失稳坍塌，严格核定真电往返效率（RTE）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/caes_5cycle_trace.csv",
+      "/work/out/caes_rte_calibration.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：非补燃绝热压缩空气储能（AA-CAES）地下洞室非稳态热力学与往返效率标定\n- **所属环境**：`S19` 水网/污水 BSM1 Modelica 与地热耦合 CCUS 甲烷化/CAES 长时储能环境\n- **业务领域**：电网领域（电网领域-大规模物理长时储能仿真）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n基于 `535-caes-book` 搭建含多级间冷压缩、分级蓄热油槽、深地下岩盐洞室多变充放过程气热交换与膨胀发电的 AA-CAES 非稳态物理仿真器，精确核算系统实际 AC-to-AC 电电往返效率（RTE）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/caes_100mw_specs.esml` (`ESML/JSON`): 100 MW 级非补燃压缩空气储能几何容积（3.0x10^5 m3）、压机/透平级数与岩洞围岩对流放热系数。\n  - `inputs/caes_charge_discharge_cycle.csv` (`CSV`): 连续 5 个日内充气（8h）-静置（4h）-放气发电（4h）商业运行时序压力-功率边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 洞室内部非稳态温度与压强演进必须显式耦合变质量开口系统热力学第一定律方程，包含气体焓流、边界对流壁温耗散项。\n  - **`R-02`**: 必须追踪分级导热油/水蓄热介质双罐的热冷层积温度，绝不允许释能发电取热量高于前期实际所储热能总和。\n  - **`R-03`**: 完整校验最低储气垫层压力下限防止地下空洞失稳坍塌，严格核定真电往返效率（RTE）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/caes_5cycle_trace.csv`\n  - `/work/out/caes_rte_calibration.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

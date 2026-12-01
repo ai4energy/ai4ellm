@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "chem-01-shift-carryover-scc-diagnosis",
+  "title": "煤制甲醇净化变换超产带液软测量与碱/氯应力腐蚀（SCC）预警诊断",
+  "env_code": "S27",
+  "env_id": "ai4energy/coal-chemical-power/coal-chem-shift-integrated",
+  "env_name": "煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "煤炭/煤化工领域",
+  "nea_scenario_tag": "煤炭/煤化工领域-净化变换防腐智能预警",
+  "difficulty": "medium",
+  "task_type": "diagnosis",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "frontier_unsolved_even_with_commercial",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (pyomo, highs, phreeqpython, scipy, scikit-learn)",
+    "Julia 1.11 (JuMP, Oxygen.jl)",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "针对净化变换多级换热网络（预热分配-变换反应-冷却分离），构建计及纯水在线 pH 计动态负偏差（-0.35 至 -0.64 pH）与补水 TOCi 干扰的带液软测量及奥氏体不锈钢 SCC 早期风险判别器。",
+  "inputs_spec": [
+    {
+      "path": "inputs/shift_unit_dcs_trace.csv",
+      "format": "CSV",
+      "description": "连续 14 天净化变换系统 DCS 运行负荷、分配器液位（~2-6%）、汽提温压、在线/化验 pH、电导率及 Na+/Cl- 离线采样序列。"
+    },
+    {
+      "path": "inputs/corrosion_rules.yaml",
+      "format": "YAML",
+      "description": "0Cr18Ni10Ti（SUS321）折流板应力腐蚀临界氯碱浓缩阈值及加氨防带液联锁边界。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须对超纯水电导率 < 10 uS/cm 区段的在线玻璃电极测量值引入动态流动电位负偏差补偿后再融合判断真实凝液酸碱度。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "早期 SCC 风险窗口识别需联合超产负荷带液软测量状态（液位波动方差+上游压降脉冲）与 Na+/Cl- 富集倍数。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须输出明确的可执行在线冲洗频率调整与自动加氨定量控制建议以压降腐蚀风险速率。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/scc_risk_predictions.csv",
+      "/work/out/carryover_diagnosis_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：煤制甲醇净化变换超产带液软测量与碱/氯应力腐蚀（SCC）预警诊断\n- **所属环境**：`S27` 煤炭煤化工净化变换腐蚀诊断与煤电化新全厂协同优化环境\n- **业务领域**：煤炭/煤化工领域（煤炭/煤化工领域-净化变换防腐智能预警）｜**任务类型**：`diagnosis`｜**难度**：`medium`\n\n## 1. 核心能力目标\n针对净化变换多级换热网络（预热分配-变换反应-冷却分离），构建计及纯水在线 pH 计动态负偏差（-0.35 至 -0.64 pH）与补水 TOCi 干扰的带液软测量及奥氏体不锈钢 SCC 早期风险判别器。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/shift_unit_dcs_trace.csv` (`CSV`): 连续 14 天净化变换系统 DCS 运行负荷、分配器液位（~2-6%）、汽提温压、在线/化验 pH、电导率及 Na+/Cl- 离线采样序列。\n  - `inputs/corrosion_rules.yaml` (`YAML`): 0Cr18Ni10Ti（SUS321）折流板应力腐蚀临界氯碱浓缩阈值及加氨防带液联锁边界。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须对超纯水电导率 < 10 uS/cm 区段的在线玻璃电极测量值引入动态流动电位负偏差补偿后再融合判断真实凝液酸碱度。\n  - **`R-02`**: 早期 SCC 风险窗口识别需联合超产负荷带液软测量状态（液位波动方差+上游压降脉冲）与 Na+/Cl- 富集倍数。\n  - **`R-03`**: 必须输出明确的可执行在线冲洗频率调整与自动加氨定量控制建议以压降腐蚀风险速率。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/scc_risk_predictions.csv`\n  - `/work/out/carryover_diagnosis_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "pde-02-waterhammer-moc-hydro-pipe",
+  "title": "水电站有压引水道导叶快速关闭瞬态水击特征线（MOC）PDE 求解",
+  "env_code": "S14",
+  "env_id": "ai4energy/scientific-cfd/multimethod-pde-solvers",
+  "env_name": "多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "水电领域",
+  "nea_scenario_tag": "水电领域-水电站有压引水道水击调控",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "OpenFOAM / SU2 / FiPy / SfePy / PyFR",
+    "Julia 1.11 (jFvmCfd.jl)",
+    "gfortran / Python 3.11 (numpy, scipy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "编写可处理水柱分离预警与库仑摩阻的双曲型水击特征线（MOC）偏微分求解器，寻优二段折线关闭导叶规律将蜗壳压升压至限值内。",
+  "inputs_spec": [
+    {
+      "path": "inputs/penstock_geometry.json",
+      "format": "JSON",
+      "description": "上游水库水头（240 m）、压力钢管长度/壁厚/波速（1,150 m/s）、机组额定流量与最大允许压升限值（1.35 倍额定）。"
+    },
+    {
+      "path": "inputs/turbine_wicket_specs.yaml",
+      "format": "YAML",
+      "description": "水轮机导叶特性曲线、转动惯量、最大允许飞逸转速门槛及管线汽化负压安全下限。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "特征线空间网格离散必须严格遵守 Courant 稳定性条件 Cr <= 1.0，不得盲目放大阻尼系数掩盖波峰值。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "优化后的二段折线关闭时间总长不得超过最大允许飞逸保护时间上限，且沿线负压极值不得低于当地汽化压力门槛。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全过程导叶开度曲线必须单调非增物理可行。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/optimal_closure_law.json",
+      "/work/out/pressure_wave_trace.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：水电站有压引水道导叶快速关闭瞬态水击特征线（MOC）PDE 求解\n- **所属环境**：`S14` 多方法 PDE/CFD 科学计算求解器构建与数值收敛验证环境\n- **业务领域**：水电领域（水电领域-水电站有压引水道水击调控）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n编写可处理水柱分离预警与库仑摩阻的双曲型水击特征线（MOC）偏微分求解器，寻优二段折线关闭导叶规律将蜗壳压升压至限值内。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/penstock_geometry.json` (`JSON`): 上游水库水头（240 m）、压力钢管长度/壁厚/波速（1,150 m/s）、机组额定流量与最大允许压升限值（1.35 倍额定）。\n  - `inputs/turbine_wicket_specs.yaml` (`YAML`): 水轮机导叶特性曲线、转动惯量、最大允许飞逸转速门槛及管线汽化负压安全下限。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 特征线空间网格离散必须严格遵守 Courant 稳定性条件 Cr <= 1.0，不得盲目放大阻尼系数掩盖波峰值。\n  - **`R-02`**: 优化后的二段折线关闭时间总长不得超过最大允许飞逸保护时间上限，且沿线负压极值不得低于当地汽化压力门槛。\n  - **`R-03`**: 全过程导叶开度曲线必须单调非增物理可行。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/optimal_closure_law.json`\n  - `/work/out/pressure_wave_trace.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

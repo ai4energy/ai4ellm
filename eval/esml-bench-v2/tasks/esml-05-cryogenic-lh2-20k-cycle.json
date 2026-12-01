@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "esml-05-cryogenic-lh2-20k-cycle",
+  "title": "<20 K 极低温液氢/氦液化正仲氢催化转换与多级 JT 节流循环仿真",
+  "env_code": "S1",
+  "env_id": "ai4energy/energy-systems/esml-modeling",
+  "env_name": "声明式能源系统（ESML/Modelica）建模与故障排错环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-绿氢深冷液化核心循环建模",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "design",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Julia 1.11 (ModelingToolkit.jl, Symbolics.jl, HiGHS)",
+    "Python 3.11 (numpy, scipy, lxml, jsonschema)",
+    "MMProps"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "使用实气体物性（正氢/仲氢变比热及转化潜热）建模 <20 K 级联预冷液氢多股换热与焦耳-汤姆逊（J-T）节流液化系统，校核正仲氢转换催化剂放热耦合与单位液化电耗（kWh/kg LH2）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/lh2_20k_claude_cycle.json",
+      "format": "JSON",
+      "description": "80 K 液氮预冷、分级膨胀透平与正-仲氢连续催化转换冷箱换热器流程拓扑。"
+    },
+    {
+      "path": "inputs/para_ortho_h2_eos.yaml",
+      "format": "YAML",
+      "description": "20–300 K 正氢/仲氢平衡组分浓度曲线、转换热容峰值与目标液氢仲氢纯度（>= 95%）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "深冷区氢物性必须采用区分正仲比例真实低温态方程，不得按常温双原子理想气体定压热容计算。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "液化冷箱多股流板翅换热全程最小温差保持 >= 1.5 K 无交叉，且产品仲氢含量达到 >= 95% 防止长期储运闪蒸。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "计算单位产液氢比电耗与全系统㶲效率必须包括压缩机及制冷预冷工质循环功耗。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/lh2_cycle_balance.json",
+      "/work/out/lh2_hx_pinch.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：<20 K 极低温液氢/氦液化正仲氢催化转换与多级 JT 节流循环仿真\n- **所属环境**：`S1` 声明式能源系统（ESML/Modelica）建模与故障排错环境\n- **业务领域**：新能源（新能源-绿氢深冷液化核心循环建模）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n使用实气体物性（正氢/仲氢变比热及转化潜热）建模 <20 K 级联预冷液氢多股换热与焦耳-汤姆逊（J-T）节流液化系统，校核正仲氢转换催化剂放热耦合与单位液化电耗（kWh/kg LH2）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/lh2_20k_claude_cycle.json` (`JSON`): 80 K 液氮预冷、分级膨胀透平与正-仲氢连续催化转换冷箱换热器流程拓扑。\n  - `inputs/para_ortho_h2_eos.yaml` (`YAML`): 20–300 K 正氢/仲氢平衡组分浓度曲线、转换热容峰值与目标液氢仲氢纯度（>= 95%）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 深冷区氢物性必须采用区分正仲比例真实低温态方程，不得按常温双原子理想气体定压热容计算。\n  - **`R-02`**: 液化冷箱多股流板翅换热全程最小温差保持 >= 1.5 K 无交叉，且产品仲氢含量达到 >= 95% 防止长期储运闪蒸。\n  - **`R-03`**: 计算单位产液氢比电耗与全系统㶲效率必须包括压缩机及制冷预冷工质循环功耗。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/lh2_cycle_balance.json`\n  - `/work/out/lh2_hx_pinch.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

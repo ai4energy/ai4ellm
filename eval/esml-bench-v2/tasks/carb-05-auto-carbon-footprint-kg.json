@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "carb-05-auto-carbon-footprint-kg",
+  "title": "基于汽车产业链全生命周期碳足迹知识图谱的部件溯源与高碳瓶颈识别",
+  "env_code": "S11",
+  "env_id": "ai4energy/carbon-compliance/zero-carbon-park-audit",
+  "env_name": "零碳智慧园区双碳核算、四市场耦合与国标合规审查环境",
+  "tier": "第三梯队：数据驱动调度与行业纵深",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-工业产品全生命周期碳追踪",
+  "difficulty": "medium",
+  "task_type": "data_extraction",
+  "task_stage": "design",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Python 3.11 (pyomo, highs, networkx, jsonschema, pandas)",
+    "502-carbon-book Benchmark"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "基于脱敏汽车领域低碳路径与上游原料/冶炼/加工/物流/回收碳足迹知识图谱（Graph JSON），实现多层级 BOM 物料传递聚合核算与不同动力路线（ICE vs HEV vs BEV+绿铝绿钢替代）减碳情景量化对比。",
+  "inputs_spec": [
+    {
+      "path": "inputs/auto_carbon_kg.json",
+      "format": "JSON",
+      "description": "含 180 个材料-部件-制造工序节点及 340 条物料/能耗传递有向边的汽车碳足迹知识图谱。"
+    },
+    {
+      "path": "inputs/lca_policy_scenarios.yaml",
+      "format": "YAML",
+      "description": "绿钢/再生铝替代比率、动力电池正极上游绿电比例及全寿命里程碳排边界假设表。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "图谱遍历必须按有向无环（DAG）拓扑逆序自上游原矿累计加权传导计算至整车级节点，含加工废料损耗修正乘数。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "严禁将回收金属循环抵扣多次跨生命周期叠加计减（需严格执行给定的循环边界闭合）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "输出全生命周期分环节（材料获取/生产制造/使用阶段/拆解回收）贡献占比精确排序及前 5 大可降碳高杠杆工艺节点。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/vehicle_lca_breakdown.json",
+      "/work/out/top_carbon_bottlenecks.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：基于汽车产业链全生命周期碳足迹知识图谱的部件溯源与高碳瓶颈识别\n- **所属环境**：`S11` 零碳智慧园区双碳核算、四市场耦合与国标合规审查环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-工业产品全生命周期碳追踪）｜**任务类型**：`data_extraction`｜**难度**：`medium`\n\n## 1. 核心能力目标\n基于脱敏汽车领域低碳路径与上游原料/冶炼/加工/物流/回收碳足迹知识图谱（Graph JSON），实现多层级 BOM 物料传递聚合核算与不同动力路线（ICE vs HEV vs BEV+绿铝绿钢替代）减碳情景量化对比。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/auto_carbon_kg.json` (`JSON`): 含 180 个材料-部件-制造工序节点及 340 条物料/能耗传递有向边的汽车碳足迹知识图谱。\n  - `inputs/lca_policy_scenarios.yaml` (`YAML`): 绿钢/再生铝替代比率、动力电池正极上游绿电比例及全寿命里程碳排边界假设表。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 图谱遍历必须按有向无环（DAG）拓扑逆序自上游原矿累计加权传导计算至整车级节点，含加工废料损耗修正乘数。\n  - **`R-02`**: 严禁将回收金属循环抵扣多次跨生命周期叠加计减（需严格执行给定的循环边界闭合）。\n  - **`R-03`**: 输出全生命周期分环节（材料获取/生产制造/使用阶段/拆解回收）贡献占比精确排序及前 5 大可降碳高杠杆工艺节点。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/vehicle_lca_breakdown.json`\n  - `/work/out/top_carbon_bottlenecks.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

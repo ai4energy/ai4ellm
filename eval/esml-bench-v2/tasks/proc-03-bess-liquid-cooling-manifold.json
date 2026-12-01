@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "proc-03-bess-liquid-cooling-manifold",
+  "title": "314 Ah 高密储能集装箱底部无电调阀三级液冷歧管均流（温差 <=3 ℃）设计",
+  "env_code": "S28",
+  "env_id": "ai4energy/precision-thermal-process/polysilicon-asu-bess-thermal",
+  "env_name": "多晶硅高频趋肤反应、深冷空分大延时 MPC 与储能柜液冷热管理环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-储能集装箱液冷均温歧管设计",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "design",
+  "object_level": "subsystem",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Python 3.11 (casadi, control, scipy, numpy)",
+    "OpenFOAM / FiPy",
+    "esml-cli"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "建立 280->314 Ah 升容高热流储能柜三级底部液冷管网流阻-流量-电芯温升耦合热阻网络模型，在不增加逐柜昂贵电子比例阀的前提下寻优静态节流孔径分布与水泵变频曲线，验证极差温差 <= 3.0 ℃。",
+  "inputs_spec": [
+    {
+      "path": "inputs/manifold_resistance_net.json",
+      "format": "JSON",
+      "description": "包含主进回水总管、3 级分支歧管（共 48 路冷板）、1C 高倍率生热特性及水泵功耗特性的管网参数。"
+    },
+    {
+      "path": "inputs/standard_orifice_catalog.yaml",
+      "format": "YAML",
+      "description": "可加工标准离散节流孔板直径系列、冷板允许压降上限与 [5.0, 7.0] L/min 水泵变频范围。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "每条支路只允许安装固定静态直径孔板（无在线主动逐柜调节电动阀），选定后全倍率充放阶段机械孔径不得变动。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "水泵变频总流量工作区间限于 [5.0, 7.0] L/min 每组模组通道范围，并计算流体压降总泵耗。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "全系统 48 个电芯模组最高温升须 <= 10.0 ℃ 且最高与最低模组极差温差严格 <= 3.0 ℃。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/orifice_diameters_design.json",
+      "/work/out/module_temp_distribution.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：314 Ah 高密储能集装箱底部无电调阀三级液冷歧管均流（温差 <=3 ℃）设计\n- **所属环境**：`S28` 多晶硅高频趋肤反应、深冷空分大延时 MPC 与储能柜液冷热管理环境\n- **业务领域**：电网领域（电网领域-储能集装箱液冷均温歧管设计）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n建立 280->314 Ah 升容高热流储能柜三级底部液冷管网流阻-流量-电芯温升耦合热阻网络模型，在不增加逐柜昂贵电子比例阀的前提下寻优静态节流孔径分布与水泵变频曲线，验证极差温差 <= 3.0 ℃。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/manifold_resistance_net.json` (`JSON`): 包含主进回水总管、3 级分支歧管（共 48 路冷板）、1C 高倍率生热特性及水泵功耗特性的管网参数。\n  - `inputs/standard_orifice_catalog.yaml` (`YAML`): 可加工标准离散节流孔板直径系列、冷板允许压降上限与 [5.0, 7.0] L/min 水泵变频范围。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 每条支路只允许安装固定静态直径孔板（无在线主动逐柜调节电动阀），选定后全倍率充放阶段机械孔径不得变动。\n  - **`R-02`**: 水泵变频总流量工作区间限于 [5.0, 7.0] L/min 每组模组通道范围，并计算流体压降总泵耗。\n  - **`R-03`**: 全系统 48 个电芯模组最高温升须 <= 10.0 ℃ 且最高与最低模组极差温差严格 <= 3.0 ℃。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/orifice_diameters_design.json`\n  - `/work/out/module_temp_distribution.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

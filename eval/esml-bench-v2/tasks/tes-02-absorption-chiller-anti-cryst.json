@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "tes-02-absorption-chiller-anti-cryst",
+  "title": "低品位余热双效溴化锂吸收制冷防浓溶液结晶监护与变工况 COP 优化",
+  "env_code": "S29",
+  "env_id": "ai4energy/building-hvac-seasonal-tes/mvr-btes-hvac-rl-dr",
+  "env_name": "工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-吸收式余热制冷稳态防腐防晶",
+  "difficulty": "easy",
+  "task_type": "modeling",
+  "task_stage": "commissioning",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "EnergyPlus / OpenModelica",
+    "esml-cli",
+    "Python 3.11 (gymnasium, torch, scipy, casadi, stable-baselines3)"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "依托余热驱动的双效溴化锂（LiBr-H2O）吸收式制冷机内部溶液热质循坏模型，构建热力相图饱和结晶线预警（防浓度过浓及溶液降温触发固体析出彻底堵死板换管束）监测器，并在不同冷却水温度与部分余热负荷下优化高压发生器蒸汽阀/变频溶液泵循环比，在确保安全防结晶裕度（>= 3.5 ℃）前提下最大化热能效比 COP。",
+  "inputs_spec": [
+    {
+      "path": "inputs/libr_absorption_cycle.json",
+      "format": "JSON",
+      "description": "双效并联型 LiBr 吸收冷机热源余热（130–165 ℃）、冷水设定（7/12 ℃）、各热换器 UA 值及结晶曲线多点系数。"
+    },
+    {
+      "path": "inputs/ambient_cooling_sweeps.csv",
+      "format": "CSV",
+      "description": "20 组跨越酷暑高冷却（34 ℃）至过渡季极冷（16 ℃）冷却水变化测试边界点集。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全工段核心敏感区（包括浓溶液进吸收器前及溶液热换冷端出口）实时实算 LiBr 溶液温度必须始终高于当前同浓度下结晶温度 + 3.5 ℃ 以上安全裕度！"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须满足 LiBr 盐组分和制冷水质跨高压/低压发生器与吸收器双环质量闭合与焓平衡残差 < 0.2%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "禁止通过粗暴完全关闭冷机降载致末端冷负荷不达标来规避析晶风险。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/libr_anti_cryst_dispatch.csv",
+      "/work/out/cop_and_margin_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：低品位余热双效溴化锂吸收制冷防浓溶液结晶监护与变工况 COP 优化\n- **所属环境**：`S29` 工业余热 MVR-BTES 跨季节储热与建筑暖通/制冷强化学习需求响应环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-吸收式余热制冷稳态防腐防晶）｜**任务类型**：`modeling`｜**难度**：`easy`\n\n## 1. 核心能力目标\n依托余热驱动的双效溴化锂（LiBr-H2O）吸收式制冷机内部溶液热质循坏模型，构建热力相图饱和结晶线预警（防浓度过浓及溶液降温触发固体析出彻底堵死板换管束）监测器，并在不同冷却水温度与部分余热负荷下优化高压发生器蒸汽阀/变频溶液泵循环比，在确保安全防结晶裕度（>= 3.5 ℃）前提下最大化热能效比 COP。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/libr_absorption_cycle.json` (`JSON`): 双效并联型 LiBr 吸收冷机热源余热（130–165 ℃）、冷水设定（7/12 ℃）、各热换器 UA 值及结晶曲线多点系数。\n  - `inputs/ambient_cooling_sweeps.csv` (`CSV`): 20 组跨越酷暑高冷却（34 ℃）至过渡季极冷（16 ℃）冷却水变化测试边界点集。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全工段核心敏感区（包括浓溶液进吸收器前及溶液热换冷端出口）实时实算 LiBr 溶液温度必须始终高于当前同浓度下结晶温度 + 3.5 ℃ 以上安全裕度！\n  - **`R-02`**: 必须满足 LiBr 盐组分和制冷水质跨高压/低压发生器与吸收器双环质量闭合与焓平衡残差 < 0.2%。\n  - **`R-03`**: 禁止通过粗暴完全关闭冷机降载致末端冷负荷不达标来规避析晶风险。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/libr_anti_cryst_dispatch.csv`\n  - `/work/out/cop_and_margin_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "air-02-vfd-ai-group-0092-opt",
+  "title": "双级变频空压站 AI 群控与露点-气电比（<= 0.095 kWh/m3）寻优",
+  "env_code": "S6",
+  "env_id": "ai4energy/industrial-utility/compressor-chiller-saving",
+  "env_name": "工业空压机/冷站与跨季余热节能群控诊断环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-空压群控智能节能",
+  "difficulty": "medium",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Python 3.11 (scipy, pyomo, highs, numpy)"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在年供气 8,600 万 m3 工业供气场景下，协调多台双级变频机与定频机组负荷及干燥器再生切换，使综合气电比压降至 <= 0.095 kWh/m3（实现 >= 20% 节能与露点 2–8 ℃ 达标）。",
+  "inputs_spec": [
+    {
+      "path": "inputs/vfd_and_fixed_curves.json",
+      "format": "JSON",
+      "description": "双级压缩变频主机与多台常规螺杆机随压力/转速变化比功率曲线、最小有效变频比（40%）及启停最短保持时长。"
+    },
+    {
+      "path": "inputs/compressed_air_demand_7d.csv",
+      "format": "CSV",
+      "description": "7 天 5 min 采样工业生产用气波动序列（覆盖 8,600 万 m3/年特征）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "工频机组严禁小于最短冷停保护间隔（15 min）频繁反复起停。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "严禁将任何变频机组运行频率压低至低效区或导致母管露点漂移突破 2–8 ℃ 范围。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "相比传统老旧 7+1 机组加卸载运行基线（0.117–0.125 kWh/m3），优化后平均气电比须压至 <= 0.095 kWh/m3（能效提升 >= 20%）。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/group_dispatch_schedule.csv",
+      "/work/out/saving_benchmark.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：双级变频空压站 AI 群控与露点-气电比（<= 0.095 kWh/m3）寻优\n- **所属环境**：`S6` 工业空压机/冷站与跨季余热节能群控诊断环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-空压群控智能节能）｜**任务类型**：`optimization`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在年供气 8,600 万 m3 工业供气场景下，协调多台双级变频机与定频机组负荷及干燥器再生切换，使综合气电比压降至 <= 0.095 kWh/m3（实现 >= 20% 节能与露点 2–8 ℃ 达标）。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/vfd_and_fixed_curves.json` (`JSON`): 双级压缩变频主机与多台常规螺杆机随压力/转速变化比功率曲线、最小有效变频比（40%）及启停最短保持时长。\n  - `inputs/compressed_air_demand_7d.csv` (`CSV`): 7 天 5 min 采样工业生产用气波动序列（覆盖 8,600 万 m3/年特征）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 工频机组严禁小于最短冷停保护间隔（15 min）频繁反复起停。\n  - **`R-02`**: 严禁将任何变频机组运行频率压低至低效区或导致母管露点漂移突破 2–8 ℃ 范围。\n  - **`R-03`**: 相比传统老旧 7+1 机组加卸载运行基线（0.117–0.125 kWh/m3），优化后平均气电比须压至 <= 0.095 kWh/m3（能效提升 >= 20%）。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/group_dispatch_schedule.csv`\n  - `/work/out/saving_benchmark.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

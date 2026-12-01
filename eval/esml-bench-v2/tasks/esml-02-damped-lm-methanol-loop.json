@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "esml-02-damped-lm-methanol-loop",
+  "title": "含高循环比甲醇合成回路阻尼 Levenberg-Marquardt 非线性收敛优化",
+  "env_code": "S1",
+  "env_id": "ai4energy/energy-systems/esml-modeling",
+  "env_name": "声明式能源系统（ESML/Modelica）建模与故障排错环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "油气/冶金化工领域",
+  "nea_scenario_tag": "油气/冶金化工领域-高循环流程仿真收敛",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "operation",
+  "object_level": "plant",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "OpenModelica (omc)",
+    "Julia 1.11 (ModelingToolkit.jl, Symbolics.jl, HiGHS)",
+    "Python 3.11 (numpy, scipy, lxml, jsonschema)",
+    "MMProps"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "在强耦合循环物流回路上设计撕裂流初值与阻尼 LM 迭代步长策略，稳定收敛高循环比稳态工况。",
+  "inputs_spec": [
+    {
+      "path": "inputs/methanol_recycle_net.json",
+      "format": "JSON",
+      "description": "含循环比 R=61.29 的甲醇合成反应-闪蒸分离-驰放气回路拓扑与进料流率（mol/s, K, kPa）。"
+    },
+    {
+      "path": "inputs/thermo_params.yaml",
+      "format": "YAML",
+      "description": "CO/CO2 加氢合成平衡常数与多组分活度物性系数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "严禁将循环比强行截断或将弛放比例设为 100% 规避回路迭代。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "迭代全过程所有组分摩尔分率必须严格处于 [0.0, 1.0]，各节点绝对温度 > 200 K。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "必须配合 HiGHS 完成耦合后续 24h 时序氢源缓冲经济调度校验。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/converged_streams.json",
+      "/work/out/dispatch_24h.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：含高循环比甲醇合成回路阻尼 Levenberg-Marquardt 非线性收敛优化\n- **所属环境**：`S1` 声明式能源系统（ESML/Modelica）建模与故障排错环境\n- **业务领域**：油气/冶金化工领域（油气/冶金化工领域-高循环流程仿真收敛）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n在强耦合循环物流回路上设计撕裂流初值与阻尼 LM 迭代步长策略，稳定收敛高循环比稳态工况。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/methanol_recycle_net.json` (`JSON`): 含循环比 R=61.29 的甲醇合成反应-闪蒸分离-驰放气回路拓扑与进料流率（mol/s, K, kPa）。\n  - `inputs/thermo_params.yaml` (`YAML`): CO/CO2 加氢合成平衡常数与多组分活度物性系数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 严禁将循环比强行截断或将弛放比例设为 100% 规避回路迭代。\n  - **`R-02`**: 迭代全过程所有组分摩尔分率必须严格处于 [0.0, 1.0]，各节点绝对温度 > 200 K。\n  - **`R-03`**: 必须配合 HiGHS 完成耦合后续 24h 时序氢源缓冲经济调度校验。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/converged_streams.json`\n  - `/work/out/dispatch_24h.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

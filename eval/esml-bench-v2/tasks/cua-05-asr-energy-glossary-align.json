@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "cua-05-asr-energy-glossary-align",
+  "title": "工程课程字幕 ASR 能源专业术语热词纠偏与词级 SRT 时间轴精确重对齐",
+  "env_code": "S5",
+  "env_id": "ai4energy/aigc-teaching/course-factory",
+  "env_name": "CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-能源科学术语语音识别校对",
+  "difficulty": "easy",
+  "task_type": "data_extraction",
+  "task_stage": "commissioning",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Manim Community / FFmpeg",
+    "Jupyter / nbconvert",
+    "Python 3.11 (playwright, pillow, scipy)",
+    "TTS/ASR Alignment Evaluator"
+  ],
+  "budget_timeout_sec": 900,
+  "capability_target": "针对开源语音识别模型在新能源与热动工程教学中频繁将同音专业名词误识别的典型瑕疵（例如“朗肯循环->南肯”“超临界->超零界”“质子交换膜->直子”及英文缩略语混淆），结合领域热词词典、上下文声学音素相似距离及语速边界构造高精度 SRT 字幕纠偏及词级时间轴重对齐流水线。",
+  "inputs_spec": [
+    {
+      "path": "inputs/noisy_energy_asr.srt",
+      "format": "SRT",
+      "description": "包含 180 条带毫秒时间戳的能源课程粗识别字幕稿（内含 32 处能源热词同音混认瑕疵）。"
+    },
+    {
+      "path": "inputs/energy_domain_glossary.yaml",
+      "format": "YAML",
+      "description": "能源系统/流体机械/氢能标准专有名词及拼音音素对照热词字典与上下文约束句法规则。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "改写后的 SRT 字幕必须严格保留原格式序号与不交叉递增的有效 `[HH:MM:SS,mmm --> HH:MM:SS,mmm]` 时间戳区间。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "32 处专业热词同音错别字修正召回率须 >= 93%，同时不可污染日常非专业词句（过度纠偏误改率 <= 2%）。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "长句按自然语义断行切分时每行字符数不超过 22 个汉字宽度。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/corrected_energy.srt",
+      "/work/out/glossary_correction_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：工程课程字幕 ASR 能源专业术语热词纠偏与词级 SRT 时间轴精确重对齐\n- **所属环境**：`S5` CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境\n- **业务领域**：新能源（新能源-能源科学术语语音识别校对）｜**任务类型**：`data_extraction`｜**难度**：`easy`\n\n## 1. 核心能力目标\n针对开源语音识别模型在新能源与热动工程教学中频繁将同音专业名词误识别的典型瑕疵（例如“朗肯循环->南肯”“超临界->超零界”“质子交换膜->直子”及英文缩略语混淆），结合领域热词词典、上下文声学音素相似距离及语速边界构造高精度 SRT 字幕纠偏及词级时间轴重对齐流水线。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/noisy_energy_asr.srt` (`SRT`): 包含 180 条带毫秒时间戳的能源课程粗识别字幕稿（内含 32 处能源热词同音混认瑕疵）。\n  - `inputs/energy_domain_glossary.yaml` (`YAML`): 能源系统/流体机械/氢能标准专有名词及拼音音素对照热词字典与上下文约束句法规则。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 改写后的 SRT 字幕必须严格保留原格式序号与不交叉递增的有效 `[HH:MM:SS,mmm --> HH:MM:SS,mmm]` 时间戳区间。\n  - **`R-02`**: 32 处专业热词同音错别字修正召回率须 >= 93%，同时不可污染日常非专业词句（过度纠偏误改率 <= 2%）。\n  - **`R-03`**: 长句按自然语义断行切分时每行字符数不超过 22 个汉字宽度。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/corrected_energy.srt`\n  - `/work/out/glossary_correction_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json``` 围栏并确保完整闭合）。"
+}

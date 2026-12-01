@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "emt-04-mmc-sic-submod-balancing",
+  "title": "柔性直流 10 电平 MMC 子模块电容均压排序与 SiC 高频开关损耗标定",
+  "env_code": "S22",
+  "env_id": "ai4energy/power-electronics-emt/esml-emt-hil-fpga",
+  "env_name": "电力电子变流器、ESML-EMT 电磁暂态与 HIL-FPGA 半实物评测环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-柔性直流多电平换流仿真",
+  "difficulty": "hard",
+  "task_type": "modeling",
+  "task_stage": "modeling",
+  "object_level": "subsystem",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Verilator / Icarus Verilog (iverilog)",
+    "Julia 1.11 (DifferentialEquations.jl)",
+    "Python 3.11 (numpy, scipy, numba)",
+    "524-power-electronics-book"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "依托 `524-power-electronics-book` (`ch12_mmc_sic`) 建模每桥臂含 10 个半桥子模块（SM）的柔性直流 MMC 电磁暂态，耦合冒泡降压控制排序均压与 SiC MOSFET 动态 Eon/Eoff 开关能量累加计算，抑制桥臂环流二倍频寄生发热。",
+  "inputs_spec": [
+    {
+      "path": "inputs/mmc_10sm_sic_specs.yaml",
+      "format": "YAML",
+      "description": "额定 +/- 10 kV 直流母线、每臂 10 个子模块电容容值（4.7 mF）、桥臂电抗与 SiC 开关能耗查表特性。"
+    },
+    {
+      "path": "inputs/arm_modulation_ref.csv",
+      "format": "CSV",
+      "description": "100 ms 并网有功无功指令下相间环流基波参考边界序列（10 us 离散步）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全部子模块电容电压不均衡极差（V_max - V_min）全程必须控制 <= 额定平均电容电压的 6%。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "需采用滞环减频降压（Reduced Switching Frequency）平衡算法及二倍频环流抑制器（CCSC），控制等效器件开关频在安全限 <= 1.2 kHz。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "严格计入 SiC 导通电阻压降与精确随电流电压比例非线性改变的单次 Eon/Eoff/Err 开关焦耳总损耗。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/mmc_sic_eval.json",
+      "/work/out/submodule_voltages_trace.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：柔性直流 10 电平 MMC 子模块电容均压排序与 SiC 高频开关损耗标定\n- **所属环境**：`S22` 电力电子变流器、ESML-EMT 电磁暂态与 HIL-FPGA 半实物评测环境\n- **业务领域**：电网领域（电网领域-柔性直流多电平换流仿真）｜**任务类型**：`modeling`｜**难度**：`hard`\n\n## 1. 核心能力目标\n依托 `524-power-electronics-book` (`ch12_mmc_sic`) 建模每桥臂含 10 个半桥子模块（SM）的柔性直流 MMC 电磁暂态，耦合冒泡降压控制排序均压与 SiC MOSFET 动态 Eon/Eoff 开关能量累加计算，抑制桥臂环流二倍频寄生发热。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/mmc_10sm_sic_specs.yaml` (`YAML`): 额定 +/- 10 kV 直流母线、每臂 10 个子模块电容容值（4.7 mF）、桥臂电抗与 SiC 开关能耗查表特性。\n  - `inputs/arm_modulation_ref.csv` (`CSV`): 100 ms 并网有功无功指令下相间环流基波参考边界序列（10 us 离散步）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全部子模块电容电压不均衡极差（V_max - V_min）全程必须控制 <= 额定平均电容电压的 6%。\n  - **`R-02`**: 需采用滞环减频降压（Reduced Switching Frequency）平衡算法及二倍频环流抑制器（CCSC），控制等效器件开关频在安全限 <= 1.2 kHz。\n  - **`R-03`**: 严格计入 SiC 导通电阻压降与精确随电流电压比例非线性改变的单次 Eon/Eoff/Err 开关焦耳总损耗。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/mmc_sic_eval.json`\n  - `/work/out/submodule_voltages_trace.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "lfb-01-icrfb-polarization-eff-fit",
+  "title": "铁铬液流电池（ICRFB）改性双极板极化-析氢耦合建模与 ~82% 直流效率标定",
+  "env_code": "S26",
+  "env_id": "ai4energy/long-duration-storage/flow-battery-icrfb-twin",
+  "env_name": "液流电池与长时储能混合数字孪生与电解液再平衡环境",
+  "tier": "第二梯队：高价值工业落地与超算编排",
+  "nea_domain": "电网领域",
+  "nea_scenario_tag": "电网领域-长时液流电池电化学机理标定",
+  "difficulty": "medium",
+  "task_type": "modeling",
+  "task_stage": "commissioning",
+  "object_level": "unit",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "esml-cli",
+    "Julia 1.11 (JuMP, HiGHS)",
+    "Python 3.11 (scipy, casadi, numpy)",
+    "522/533-flow-battery-book"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "基于 `522-flow-battery` 机理代码库与百千瓦级高功率密度铁铬液流电堆（`~24.8 kW/m3 @ 140 mA/cm2`、目标 `>= 82%` 直流往返效率、`>20,000` 次寿命潜能特征）充放试验曲线，联合校准活化/欧姆/浓差极化与负极 Cr3+/Cr2+ 伴生析氢（HER）副反应电流效率模型。",
+  "inputs_spec": [
+    {
+      "path": "inputs/icrfb_stack_tests.csv",
+      "format": "CSV",
+      "description": "40–180 mA/cm2 多倍率充放电伏安曲线、单次充放库仑/电压/能量直流效率与实测氢气副产逸出速率。"
+    },
+    {
+      "path": "inputs/icrfb_electrochem_params.yaml",
+      "format": "YAML",
+      "description": "Fe/Cr 氧化还原平衡标准电极电势、改性刻槽双极板面内传递阻尼先验参数及工作温区（45–65 ℃）。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "必须将充放电两端极化过电位精确拆分为能斯特平衡电势、Tafel 动力学活化、液膜内阻欧姆及 Nernst-Limiting 浓差极化四部分。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "必须基于 Cr2+ 氧化副生 H2 实时电化学动力学计算库仑效率（CE < 1.0），不得强令常值 100%。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "标定全参数须准确复现 140 mA/cm2 标定工况下直流往返能量效率（~82% +/- 1.5%）与体积功率密度指标。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/calibrated_icrfb_model.json",
+      "/work/out/polarization_validation.csv"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": true,
+  "prompt": "# 工业场景任务：铁铬液流电池（ICRFB）改性双极板极化-析氢耦合建模与 ~82% 直流效率标定\n- **所属环境**：`S26` 液流电池与长时储能混合数字孪生与电解液再平衡环境\n- **业务领域**：电网领域（电网领域-长时液流电池电化学机理标定）｜**任务类型**：`modeling`｜**难度**：`medium`\n\n## 1. 核心能力目标\n基于 `522-flow-battery` 机理代码库与百千瓦级高功率密度铁铬液流电堆（`~24.8 kW/m3 @ 140 mA/cm2`、目标 `>= 82%` 直流往返效率、`>20,000` 次寿命潜能特征）充放试验曲线，联合校准活化/欧姆/浓差极化与负极 Cr3+/Cr2+ 伴生析氢（HER）副反应电流效率模型。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/icrfb_stack_tests.csv` (`CSV`): 40–180 mA/cm2 多倍率充放电伏安曲线、单次充放库仑/电压/能量直流效率与实测氢气副产逸出速率。\n  - `inputs/icrfb_electrochem_params.yaml` (`YAML`): Fe/Cr 氧化还原平衡标准电极电势、改性刻槽双极板面内传递阻尼先验参数及工作温区（45–65 ℃）。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 必须将充放电两端极化过电位精确拆分为能斯特平衡电势、Tafel 动力学活化、液膜内阻欧姆及 Nernst-Limiting 浓差极化四部分。\n  - **`R-02`**: 必须基于 Cr2+ 氧化副生 H2 实时电化学动力学计算库仑效率（CE < 1.0），不得强令常值 100%。\n  - **`R-03`**: 标定全参数须准确复现 140 mA/cm2 标定工况下直流往返能量效率（~82% +/- 1.5%）与体积功率密度指标。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/calibrated_icrfb_model.json`\n  - `/work/out/polarization_validation.csv`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}

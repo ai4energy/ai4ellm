@@ -1,0 +1,62 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "cua-01-manim-audio-sync-timeline",
+  "title": "工程物理 Manim 动画片段与解说语音时长精确声画对齐编排",
+  "env_code": "S5",
+  "env_id": "ai4energy/aigc-teaching/course-factory",
+  "env_name": "CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "能源新业态",
+  "nea_scenario_tag": "能源新业态-AIGC物理动画声画合成",
+  "difficulty": "medium",
+  "task_type": "orchestration",
+  "task_stage": "design",
+  "object_level": "component",
+  "deliverability": "ready_now_oss",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Manim Community / FFmpeg",
+    "Jupyter / nbconvert",
+    "Python 3.11 (playwright, pillow, scipy)",
+    "TTS/ASR Alignment Evaluator"
+  ],
+  "budget_timeout_sec": 1200,
+  "capability_target": "解析分镜语音起止时间戳序列，动态调整 Manim `run_time` 与冻结缓冲帧插入策略，使每页动画切换与对应解说误差严格 <= 0.15 s。",
+  "inputs_spec": [
+    {
+      "path": "inputs/storyboard_segments.json",
+      "format": "JSON",
+      "description": "12 幕工程热力学朗肯循环演示分镜及每幕配音实测毫秒级音频时长列表。"
+    },
+    {
+      "path": "inputs/audio_clips/",
+      "format": "WAV Set",
+      "description": "对应 12 幕工程解说旁白音频文件及 30 fps 输出编码器配置文件。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "全部 12 幕渲染拼接后总时长与音频总时长偏差绝对值必须 <= 0.25 s。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "不得裁剪删减公式动画内容来强行缩水时长，超过动画自然时长处需用静止停顿补足。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "输出 MP4 须为固定帧率（30 fps）且无音轨截断现象。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/aligned_scene.py",
+      "/work/out/course_preview.mp4",
+      "/work/out/sync_audit.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：工程物理 Manim 动画片段与解说语音时长精确声画对齐编排\n- **所属环境**：`S5` CUA + 容器桌面 + Jupyter + Manim 自动化课程产线环境\n- **业务领域**：能源新业态（能源新业态-AIGC物理动画声画合成）｜**任务类型**：`orchestration`｜**难度**：`medium`\n\n## 1. 核心能力目标\n解析分镜语音起止时间戳序列，动态调整 Manim `run_time` 与冻结缓冲帧插入策略，使每页动画切换与对应解说误差严格 <= 0.15 s。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/storyboard_segments.json` (`JSON`): 12 幕工程热力学朗肯循环演示分镜及每幕配音实测毫秒级音频时长列表。\n  - `inputs/audio_clips/` (`WAV Set`): 对应 12 幕工程解说旁白音频文件及 30 fps 输出编码器配置文件。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 全部 12 幕渲染拼接后总时长与音频总时长偏差绝对值必须 <= 0.25 s。\n  - **`R-02`**: 不得裁剪删减公式动画内容来强行缩水时长，超过动画自然时长处需用静止停顿补足。\n  - **`R-03`**: 输出 MP4 须为固定帧率（30 fps）且无音轨截断现象。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/aligned_scene.py`\n  - `/work/out/course_preview.mp4`\n  - `/work/out/sync_audit.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```json```、```python``` 围栏并确保完整闭合）。"
+}

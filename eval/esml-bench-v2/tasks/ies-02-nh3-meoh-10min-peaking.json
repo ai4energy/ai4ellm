@@ -1,0 +1,60 @@
+{
+  "schema": "ai4e.esml-bench-v2.task/v3.1",
+  "task_id": "ies-02-nh3-meoh-10min-peaking",
+  "title": "风光氢氨醇基地 10 分钟级负荷动态匹配与掺氨调峰优化",
+  "env_code": "S7",
+  "env_id": "ai4energy/energy-systems/ies-planning-solver-swe",
+  "env_name": "风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境",
+  "tier": "第一梯队：自有硬核护城河",
+  "nea_domain": "新能源",
+  "nea_scenario_tag": "新能源-风光制氢合成氨醇高颗粒调峰",
+  "difficulty": "hard",
+  "task_type": "optimization",
+  "task_stage": "operation",
+  "object_level": "park",
+  "deliverability": "oss_proxy_needs_commercial_for_prod",
+  "core_linux_runnable": true,
+  "software_stack": [
+    "Julia 1.11 (JuMP, Plasmo.jl, HiGHS, Ipopt)",
+    "Python 3.11 (pyomo, scipy, pymoo)",
+    "Rust 1.80+ / cargo"
+  ],
+  "budget_timeout_sec": 1500,
+  "capability_target": "结合高颗粒度新能源波动与合成工段最小低负荷/冷启动窗口约束，求解 10 分钟级制氢合成氨醇柔性调峰策略。",
+  "inputs_spec": [
+    {
+      "path": "inputs/wind_pv_10min.csv",
+      "format": "CSV",
+      "description": "72 小时（432 点）10 分钟级风光可用出力与气煤掺氨调峰需求曲线（MW）。"
+    },
+    {
+      "path": "inputs/synthesis_constraints.yaml",
+      "format": "YAML",
+      "description": "碱槽制氢动态范围、缓冲储氢罐体积与合成氨最低安全负荷及爬坡率参数。"
+    }
+  ],
+  "physics_and_business_rules": [
+    {
+      "rule_id": "R-01",
+      "text": "合成氨装置一旦开机，运行时段内负荷率不得低于额定容量的 30%，步间爬坡不得超出每 10 分钟 +/-3% 限制。"
+    },
+    {
+      "rule_id": "R-02",
+      "text": "10% 绿氨/生物质掺烧通道需满足煤电调峰 15min/1h/2h 响应曲线下限。"
+    },
+    {
+      "rule_id": "R-03",
+      "text": "储氢球罐压力必须全程稳定在 [0.6, 1.6] MPa 安全区间。"
+    }
+  ],
+  "outputs_contract": {
+    "deliverables": [
+      "/work/out/schedule_10min.csv",
+      "/work/out/kpi_report.json"
+    ],
+    "trajectory": "/work/out/agent_trajectory.jsonl",
+    "logs": "/work/out/run.log"
+  },
+  "is_core30": false,
+  "prompt": "# 工业场景任务：风光氢氨醇基地 10 分钟级负荷动态匹配与掺氨调峰优化\n- **所属环境**：`S7` 风光氢氨醇零碳园区基地规划、煤电化新与国产求解器环境\n- **业务领域**：新能源（新能源-风光制氢合成氨醇高颗粒调峰）｜**任务类型**：`optimization`｜**难度**：`hard`\n\n## 1. 核心能力目标\n结合高颗粒度新能源波动与合成工段最小低负荷/冷启动窗口约束，求解 10 分钟级制氢合成氨醇柔性调峰策略。\n\n## 2. 输入规格与物理量纲（`inputs/`）\n  - `inputs/wind_pv_10min.csv` (`CSV`): 72 小时（432 点）10 分钟级风光可用出力与气煤掺氨调峰需求曲线（MW）。\n  - `inputs/synthesis_constraints.yaml` (`YAML`): 碱槽制氢动态范围、缓冲储氢罐体积与合成氨最低安全负荷及爬坡率参数。\n\n## 3. 强制物理守恒与业务规则（`RULES.md`）\n  - **`R-01`**: 合成氨装置一旦开机，运行时段内负荷率不得低于额定容量的 30%，步间爬坡不得超出每 10 分钟 +/-3% 限制。\n  - **`R-02`**: 10% 绿氨/生物质掺烧通道需满足煤电调峰 15min/1h/2h 响应曲线下限。\n  - **`R-03`**: 储氢球罐压力必须全程稳定在 [0.6, 1.6] MPa 安全区间。\n\n## 4. 产出交付契约（`outputs_contract`）\n  - `/work/out/schedule_10min.csv`\n  - `/work/out/kpi_report.json`\n\n## 5. 作答与格式要求（总长控制在 950 词以内，确保代码块完整闭合）\n1. **机理方程与规则校核**：针对 `R-01`–`R-03` 写出关键物理守恒/约束数学表达式、量纲与边界处理方案；\n2. **可执行核心交付物**：显式标注上述 `/work/out/...` 交付文件名，并给出语法严格合法的核心实现或结构化结果代码块（使用 ```csv```、```json``` 围栏并确保完整闭合）。"
+}
