@@ -147,11 +147,11 @@ def ensure_group_readable(path: Path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-bf16", default="/data/models/llm/Qwen3.8-27B-bf16")
-    ap.add_argument("--ref-awq", default="/data/models/llm/Qwen3.8-27B-AWQ-INT4")
-    ap.add_argument("--lora", default="/data/models/llm/qwen38-v7-soup-r64")
-    ap.add_argument("--out-bf16", default="/data/models/llm/Qwen3.8-27B-v7-merged-bf16")
-    ap.add_argument("--out-awq", default="/data/models/llm/Qwen3.8-27B-v7-AWQ-INT4")
+    ap.add_argument("--base-bf16", default="./models/llm/Qwen3.8-27B-bf16")
+    ap.add_argument("--ref-awq", default="./models/llm/Qwen3.8-27B-AWQ-INT4")
+    ap.add_argument("--lora", default="./models/llm/qwen38-v7-soup-r64")
+    ap.add_argument("--out-bf16", default="./models/llm/Qwen3.8-27B-v7-merged-bf16")
+    ap.add_argument("--out-awq", default="./models/llm/Qwen3.8-27B-v7-AWQ-INT4")
     ap.add_argument("--grid-steps", type=int, default=16)
     ap.add_argument("--chunk-rows", type=int, default=1024)
     ap.add_argument("--resume", action="store_true",

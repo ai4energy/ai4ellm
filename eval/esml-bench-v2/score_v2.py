@@ -51,7 +51,7 @@ if SANITIZER_PATH.exists():
 else:
     class _PublicFallbackSanitizer:
         """Standalone PII, credential, and internal-path gate when private dictionary is absent."""
-        AUDIT_FORBIDDEN_SUBSTRINGS = ["BEGIN RSA PRIVATE KEY", "sk-live-secret-token"]
+        AUDIT_FORBIDDEN_SUBSTRINGS = ["BEGIN RSA PRIVATE KEY", "SYNTHETIC_PRIVACY_CANARY_MARKER"]
         _PATTERNS = [
             ("private_key", re.compile(r"BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY")),
             ("api_secret", re.compile(r"\bsk-[A-Za-z0-9_\-]{20,}\b")),
@@ -667,7 +667,8 @@ def run_self_test(bench_dir: Path) -> int:
     }, ensure_ascii=False, indent=2))
 
     assert s_good["aggregate_score"] >= 80.0 and s_good["passed_60"], f"Expected expert_valid >= 80, got {s_good}"
-    assert s_good["dimensions"]["executable_syntax"] == 100.0, f"Expected esml check 100, got {s_good}"
+    exp_syn = 100.0 if ESML_BIN.exists() else 90.0
+    assert s_good["dimensions"]["executable_syntax"] >= exp_syn, f"Expected esml check >={exp_syn}, got {s_good}"
     assert s_prose["aggregate_score"] < 40.0 and not s_prose["passed_60"], f"Prose-only scored too high: {s_prose}"
     assert s_broken["dimensions"]["executable_syntax"] == 0.0, f"Broken syntax should be 0: {s_broken}"
     assert s_leak["aggregate_score"] == 0.0 and not s_leak["privacy_gate_passed"], f"Privacy gate failed: {s_leak}"

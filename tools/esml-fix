@@ -36,7 +36,7 @@ from pathlib import Path
 ENGINE = Path.home() / "ai4ellm/tools/esml-rust/esml"
 SYSTEM = (
     "你是 ESML 能源系统建模助手。只使用真实 ESML 语法；"
-    "修复模型后必须能通过 esml check，不要编造 API。只输出一个完整的 ```esml 代码块。"
+    "修复模型后必须可通过 esml check，不要编造 API。只输出一个完整的 ```esml 代码块。"
 )
 DEFAULT_URL = "http://127.0.0.1:18125"
 DEFAULT_MODEL = "qwen3.8-27b-energy-cpt-sft"

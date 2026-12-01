@@ -23,8 +23,8 @@ import numpy as np
 STATE = {"lock": threading.Lock()}
 MANIFEST = Path("~/corpus/books-merged/manifest.jsonl")
 TITLE_FILES = [
-    Path("./data/rag-new-20261115/books.jsonl"),
-    Path("./data/rag-en-lib-20261116/books.jsonl"),
+    Path("../data_local/rag-new-20261115/books.jsonl"),
+    Path("../data_local/rag-en-lib-20261116/books.jsonl"),
 ]
 
 CJK = re.compile(r"[一-鿿]")
@@ -278,11 +278,11 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=18113)
-    ap.add_argument("--zh", default="./data/rag-zh-20261116")
-    ap.add_argument("--en", default="./data/rag-en-dedup-20261116")
+    ap.add_argument("--zh", default="../data_local/rag-zh-20261116")
+    ap.add_argument("--en", default="../data_local/rag-en-dedup-20261116")
     ap.add_argument("--extra", action="append", default=[], help="Optional extra hybrid RAG index directory (repeatable)")
-    ap.add_argument("--embed-model", default="/data/models/llm/qwen3-embedding-0.6b")
-    ap.add_argument("--rerank-model", default="/data/models/llm/bge-reranker-v2-m3")
+    ap.add_argument("--embed-model", default="./models/llm/qwen3-embedding-0.6b")
+    ap.add_argument("--rerank-model", default="./models/llm/bge-reranker-v2-m3")
     ap.add_argument("--device", default="cuda:0")
     args = ap.parse_args()
 
